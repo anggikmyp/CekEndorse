@@ -14,9 +14,10 @@ CekEndorse/
 │   └── openapi.yaml                # Kontrak API OpenAPI 3.1 (perjanjian backend <-> frontend)
 ├── .github/workflows/
 │   └── backend-ci.yml              # CI khusus backend (lint, typecheck, test, build)
-├── CekEndorse.md                   # PRD / SRS produk
-├── ARCHITECTURE.md                 # Software Architecture v1.1
-└── CekEndorse_Backend_Workflow.md  # Backlog & checklist operasional backend
+├── CekEndorse.md                    # PRD / SRS produk
+├── ARCHITECTURE.md                  # Software Architecture v1.1
+├── CekEndorse_Backend_Workflow.md   # Backlog & checklist operasional backend
+└── CekEndorse_Frontend_Workflow.md  # Backlog & checklist operasional frontend
 ```
 
 ## Dokumen Acuan Wajib
@@ -24,6 +25,7 @@ CekEndorse/
 - PRD: [CekEndorse.md](./CekEndorse.md)
 - Arsitektur: [ARCHITECTURE.md](./ARCHITECTURE.md)
 - Workflow Backend: [CekEndorse_Backend_Workflow.md](./CekEndorse_Backend_Workflow.md)
+- Workflow Frontend: [CekEndorse_Frontend_Workflow.md](./CekEndorse_Frontend_Workflow.md)
 - Kontrak API: [docs/openapi.yaml](./docs/openapi.yaml)
 
 ## Menjalankan Backend Secara Lokal
