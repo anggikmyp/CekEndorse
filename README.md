@@ -1,0 +1,31 @@
+# CekEndorse
+
+Asisten web berbahasa Indonesia untuk membantu kreator pemula menilai, menegosiasikan, dan mengelola tawaran *endorsement* dengan gerbang persetujuan manusia (*human-in-the-loop*).
+
+## Struktur Repositori
+
+Repositori ini memisahkan pengembangan **backend** dan **frontend** ke direktori terpisah agar masing-masing tim dapat bekerja secara mandiri tanpa konflik kode, dengan kontrak bersama pada `docs/openapi.yaml`.
+
+```text
+CekEndorse/
+├── backend/                        # Aplikasi API backend (Next.js Route Handlers, Drizzle ORM, Supabase, AI Agent)
+├── frontend/                       # Direktori khusus tim frontend (terpisah dari backend)
+├── docs/
+│   └── openapi.yaml                # Kontrak API OpenAPI 3.1 (perjanjian backend <-> frontend)
+├── .github/workflows/
+│   └── backend-ci.yml              # CI khusus backend (lint, typecheck, test, build)
+├── CekEndorse.md                   # PRD / SRS produk
+├── ARCHITECTURE.md                 # Software Architecture v1.1
+└── CekEndorse_Backend_Workflow.md  # Backlog & checklist operasional backend
+```
+
+## Dokumen Acuan Wajib
+
+- PRD: [CekEndorse.md](./CekEndorse.md)
+- Arsitektur: [ARCHITECTURE.md](./ARCHITECTURE.md)
+- Workflow Backend: [CekEndorse_Backend_Workflow.md](./CekEndorse_Backend_Workflow.md)
+- Kontrak API: [docs/openapi.yaml](./docs/openapi.yaml)
+
+## Menjalankan Backend Secara Lokal
+
+Lihat panduan lengkap di [backend/README.md](./backend/README.md).

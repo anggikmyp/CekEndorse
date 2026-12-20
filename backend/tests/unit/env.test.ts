@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import {
+  getAllowedTestRecipients,
+  parsePublicEnv,
+  parseServerEnv,
+  requireServerEnvVar,
+} from "@/lib/env";
+
+describe("env validation", () => {
+  it("parses valid public env defaults", () => {
+    const env = parsePublicEnv({});
+    expect(env.NEXT_PUBLIC_APP_URL).toBe("http://localhost:3001");
+  });
+
+  it("rejects invalid NEXT_PUBLIC_APP_URL", () => {
+    expect(() =>
+      parsePublicEnv({ NEXT_PUBLIC_APP_URL: "not-a-url" }),
+    ).toThrow(/Invalid public environment variables/);
+  });
+
+  it("parses server env defaults and enforces AI_MAX_TOOL_CALLS <= 6", () => {
+    const env = parseServerEnv({ APP_ENV: "test" });
+    expect(env.APP_ENV).toBe("test");
+    expect(env.AI_MAX_TOOL_CALLS).toBe(6);
+
+    expect(() =>
+      parseServerEnv({ AI_MAX_TOOL_CALLS: "12" }),
+    ).toThrow(/Invalid server environment variables/);
+  });
+
+  it("throws when a required server env variable is missing", () => {
+    expect(() => requireServerEnvVar("DATABASE_URL", {})).toThrow(
+      /Missing required server environment variable: DATABASE_URL/,
+    );
+  });
+
+  it("normalizes EMAIL_TEST_RECIPIENTS allowlist", () => {
+    const recipients = getAllowedTestRecipients({
+      EMAIL_TEST_RECIPIENTS: " Test@Example.com, qa@cekendorse.app , ",
+    });
+    expect(recipients).toEqual(["test@example.com", "qa@cekendorse.app"]);
+  });
+});

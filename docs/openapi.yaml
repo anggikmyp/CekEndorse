@@ -1,0 +1,889 @@
+openapi: 3.1.0
+info:
+  title: CekEndorse Backend API
+  version: 0.1.0
+  description: >
+    API contract untuk CekEndorse Backend (`backend/`).
+    Backend dan frontend dipisahkan ke direktori masing-masing dalam repositori
+    GitHub ini dan berkomunikasi berdasarkan kontrak OpenAPI ini.
+    Seluruh endpoint privat menegakkan autentikasi sesi Supabase, validasi role
+    dari database, pemeriksaan ownership, dan PostgreSQL RLS.
+    Semua aksi Tier 1 dan Tier 2 wajib melewati persetujuan kreator.
+servers:
+  - url: http://localhost:3001
+    description: Local backend development (frontend default port 3000)
+  - url: https://api-preview.cekendorse.app
+    description: Preview backend environment
+  - url: https://api.cekendorse.app
+    description: Production backend environment
+
+security:
+  - supabaseSession: []
+
+tags:
+  - name: System
+  - name: Auth
+  - name: Creator Offers
+  - name: Offer Links
+  - name: AI Analysis & Pricing
+  - name: Approvals
+  - name: Brand Portal
+  - name: Deals & Schedule
+  - name: Privacy & Logs
+  - name: Admin
+  - name: Cron
+
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      summary: Health check backend
+      security: []
+      x-allowed-roles: [public]
+      x-ownership-rule: none
+      responses:
+        "200":
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthSuccessResponse"
+
+  /api/me:
+    get:
+      tags: [Auth]
+      summary: Mendapatkan profil dan role pengguna yang sedang login
+      x-allowed-roles: [creator, brand, admin]
+      x-ownership-rule: actor.id === profile.id
+      responses:
+        "200":
+          description: Profil pengguna saat ini
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/offers:
+    post:
+      tags: [Creator Offers]
+      summary: Membuat tawaran baru dengan menempel teks (FR-02)
+      x-allowed-roles: [creator]
+      x-ownership-rule: creator_id derived from authenticated session
+      x-rate-limit: "30 requests / 10 minutes per creator"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOfferRequest"
+      responses:
+        "201":
+          description: Tawaran tersimpan dengan status awal submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/RateLimitedError"
+    get:
+      tags: [Creator Offers]
+      summary: Daftar tawaran milik kreator dengan pagination (FR-02, FR-11)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offers.creator_id === actor.id
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/SortOrderParam"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/OfferStatus"
+      responses:
+        "200":
+          description: Daftar tawaran milik kreator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/offers/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    get:
+      tags: [Creator Offers]
+      summary: Detail tawaran, hasil ekstraksi, dan tanda bahaya (FR-03, FR-04)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer.creator_id === actor.id
+      responses:
+        "200":
+          description: Detail tawaran
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Creator Offers]
+      summary: Koreksi field hasil ekstraksi oleh kreator (FR-03)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer.creator_id === actor.id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Tawaran diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Creator Offers]
+      summary: Menghapus satu tawaran beserta data turunannya (FR-14)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer.creator_id === actor.id
+      responses:
+        "200":
+          description: Tawaran terhapus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/offers/{id}/analyze:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    post:
+      tags: [AI Analysis & Pricing]
+      summary: Menjalankan ekstraksi, deteksi tanda bahaya, dan rencana agen (FR-03, FR-04, FR-08)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer.creator_id === actor.id
+      x-rate-limit: "10 requests / 10 minutes per creator"
+      responses:
+        "200":
+          description: Hasil analisis tervalidasi dan usulan aksi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/RateLimitedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableError"
+
+  /api/pricing/calculate:
+    post:
+      tags: [AI Analysis & Pricing]
+      summary: Menghitung usulan harga secara deterministik sesuai rumus PRD 9.3 (FR-05, FR-06)
+      x-allowed-roles: [creator]
+      x-ownership-rule: rate_card (if used) belongs to actor.id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Hasil hitung harga dan rincian per komponen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/offer-links:
+    post:
+      tags: [Offer Links]
+      summary: Membuat tautan tawaran pribadi kreator (FR-18)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer_links.creator_id === actor.id
+      responses:
+        "201":
+          description: Tautan dibuat (token mentah hanya dikembalikan sekali)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+    get:
+      tags: [Offer Links]
+      summary: Daftar tautan tawaran milik kreator (FR-18)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer_links.creator_id === actor.id
+      responses:
+        "200":
+          description: Daftar tautan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/offer-links/{id}/deactivate:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    patch:
+      tags: [Offer Links]
+      summary: Menonaktifkan tautan tawaran (FR-18, FR-24)
+      x-allowed-roles: [creator, admin]
+      x-ownership-rule: creator owns link OR actor.role === admin
+      responses:
+        "200":
+          description: Tautan dinonaktifkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/brand/offers:
+    post:
+      tags: [Brand Portal]
+      summary: Brand mengirim tawaran lewat tautan aktif milik kreator (FR-19, FR-22)
+      x-allowed-roles: [brand]
+      x-ownership-rule: brand_id derived from session; creator_id resolved from active token hash
+      x-rate-limit: "10 requests / 10 minutes per brand and per offer link"
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrandOfferSubmissionRequest"
+      responses:
+        "201":
+          description: Tawaran brand tersimpan dengan sumber form
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "429":
+          $ref: "#/components/responses/RateLimitedError"
+    get:
+      tags: [Brand Portal]
+      summary: Daftar tawaran milik brand dan balasan kreator yang disetujui (FR-20)
+      x-allowed-roles: [brand]
+      x-ownership-rule: offers.brand_id === actor.id; excludes rate_cards, drafts, and agent_logs
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Daftar tawaran milik brand
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/brand/offers/{id}/respond:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    post:
+      tags: [Brand Portal]
+      summary: Brand menjawab balasan kreator (agree, negotiate, reject) (FR-21, FR-22)
+      x-allowed-roles: [brand]
+      x-ownership-rule: offer.brand_id === actor.id
+      x-status-transitions:
+        replied: [negotiating, accepted, rejected]
+        negotiating: [negotiating, accepted, rejected]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrandRespondRequest"
+      responses:
+        "200":
+          description: Jawaban brand tercatat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/approvals:
+    get:
+      tags: [Approvals]
+      summary: Daftar antrean persetujuan milik kreator (FR-09)
+      x-allowed-roles: [creator]
+      x-ownership-rule: approvals.creator_id === actor.id
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/ApprovalStatus"
+      responses:
+        "200":
+          description: Daftar persetujuan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/approvals/{id}/approve:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    post:
+      tags: [Approvals]
+      summary: Menyetujui aksi Tier 1 atau Tier 2 dengan verifikasi payload hash (FR-09)
+      x-allowed-roles: [creator]
+      x-ownership-rule: approval.creator_id === actor.id
+      x-status-transitions:
+        awaiting_approval: [approved]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payloadHash]
+              properties:
+                payloadHash:
+                  type: string
+      responses:
+        "200":
+          description: Aksi disetujui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "412":
+          $ref: "#/components/responses/PreconditionFailedError"
+
+  /api/approvals/{id}/reject:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    post:
+      tags: [Approvals]
+      summary: Menolak aksi yang diusulkan agen (FR-09)
+      x-allowed-roles: [creator]
+      x-ownership-rule: approval.creator_id === actor.id
+      x-status-transitions:
+        awaiting_approval: [rejected]
+      responses:
+        "200":
+          description: Aksi ditolak
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/approvals/{id}/execute:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+      - $ref: "#/components/parameters/IdempotencyKeyHeader"
+    post:
+      tags: [Approvals]
+      summary: Mengeksekusi aksi yang sudah disetujui secara idempotent (FR-09, FR-10)
+      x-allowed-roles: [creator]
+      x-ownership-rule: approval.creator_id === actor.id
+      x-status-transitions:
+        approved: [executing]
+        executing: [succeeded, failed]
+      responses:
+        "200":
+          description: Aksi dieksekusi atau mengembalikan hasil idempotent sebelumnya
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "412":
+          $ref: "#/components/responses/PreconditionFailedError"
+
+  /api/agent-logs:
+    get:
+      tags: [Privacy & Logs]
+      summary: Riwayat tool dan persetujuan milik kreator (FR-13)
+      x-allowed-roles: [creator]
+      x-ownership-rule: agent_runs.creator_id === actor.id
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Log aktivitas agen milik kreator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/privacy/data-summary:
+    get:
+      tags: [Privacy & Logs]
+      summary: Inventaris data untuk halaman "Data Anda" (FR-16)
+      x-allowed-roles: [creator, brand]
+      x-ownership-rule: actor.id === subject_id
+      responses:
+        "200":
+          description: Ringkasan kategori data yang disimpan dan lokasi pemrosesan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/account:
+    delete:
+      tags: [Privacy & Logs]
+      summary: Menghapus akun dan data pribadi pengguna (FR-14)
+      x-allowed-roles: [creator, brand]
+      x-ownership-rule: actor.id === account.id; requires explicit confirmation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmation]
+              properties:
+                confirmation:
+                  type: string
+                  const: HAPUS AKUN SAYA
+      responses:
+        "200":
+          description: Alur penghapusan akun berhasil dijalankan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/admin/accounts:
+    get:
+      tags: [Admin]
+      summary: Daftar metadata akun kreator dan brand tanpa konten privat (FR-24)
+      x-allowed-roles: [admin]
+      x-ownership-rule: admin metadata-only view
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Daftar metadata akun
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/admin/agent-logs:
+    get:
+      tags: [Admin]
+      summary: Log agen lintas pengguna khusus metadata (FR-25)
+      x-allowed-roles: [admin]
+      x-ownership-rule: metadata-only columns (tool_name, status, risk_level, timestamp)
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Daftar metadata log agen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/cron/process-jobs:
+    post:
+      tags: [Cron]
+      summary: Memproses scheduled jobs secara atomik dan idempotent (FR-12)
+      security:
+        - cronSecret: []
+      x-allowed-roles: [system]
+      x-ownership-rule: protected by CRON_SECRET header
+      responses:
+        "200":
+          description: Batch job diproses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+components:
+  securitySchemes:
+    supabaseSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase Auth session cookie or Bearer JWT validated on server.
+    cronSecret:
+      type: apiKey
+      in: header
+      name: x-cron-secret
+      description: Shared secret matching CRON_SECRET environment variable.
+
+  parameters:
+    ResourceIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    SortOrderParam:
+      name: sortOrder
+      in: query
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+
+  responses:
+    ValidationError:
+      description: Input tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorEnvelope"
+    UnauthorizedError:
+      description: Sesi tidak valid atau belum login
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorEnvelope"
+    ForbiddenError:
+      description: Role atau kepemilikan resource tidak diizinkan
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorEnvelope"
+    NotFoundError:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorEnvelope"
+    ConflictError:
+      description: Konflik state atau idempotency
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorEnvelope"
+    PreconditionFailedError:
+      description: Payload hash berubah atau persetujuan kedaluwarsa
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorEnvelope"
+    RateLimitedError:
+      description: Batas laju permintaan terlampaui
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorEnvelope"
+    ServiceUnavailableError:
+      description: Layanan eksternal (AI/Email) sementara tidak tersedia
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorEnvelope"
+
+  schemas:
+    OfferStatus:
+      type: string
+      enum:
+        - submitted
+        - under_review
+        - replied
+        - negotiating
+        - accepted
+        - rejected
+        - cancelled
+        - deal_active
+        - completed
+    ApprovalStatus:
+      type: string
+      enum:
+        - awaiting_approval
+        - approved
+        - rejected
+        - expired
+        - executing
+        - succeeded
+        - failed
+    BrandResponse:
+      type: string
+      enum: [agree, negotiate, reject]
+    ApiErrorCode:
+      type: string
+      enum:
+        - VALIDATION_ERROR
+        - UNAUTHORIZED
+        - FORBIDDEN
+        - NOT_FOUND
+        - CONFLICT
+        - PRECONDITION_FAILED
+        - IDEMPOTENCY_CONFLICT
+        - RATE_LIMITED
+        - INTERNAL_ERROR
+        - SERVICE_UNAVAILABLE
+    PaginationMeta:
+      type: object
+      required: [page, limit, total, totalPages, hasNextPage, hasPrevPage]
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+        hasNextPage: { type: boolean }
+        hasPrevPage: { type: boolean }
+    ApiSuccessEnvelope:
+      type: object
+      required: [ok, data, meta]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        data:
+          type: object
+        meta:
+          type: object
+          required: [requestId]
+          properties:
+            requestId: { type: string }
+    PaginatedSuccessEnvelope:
+      type: object
+      required: [ok, data, meta]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        data:
+          type: array
+          items:
+            type: object
+        meta:
+          type: object
+          required: [requestId, pagination]
+          properties:
+            requestId: { type: string }
+            pagination:
+              $ref: "#/components/schemas/PaginationMeta"
+    ApiErrorEnvelope:
+      type: object
+      required: [ok, error]
+      properties:
+        ok:
+          type: boolean
+          const: false
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code:
+              $ref: "#/components/schemas/ApiErrorCode"
+            message: { type: string }
+            details:
+              type: object
+              additionalProperties: true
+            requestId: { type: string }
+    HealthSuccessResponse:
+      type: object
+      required: [ok, data, meta]
+      properties:
+        ok:
+          type: boolean
+          const: true
+        data:
+          type: object
+          required: [status, service, environment, timestamp]
+          properties:
+            status: { type: string, const: ok }
+            service: { type: string }
+            environment: { type: string }
+            timestamp: { type: string, format: date-time }
+        meta:
+          type: object
+          required: [requestId]
+          properties:
+            requestId: { type: string }
+    CreateOfferRequest:
+      type: object
+      required: [rawText]
+      properties:
+        rawText:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        sourcePlatform:
+          type: string
+          maxLength: 64
+    BrandOfferSubmissionRequest:
+      type: object
+      required: [token, brandName, contentType, contentQuantity]
+      properties:
+        token:
+          type: string
+          minLength: 16
+        brandName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        contentType:
+          type: string
+        contentQuantity:
+          type: integer
+          minimum: 1
+        budgetAmount:
+          type: number
+          minimum: 0
+        deadline:
+          type: string
+        usageRights:
+          type: string
+        revisions:
+          type: integer
+          minimum: 0
+        paymentTerms:
+          type: string
+        notes:
+          type: string
+          maxLength: 4000
+    BrandRespondRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          $ref: "#/components/schemas/BrandResponse"
+        message:
+          type: string
+          maxLength: 4000
