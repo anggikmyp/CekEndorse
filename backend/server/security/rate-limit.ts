@@ -31,6 +31,8 @@ export const postgresRateLimitStore: RateLimitStore = {
   ): Promise<RateLimitResult> {
     const db = getDb();
     const expiresAt = new Date(now.getTime() + policy.windowSeconds * 1000);
+    const nowIso = now.toISOString();
+    const expiresAtIso = expiresAt.toISOString();
 
     const rows = await db
       .insert(rateLimits)
@@ -43,9 +45,9 @@ export const postgresRateLimitStore: RateLimitStore = {
       .onConflictDoUpdate({
         target: rateLimits.key,
         set: {
-          count: sql`CASE WHEN ${rateLimits.expiresAt} <= ${now} THEN 1 ELSE ${rateLimits.count} + 1 END`,
-          windowStartedAt: sql`CASE WHEN ${rateLimits.expiresAt} <= ${now} THEN ${now} ELSE ${rateLimits.windowStartedAt} END`,
-          expiresAt: sql`CASE WHEN ${rateLimits.expiresAt} <= ${now} THEN ${expiresAt} ELSE ${rateLimits.expiresAt} END`,
+          count: sql`CASE WHEN ${rateLimits.expiresAt} <= ${nowIso}::timestamptz THEN 1 ELSE ${rateLimits.count} + 1 END`,
+          windowStartedAt: sql`CASE WHEN ${rateLimits.expiresAt} <= ${nowIso}::timestamptz THEN ${nowIso}::timestamptz ELSE ${rateLimits.windowStartedAt} END`,
+          expiresAt: sql`CASE WHEN ${rateLimits.expiresAt} <= ${nowIso}::timestamptz THEN ${expiresAtIso}::timestamptz ELSE ${rateLimits.expiresAt} END`,
         },
       })
       .returning({

@@ -201,6 +201,7 @@ describe("Phase B2.3 Brand Offer Submission & Portal Isolation", () => {
   ): BrandOfferServiceDependencies {
     return {
       findOfferLinkByTokenHash: vi.fn().mockResolvedValue(activeLink),
+      findBrandOfferByIdempotencyKey: vi.fn().mockResolvedValue(null),
       createOffer: vi.fn().mockResolvedValue({
         ...brandOfferA,
         status: "submitted",
@@ -234,9 +235,25 @@ describe("Phase B2.3 Brand Offer Submission & Portal Isolation", () => {
     };
   }
 
-  it("connects brand submission strictly to link's creator and blocks creatorId spoofing", async () => {
+  it("connects brand submission strictly to link's creator, blocks creatorId spoofing, and enforces Idempotency-Key", async () => {
     const deps = createBrandDeps();
 
+    // Missing Idempotency-Key rejected
+    await expect(
+      submitBrandOfferService(
+        brandA,
+        {
+          token: "valid-token-value-1234567890",
+          brandName: "ValnCo",
+          contentType: "reels",
+          contentQuantity: 1,
+        },
+        null,
+        deps,
+      ),
+    ).rejects.toMatchObject({ status: 400, code: "VALIDATION_ERROR" });
+
+    // Spoofing creatorId rejected
     await expect(
       submitBrandOfferService(
         brandA,
@@ -247,6 +264,7 @@ describe("Phase B2.3 Brand Offer Submission & Portal Isolation", () => {
           contentType: "reels",
           contentQuantity: 1,
         },
+        "idem-key-0001",
         deps,
       ),
     ).rejects.toMatchObject({ status: 400, code: "VALIDATION_ERROR" });
@@ -260,19 +278,41 @@ describe("Phase B2.3 Brand Offer Submission & Portal Isolation", () => {
         contentQuantity: 1,
         budgetAmount: 500000,
       },
+      "idem-key-0002",
       deps,
       new Date("2026-12-20T00:00:00Z"),
     );
 
-    expect(created.status).toBe("submitted");
+    expect(created.deduplicated).toBe(false);
+    expect(created.offer.status).toBe("submitted");
     expect(deps.createOffer).toHaveBeenCalledWith(
       expect.objectContaining({
         creatorId: activeLink.creatorId,
         brandId: brandA.id,
         offerLinkId: activeLink.id,
         source: "form",
+        idempotencyKey: "idem-key-0002",
       }),
     );
+
+    // Retry with same Idempotency-Key returns deduplicated offer without duplicate insert
+    const dedupDeps = createBrandDeps({
+      findBrandOfferByIdempotencyKey: vi.fn().mockResolvedValue(created.offer),
+    });
+    const retry = await submitBrandOfferService(
+      brandA,
+      {
+        token: "valid-token-value-1234567890",
+        brandName: "ValnCo",
+        contentType: "reels",
+        contentQuantity: 1,
+        budgetAmount: 500000,
+      },
+      "idem-key-0002",
+      dedupDeps,
+    );
+    expect(retry.deduplicated).toBe(true);
+    expect(dedupDeps.createOffer).not.toHaveBeenCalled();
   });
 
   it("rejects brand submission when offer link is disabled or expired", async () => {
@@ -291,6 +331,7 @@ describe("Phase B2.3 Brand Offer Submission & Portal Isolation", () => {
           contentType: "reels",
           contentQuantity: 1,
         },
+        "idem-key-0003",
         deps,
       ),
     ).rejects.toMatchObject({ status: 409, code: "CONFLICT" });

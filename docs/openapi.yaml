@@ -216,9 +216,27 @@ paths:
   /api/offers/{id}/analyze:
     parameters:
       - $ref: "#/components/parameters/ResourceIdParam"
+    get:
+      tags: [AI Analysis & Pricing]
+      summary: Mengambil riwayat hasil ekstraksi dan analisis tervalidasi untuk satu tawaran (FR-03)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer.creator_id === actor.id
+      responses:
+        "200":
+          description: Hasil analisis terbaru dan riwayat analisis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
     post:
       tags: [AI Analysis & Pricing]
-      summary: Menjalankan ekstraksi, deteksi tanda bahaya, dan rencana agen (FR-03, FR-04, FR-08)
+      summary: Menjalankan ekstraksi (dengan penyamaran PII), deteksi tanda bahaya, dan rencana agen (FR-03, FR-04, FR-08, FR-15)
       x-allowed-roles: [creator]
       x-ownership-rule: offer.creator_id === actor.id
       x-rate-limit: "10 requests / 10 minutes per creator"

@@ -19,6 +19,7 @@ import {
 import { findOfferLinkByTokenHash } from "@/server/repositories/offer-link.repository";
 import {
   createOffer,
+  findBrandOfferByIdempotencyKey,
   findOfferById,
   findOfferMessages,
   listOffersByBrand,
@@ -37,6 +38,7 @@ import type { BrandResponse, OfferStatus } from "@/types/domain";
 
 export interface BrandOfferServiceDependencies {
   findOfferLinkByTokenHash: typeof findOfferLinkByTokenHash;
+  findBrandOfferByIdempotencyKey: typeof findBrandOfferByIdempotencyKey;
   createOffer: typeof createOffer;
   listOffersByBrand: typeof listOffersByBrand;
   findOfferById: typeof findOfferById;
@@ -47,6 +49,7 @@ export interface BrandOfferServiceDependencies {
 
 const defaultDeps: BrandOfferServiceDependencies = {
   findOfferLinkByTokenHash,
+  findBrandOfferByIdempotencyKey,
   createOffer,
   listOffersByBrand,
   findOfferById,
@@ -103,10 +106,20 @@ export function formatStructuredBrandOfferText(
 export async function submitBrandOfferService(
   actor: AuthenticatedActor | null | undefined,
   rawInput: unknown,
+  idempotencyKey: string | null | undefined,
   deps: BrandOfferServiceDependencies = defaultDeps,
   now = new Date(),
-): Promise<BrandSafeOfferSummary> {
+): Promise<{ offer: BrandSafeOfferSummary; deduplicated: boolean }> {
   assertRole(actor, ["brand"]);
+
+  const trimmedKey = idempotencyKey?.trim();
+  if (!trimmedKey || trimmedKey.length < 8 || trimmedKey.length > 128) {
+    throw new AppError({
+      code: "VALIDATION_ERROR",
+      message: "Header Idempotency-Key wajib diisi (8–128 karakter).",
+      status: 400,
+    });
+  }
 
   const parsed = brandOfferSubmissionSchema.safeParse(rawInput);
   if (!parsed.success) {
@@ -116,6 +129,14 @@ export async function submitBrandOfferService(
       status: 400,
       details: { fieldErrors: parsed.error.flatten().fieldErrors },
     });
+  }
+
+  const existing = await deps.findBrandOfferByIdempotencyKey(
+    actor.id,
+    trimmedKey,
+  );
+  if (existing) {
+    return { offer: existing, deduplicated: true };
   }
 
   await enforceRateLimit(
@@ -167,16 +188,20 @@ export async function submitBrandOfferService(
     brandName: parsed.data.brandName,
     budgetAmount: parsed.data.budgetAmount ?? null,
     budgetCurrency: parsed.data.budgetCurrency,
+    idempotencyKey: trimmedKey,
   });
 
   return {
-    id: created.id,
-    brandName: created.brandName,
-    budgetAmount: created.budgetAmount,
-    budgetCurrency: created.budgetCurrency,
-    status: created.status,
-    createdAt: created.createdAt,
-    updatedAt: created.updatedAt,
+    offer: {
+      id: created.id,
+      brandName: created.brandName,
+      budgetAmount: created.budgetAmount,
+      budgetCurrency: created.budgetCurrency,
+      status: created.status,
+      createdAt: created.createdAt,
+      updatedAt: created.updatedAt,
+    },
+    deduplicated: false,
   };
 }
 

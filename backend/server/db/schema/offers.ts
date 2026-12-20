@@ -59,6 +59,7 @@ export const offers = pgTable(
     budgetCurrency: text("budget_currency").notNull().default("IDR"),
     status: text("status").notNull().default("submitted"),
     riskLevel: text("risk_level"),
+    idempotencyKey: text("idempotency_key"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -83,6 +84,10 @@ export const offers = pgTable(
     index("offers_creator_created_idx").on(table.creatorId, table.createdAt),
     index("offers_brand_created_idx").on(table.brandId, table.createdAt),
     index("offers_status_created_idx").on(table.status, table.createdAt),
+    uniqueIndex("offers_brand_idempotency_key_uidx").on(
+      table.brandId,
+      table.idempotencyKey,
+    ),
   ],
 );
 

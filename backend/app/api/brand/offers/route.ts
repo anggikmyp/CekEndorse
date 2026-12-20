@@ -29,15 +29,20 @@ export async function POST(request: Request) {
       });
     }
 
-    const created = await submitBrandOfferService(actor, body);
+    const idempotencyKey = request.headers.get("idempotency-key");
+    const result = await submitBrandOfferService(actor, body, idempotencyKey);
 
     logger.info("Brand offer submitted via offer link", {
       requestId: ctx.requestId,
       actorId: actor.id,
-      offerId: created.id,
+      offerId: result.offer.id,
+      deduplicated: result.deduplicated,
     });
 
-    return apiSuccess(created, { status: 201, requestId: ctx.requestId });
+    return apiSuccess(result.offer, {
+      status: result.deduplicated ? 200 : 201,
+      requestId: ctx.requestId,
+    });
   } catch (error) {
     logger.warn("POST /api/brand/offers failed", {
       requestId: ctx.requestId,

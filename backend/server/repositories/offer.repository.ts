@@ -91,6 +91,7 @@ export async function createOffer(input: {
   brandName?: string | null;
   budgetAmount?: number | null;
   budgetCurrency?: string;
+  idempotencyKey?: string | null;
 }): Promise<OfferRecord> {
   const db = getDb();
   const [created] = await db
@@ -105,6 +106,7 @@ export async function createOffer(input: {
       brandName: input.brandName ?? null,
       budgetAmount: input.budgetAmount ?? null,
       budgetCurrency: input.budgetCurrency ?? "IDR",
+      idempotencyKey: input.idempotencyKey ?? null,
       status: "submitted",
     })
     .returning();
@@ -114,6 +116,33 @@ export async function createOffer(input: {
   }
 
   return mapOfferRow(created);
+}
+
+export async function findBrandOfferByIdempotencyKey(
+  brandId: string,
+  idempotencyKey: string,
+): Promise<BrandSafeOfferSummary | null> {
+  const db = getDb();
+  const [row] = await db
+    .select({
+      id: offers.id,
+      brandName: offers.brandName,
+      budgetAmount: offers.budgetAmount,
+      budgetCurrency: offers.budgetCurrency,
+      status: offers.status,
+      createdAt: offers.createdAt,
+      updatedAt: offers.updatedAt,
+    })
+    .from(offers)
+    .where(
+      and(
+        eq(offers.brandId, brandId),
+        eq(offers.idempotencyKey, idempotencyKey),
+      ),
+    )
+    .limit(1);
+
+  return row ? { ...row, status: row.status as OfferStatus } : null;
 }
 
 export async function listOffersByCreator(params: {
