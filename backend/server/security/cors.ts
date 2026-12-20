@@ -3,7 +3,10 @@ export const ALLOWED_CORS_HEADERS =
   "Content-Type, Authorization, Idempotency-Key, x-request-id, x-correlation-id, x-cron-secret";
 
 export function parseAllowedOrigins(rawValue: string | undefined): string[] {
-  const value = rawValue && rawValue.trim().length > 0 ? rawValue : "http://localhost:3000";
+  const value =
+    rawValue && rawValue.trim().length > 0
+      ? rawValue
+      : "http://localhost:5173,http://localhost:3000";
   return value
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))

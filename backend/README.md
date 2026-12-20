@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Default port backend: `http://localhost:3001` (agar tidak bentrok dengan frontend di port `3000`).  
+Default port backend: `http://localhost:3001` (agar tidak bentrok dengan frontend React.js di port `5173` / `3000`).  
 Endpoint pemeriksaan status: `GET http://localhost:3001/api/health`.
 
 ## Scripts

@@ -27,10 +27,10 @@ Core principles:
 
 | Layer | Technology | Responsibility |
 |---|---|---|
-| Framework | Next.js App Router | Web application, routing, server rendering, API |
-| UI | React + TypeScript | Interactive user interface |
-| Styling | Tailwind CSS v4.3 | Styling and design tokens |
-| Components | shadcn/ui (optional) | Accessible, customizable UI primitives |
+| Frontend | React.js (JavaScript, tanpa TypeScript) | Interactive SPA user interface in `frontend/` |
+| Backend API | Next.js App Router (API Route Handlers) + TypeScript | REST API, validation, auth/RBAC, AI orchestration in `backend/` |
+| Styling | Tailwind CSS v4.3 | Styling and design tokens (frontend) |
+| Components | shadcn/ui or custom React JS components (optional) | Accessible, customizable UI primitives |
 | Database | Supabase PostgreSQL | Relational source of truth |
 | ORM | Drizzle ORM | Schema, migrations, typed queries |
 | Authentication | Supabase Auth | Login, registration, session management |
@@ -52,21 +52,21 @@ Core principles:
 
 ### 2.1 Why this stack
 
-- Next.js keeps frontend and backend-for-frontend in one deployable application.
+- Separating `frontend/` (React.js JavaScript) and `backend/` (Next.js App Router API-only with TypeScript strict mode) lets both teams work independently in one GitHub repository using `docs/openapi.yaml` as the shared contract.
 - Supabase provides managed PostgreSQL and authentication without requiring a separately operated database server.
 - Drizzle provides typed SQL access and explicit migrations.
 - OpenRouter makes it easier to change models without coupling business logic to one model provider.
-- Gemini handles language-heavy tasks; deterministic TypeScript functions handle calculations and permission decisions.
-- Vercel is a practical deployment target for a Next.js MVP.
-- shadcn/ui is optional. Add only the components that save time or improve accessibility.
+- Gemini handles language-heavy tasks; deterministic TypeScript functions in `backend/` handle calculations and permission decisions.
+- Vercel is a practical deployment target for both the React.js frontend and the Next.js API backend.
+- UI component libraries are optional; the frontend team owns React.js (JavaScript) UI composition.
 
 ## 3. High-level architecture
 
 ```mermaid
 flowchart TB
-    USER[Creator / Brand] --> UI[Next.js + React UI]
+    USER[Creator / Brand] --> UI[React.js UI - JavaScript]
     UI --> AUTH[Supabase Auth]
-    UI --> API[Next.js Route Handlers / Server Actions]
+    UI --> API[Backend REST API - Next.js Route Handlers]
     API --> VALIDATE[Validation + Authentication + Authorization]
     VALIDATE --> SERVICE[Application Services]
     SERVICE --> DB[(Supabase PostgreSQL)]
@@ -95,95 +95,69 @@ flowchart TB
 
 ## 4. Application structure
 
-Use domain-oriented modules inside one Next.js application.
+Use separated `frontend/` (React.js JavaScript) and `backend/` (TypeScript API modular monolith) directories inside one GitHub repository, connected via `docs/openapi.yaml`.
 
 ```text
-cekendorse/
-├── app/
-│   ├── (marketing)/
-│   │   ├── page.tsx
-│   │   └── pricing/
-│   ├── (auth)/
-│   │   ├── login/
-│   │   ├── register/
-│   │   └── callback/
-│   ├── (creator)/
-│   │   ├── dashboard/
-│   │   ├── offers/
-│   │   ├── approvals/
-│   │   ├── deals/
-│   │   ├── calendar/
-│   │   └── settings/
-│   ├── (brand)/
-│   │   ├── dashboard/
-│   │   └── offers/
-│   ├── offer/[token]/
-│   └── api/
-│       ├── offers/
-│       ├── analysis/
-│       ├── agent/
-│       ├── approvals/
-│       ├── deals/
-│       ├── webhooks/
-│       └── cron/
-├── components/
-│   ├── ui/
-│   ├── layout/
-│   ├── offers/
-│   ├── analysis/
-│   └── approvals/
-├── features/
-│   ├── auth/
-│   ├── offers/
-│   ├── analysis/
-│   ├── pricing/
-│   ├── approvals/
-│   ├── deals/
-│   └── brand-portal/
-├── server/
-│   ├── auth/
-│   ├── db/
-│   │   ├── schema/
-│   │   ├── migrations/
-│   │   └── client.ts
-│   ├── ai/
-│   │   ├── provider.ts
-│   │   ├── prompts/
-│   │   ├── schemas/
-│   │   ├── orchestrator.ts
-│   │   └── tool-registry.ts
-│   ├── tools/
-│   ├── policies/
-│   ├── services/
-│   ├── repositories/
-│   ├── email/
-│   ├── jobs/
-│   └── security/
-├── lib/
-│   ├── env.ts
-│   ├── validations/
-│   └── utils/
-├── hooks/
-├── types/
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   └── e2e/
-├── drizzle.config.ts
-├── middleware.ts
-└── package.json
+CekEndorse/
+├── frontend/                       # React.js (JavaScript / .jsx, tanpa TypeScript)
+│   └── README.md                   # Owned by Frontend team
+├── docs/
+│   └── openapi.yaml                # Shared OpenAPI 3.1 API contract
+└── backend/                        # Next.js App Router API-only (TypeScript strict)
+    ├── app/
+    │   └── api/
+    │       ├── health/
+    │       ├── offers/
+    │       ├── analysis/
+    │       ├── agent/
+    │       ├── approvals/
+    │       ├── brand/
+    │       ├── deals/
+    │       ├── admin/
+    │       └── cron/
+    ├── server/
+    │   ├── auth/
+    │   ├── db/
+    │   │   ├── schema/
+    │   │   ├── migrations/
+    │   │   └── client.ts
+    │   ├── ai/
+    │   │   ├── provider.ts
+    │   │   ├── prompts/
+    │   │   ├── schemas/
+    │   │   ├── orchestrator.ts
+    │   │   └── tool-registry.ts
+    │   ├── tools/
+    │   ├── policies/
+    │   ├── services/
+    │   ├── repositories/
+    │   ├── email/
+    │   ├── jobs/
+    │   └── security/
+    ├── lib/
+    │   ├── api/
+    │   ├── env.ts
+    │   ├── validations/
+    │   └── utils/
+    ├── types/
+    ├── tests/
+    │   ├── unit/
+    │   ├── integration/
+    │   └── e2e/
+    ├── drizzle.config.ts
+    ├── middleware.ts               # Request ID + strict CORS allowlist
+    └── package.json
 ```
 
 ### 4.1 Dependency rules
 
-- `app/` handles routing and page composition, not complex business rules.
-- `components/` contains reusable presentation components.
-- `features/` contains domain-specific UI and client-safe types.
-- `server/` is server-only. Add `server-only` guards to sensitive modules.
-- `repositories/` owns database access.
-- `services/` owns use cases and business rules.
-- `tools/` contains functions the AI may request, but the backend executes them.
-- Client Components must never import database clients, service-role keys, or server modules.
+- `frontend/` is an independent React.js (JavaScript) application that consumes `backend/` exclusively via HTTP REST endpoints defined in `docs/openapi.yaml`.
+- `frontend/` must never import `backend/` server modules, database clients, or service-role keys.
+- `backend/app/api/` handles HTTP request parsing, auth/session checks, and response formatting, not complex business rules.
+- `backend/server/` is server-only. Add `server-only` guards to sensitive modules.
+- `backend/server/repositories/` owns database access.
+- `backend/server/services/` owns use cases and business rules.
+- `backend/server/tools/` contains functions the AI may request, but the backend executes them.
 
 ## 5. Database architecture
 
@@ -492,14 +466,11 @@ Start with database-backed in-app notifications and polling or refresh-on-naviga
 
 ## 11. Frontend architecture
 
-- Use Server Components for data-first pages.
-- Use Client Components only where browser interaction or local state is required.
-- Use Route Handlers for public or externally consumed API endpoints.
-- Use Server Actions for suitable internal mutations, while retaining server-side validation and authorization.
-- Tailwind CSS v4.3 is the primary styling system.
-- Use CSS variables for design tokens.
-- shadcn/ui is optional; adopt selected components rather than adding a second full component system.
-- Design mobile-first.
+- Built as a standalone **React.js (JavaScript, tanpa TypeScript)** SPA inside `frontend/` (e.g., Vite + React.js).
+- Communicates with `backend/` exclusively via the REST API documented in `docs/openapi.yaml` (using CORS allowlist configured on the backend).
+- Authenticates users via Supabase Auth in the browser and sends `Authorization: Bearer <access_token>` (or session cookie when same-site) to protected backend endpoints.
+- Tailwind CSS v4.3 is the primary styling system with CSS variables for design tokens.
+- Design mobile-first and treat all untrusted offer/brand text as plain text (never `dangerouslySetInnerHTML`).
 
 Core screens:
 
@@ -642,7 +613,7 @@ Free tiers are suitable for prototypes and low-volume testing, not a promise of 
 ## 16. MVP implementation phases
 
 ### Phase 1 — Foundation
-- Initialize Next.js, React, TypeScript, and Tailwind.
+- Separate `frontend/` (React.js JavaScript) and `backend/` (Next.js API-only TypeScript) in the repository with shared `docs/openapi.yaml`.
 - Configure Supabase Auth and PostgreSQL.
 - Define Drizzle schema and migrations.
 - Implement profiles, creator/brand roles, and offers.
@@ -678,9 +649,9 @@ If time is limited, preserve authentication, RLS, offer intake, analysis, pricin
 
 ## 17. Architecture Decision Records
 
-### ADR-001 — Modular monolith
-**Decision:** One Next.js application with domain modules.  
-**Reason:** Lower deployment and coordination overhead for a small team.
+### ADR-001 — Separated React.js (JavaScript) frontend and modular-monolith TypeScript backend
+**Decision:** Keep `frontend/` (React.js JavaScript, without TypeScript) and `backend/` (Next.js App Router API-only with TypeScript strict mode and domain modules) separated in one GitHub repository, integrating via OpenAPI 3.1 (`docs/openapi.yaml`) and strict CORS allowlist.  
+**Reason:** Matches team preferences (frontend uses plain React.js JavaScript while backend retains TypeScript strictness and modular-monolith simplicity) and avoids cross-team merge conflicts.
 
 ### ADR-002 — PostgreSQL as source of truth
 **Decision:** Supabase PostgreSQL with Drizzle.  

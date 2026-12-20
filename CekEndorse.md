@@ -230,7 +230,7 @@ Dokumen dan antarmuka tidak boleh menyatakan data “terenkripsi penuh” atau �
 
 ## 12\. Arsitektur dan Data
 
-**Komponen:** *frontend* Next.js, API *backend* (validasi, penegak persetujuan, pelaksana *tool*), agen berbasis Gemini API dengan *function calling* \[6\], basis data Supabase (PostgreSQL), layanan email, dan *hosting* Vercel. Versi pustaka dan model dicatat saat implementasi mengikuti dokumentasi terbaru.
+**Komponen:** *frontend* React.js (JavaScript), API *backend* (Next.js Route Handlers dengan TypeScript untuk validasi, penegak persetujuan, pelaksana *tool*), agen berbasis Gemini API dengan *function calling* \[6\], basis data Supabase (PostgreSQL), layanan email, dan *hosting* Vercel. Versi pustaka dan model dicatat saat implementasi mengikuti dokumentasi terbaru.
 
 **Alur data:** antarmuka mengirim teks ke API, API memanggil agen, agen meminta *tool* (tidak menjalankannya), API memvalidasi dan menjalankan *tool* tingkat 0, aksi tingkat 1 dan 2 masuk antrean persetujuan, dan hanya aksi yang disetujui dijalankan.
 

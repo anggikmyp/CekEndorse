@@ -3,15 +3,16 @@ info:
   title: CekEndorse Backend API
   version: 0.1.0
   description: >
-    API contract untuk CekEndorse Backend (`backend/`).
-    Backend dan frontend dipisahkan ke direktori masing-masing dalam repositori
-    GitHub ini dan berkomunikasi berdasarkan kontrak OpenAPI ini.
+    API contract untuk CekEndorse Backend (`backend/`, TypeScript).
+    Frontend (`frontend/`) dibangun terpisah menggunakan React.js (JavaScript, tanpa TypeScript)
+    dan berkomunikasi dengan backend melalui REST API sesuai kontrak OpenAPI ini
+    (CORS allowlist + `Authorization: Bearer <Supabase JWT>`).
     Seluruh endpoint privat menegakkan autentikasi sesi Supabase, validasi role
     dari database, pemeriksaan ownership, dan PostgreSQL RLS.
     Semua aksi Tier 1 dan Tier 2 wajib melewati persetujuan kreator.
 servers:
   - url: http://localhost:3001
-    description: Local backend development (frontend default port 3000)
+    description: Local backend development (React.js frontend default port 5173 / 3000)
   - url: https://api-preview.cekendorse.app
     description: Preview backend environment
   - url: https://api.cekendorse.app

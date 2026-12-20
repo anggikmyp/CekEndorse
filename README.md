@@ -8,8 +8,8 @@ Repositori ini memisahkan pengembangan **backend** dan **frontend** ke direktori
 
 ```text
 CekEndorse/
-├── backend/                        # Aplikasi API backend (Next.js Route Handlers, Drizzle ORM, Supabase, AI Agent)
-├── frontend/                       # Direktori khusus tim frontend (terpisah dari backend)
+├── backend/                        # Aplikasi API backend (Next.js Route Handlers + TypeScript, Drizzle ORM, Supabase, AI Agent)
+├── frontend/                       # Aplikasi frontend React.js (JavaScript, bukan TypeScript) — dikelola tim frontend
 ├── docs/
 │   └── openapi.yaml                # Kontrak API OpenAPI 3.1 (perjanjian backend <-> frontend)
 ├── .github/workflows/
