@@ -1,5 +1,6 @@
 import "server-only";
 import { AppError } from "@/lib/api/response";
+import { parseServerEnv } from "@/lib/env";
 import {
   registerRequestSchema,
   type RegisterRequestInput,
@@ -26,10 +27,11 @@ function getDefaultDependencies(): RegisterAccountDependencies {
   return {
     async createAuthUser({ email, password }) {
       const admin = getSupabaseAdminClient();
+      const { APP_ENV } = parseServerEnv();
       const { data, error } = await admin.auth.admin.createUser({
         email,
         password,
-        email_confirm: false,
+        email_confirm: APP_ENV === "development",
       });
 
       if (error || !data.user) {

@@ -28,6 +28,23 @@ CekEndorse/
 - Workflow Frontend: [CekEndorse_Frontend_Workflow.md](./CekEndorse_Frontend_Workflow.md)
 - Kontrak API: [docs/openapi.yaml](./docs/openapi.yaml)
 
+## Alur Git Harian Tim
+
+Tim menggunakan **1 repositori utama** dengan **Feature Branch + Pull Request** (jangan push langsung ke `main`):
+
+- **Backend:** `feat/backend-<domain>-<task>` (contoh: `feat/backend-offers-intake`)
+- **Frontend:** `feat/frontend-<domain>-<task>` (contoh: `feat/frontend-auth-pages`)
+- **Dokumen / QA:** `docs/<topik>` atau `test/<topik>`
+
+```bash
+git checkout main
+git pull origin main
+git checkout -b feat/backend-offers-intake
+# ... kerjakan & commit ...
+git push -u origin feat/backend-offers-intake
+# lalu buka Pull Request ke main di GitHub
+```
+
 ## Menjalankan Backend Secara Lokal
 
 Lihat panduan lengkap di [backend/README.md](./backend/README.md).

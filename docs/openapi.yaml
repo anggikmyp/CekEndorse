@@ -318,6 +318,38 @@ paths:
         "404":
           $ref: "#/components/responses/NotFoundError"
 
+  /api/offer-links/resolve/{token}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+    get:
+      tags: [Offer Links]
+      summary: Memvalidasi token tautan tawaran dan mengembalikan metadata aman kreator (FR-18, FR-19)
+      security: []
+      x-allowed-roles: [public, brand, creator]
+      x-ownership-rule: token hashed server-side; returns creator display name only, never private data
+      x-rate-limit: "30 requests / 10 minutes per IP"
+      responses:
+        "200":
+          description: Tautan aktif dan siap menerima formulir brand
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "429":
+          $ref: "#/components/responses/RateLimitedError"
+
   /api/brand/offers:
     post:
       tags: [Brand Portal]
@@ -369,6 +401,28 @@ paths:
           $ref: "#/components/responses/UnauthorizedError"
         "403":
           $ref: "#/components/responses/ForbiddenError"
+
+  /api/brand/offers/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    get:
+      tags: [Brand Portal]
+      summary: Detail tawaran milik brand dan balasan kreator yang disetujui (FR-20)
+      x-allowed-roles: [brand]
+      x-ownership-rule: offer.brand_id === actor.id; messages restricted to brand_visible
+      responses:
+        "200":
+          description: Detail tawaran aman untuk brand
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
 
   /api/brand/offers/{id}/respond:
     parameters:

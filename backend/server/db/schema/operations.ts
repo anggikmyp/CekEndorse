@@ -67,3 +67,19 @@ export const scheduledJobs = pgTable(
     index("scheduled_jobs_status_run_at_idx").on(table.status, table.runAt),
   ],
 );
+
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull().default(1),
+    windowStartedAt: timestamp("window_started_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    check("rate_limits_count_check", sql`${table.count} >= 0`),
+    index("rate_limits_expires_at_idx").on(table.expiresAt),
+  ],
+);

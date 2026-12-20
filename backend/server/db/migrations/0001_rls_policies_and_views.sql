@@ -27,6 +27,7 @@ CREATE OR REPLACE FUNCTION public.app_current_uid()
 RETURNS uuid
 LANGUAGE sql
 STABLE
+SET search_path = public
 AS $$
   SELECT COALESCE(
     NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid,
@@ -34,12 +35,12 @@ AS $$
   );
 $$;
 
--- 3. Trusted role & active status lookup (SECURITY DEFINER with restricted search_path)
+-- 3. Trusted role & active status lookup (SECURITY INVOKER with restricted search_path)
 CREATE OR REPLACE FUNCTION public.current_user_is_active()
 RETURNS boolean
 LANGUAGE sql
 STABLE
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = public
 AS $$
   SELECT EXISTS (
@@ -54,7 +55,7 @@ CREATE OR REPLACE FUNCTION public.current_user_role()
 RETURNS text
 LANGUAGE sql
 STABLE
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = public
 AS $$
   SELECT p.role
@@ -64,10 +65,17 @@ AS $$
   LIMIT 1;
 $$;
 
+REVOKE ALL ON FUNCTION public.current_user_is_active() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.current_user_is_active() TO authenticated;
+
+REVOKE ALL ON FUNCTION public.current_user_role() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.current_user_role() TO authenticated;
+
 -- 4. Prevent privilege escalation: users cannot modify their own role, status, or is_demo
 CREATE OR REPLACE FUNCTION public.prevent_profile_privilege_escalation()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   IF current_user IN ('authenticated', 'anon') THEN
@@ -92,6 +100,7 @@ CREATE TRIGGER trg_prevent_profile_privilege_escalation
 CREATE OR REPLACE FUNCTION public.prevent_brand_self_verification()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   IF current_user IN ('authenticated', 'anon') THEN
@@ -114,6 +123,7 @@ CREATE TRIGGER trg_prevent_brand_self_verification
 CREATE OR REPLACE FUNCTION public.prevent_append_only_mutation()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   IF current_user IN ('authenticated', 'anon') THEN
@@ -189,188 +199,188 @@ ALTER TABLE public.scheduled_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.scheduled_jobs FORCE ROW LEVEL SECURITY;
 
 -- ============================================================================
--- 8. RLS Policies (Creator, Brand, Admin=No Content, Anonymous=Denied)
+-- 8. RLS Policies (TO authenticated only; Creator, Brand, Admin=No Content, Anon=Denied)
 -- ============================================================================
 
 -- profiles: active user can read/update own display_name; never escalate role/status
 CREATE POLICY profiles_select_own ON public.profiles
-  FOR SELECT
-  USING (id = public.app_current_uid() AND status = 'active');
+  FOR SELECT TO authenticated
+  USING (id = (select public.app_current_uid()) AND status = 'active');
 
 CREATE POLICY profiles_update_own ON public.profiles
-  FOR UPDATE
-  USING (id = public.app_current_uid() AND status = 'active')
-  WITH CHECK (id = public.app_current_uid() AND status = 'active' AND role IN ('creator', 'brand'));
+  FOR UPDATE TO authenticated
+  USING (id = (select public.app_current_uid()) AND status = 'active')
+  WITH CHECK (id = (select public.app_current_uid()) AND status = 'active' AND role IN ('creator', 'brand'));
 
 -- creator_profiles: creator owns own record only
 CREATE POLICY creator_profiles_select_own ON public.creator_profiles
-  FOR SELECT
-  USING (public.current_user_role() = 'creator' AND user_id = public.app_current_uid());
+  FOR SELECT TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND user_id = (select public.app_current_uid()));
 
 CREATE POLICY creator_profiles_update_own ON public.creator_profiles
-  FOR UPDATE
-  USING (public.current_user_role() = 'creator' AND user_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'creator' AND user_id = public.app_current_uid());
+  FOR UPDATE TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND user_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'creator' AND user_id = (select public.app_current_uid()));
 
 -- brand_profiles: brand owns own record only
 CREATE POLICY brand_profiles_select_own ON public.brand_profiles
-  FOR SELECT
-  USING (public.current_user_role() = 'brand' AND user_id = public.app_current_uid());
+  FOR SELECT TO authenticated
+  USING ((select public.current_user_role()) = 'brand' AND user_id = (select public.app_current_uid()));
 
 CREATE POLICY brand_profiles_update_own ON public.brand_profiles
-  FOR UPDATE
-  USING (public.current_user_role() = 'brand' AND user_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'brand' AND user_id = public.app_current_uid());
+  FOR UPDATE TO authenticated
+  USING ((select public.current_user_role()) = 'brand' AND user_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'brand' AND user_id = (select public.app_current_uid()));
 
 -- offer_links: creator manages own links only; no direct access for brand/anon/admin
 CREATE POLICY offer_links_creator_all ON public.offer_links
-  FOR ALL
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR ALL TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 -- offers: creator manages own offers; brand reads own brand-submitted offers only; admin has NO content access
 CREATE POLICY offers_creator_all ON public.offers
-  FOR ALL
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR ALL TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 CREATE POLICY offers_brand_select_own ON public.offers
-  FOR SELECT
-  USING (public.current_user_role() = 'brand' AND brand_id = public.app_current_uid());
+  FOR SELECT TO authenticated
+  USING ((select public.current_user_role()) = 'brand' AND brand_id = (select public.app_current_uid()));
 
 -- offer_analyses: creator only (brand & admin strictly denied)
 CREATE POLICY offer_analyses_creator_all ON public.offer_analyses
-  FOR ALL
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR ALL TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 -- rate_cards: creator only (brand & admin strictly denied)
 CREATE POLICY rate_cards_creator_all ON public.rate_cards
-  FOR ALL
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR ALL TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 -- deals: creator manages own; brand reads own brand_id deals only
 CREATE POLICY deals_creator_all ON public.deals
-  FOR ALL
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR ALL TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 CREATE POLICY deals_brand_select_own ON public.deals
-  FOR SELECT
-  USING (public.current_user_role() = 'brand' AND brand_id = public.app_current_uid());
+  FOR SELECT TO authenticated
+  USING ((select public.current_user_role()) = 'brand' AND brand_id = (select public.app_current_uid()));
 
 -- messages: creator reads/writes own offer messages; brand ONLY reads brand_visible messages on own offers (never internal drafts!)
 CREATE POLICY messages_creator_select ON public.messages
-  FOR SELECT
+  FOR SELECT TO authenticated
   USING (
-    public.current_user_role() = 'creator'
+    (select public.current_user_role()) = 'creator'
     AND EXISTS (
       SELECT 1 FROM public.offers o
       WHERE o.id = messages.offer_id
-        AND o.creator_id = public.app_current_uid()
+        AND o.creator_id = (select public.app_current_uid())
     )
   );
 
 CREATE POLICY messages_creator_insert ON public.messages
-  FOR INSERT
+  FOR INSERT TO authenticated
   WITH CHECK (
-    public.current_user_role() = 'creator'
-    AND sender_id = public.app_current_uid()
+    (select public.current_user_role()) = 'creator'
+    AND sender_id = (select public.app_current_uid())
     AND sender_role = 'creator'
     AND EXISTS (
       SELECT 1 FROM public.offers o
       WHERE o.id = messages.offer_id
-        AND o.creator_id = public.app_current_uid()
+        AND o.creator_id = (select public.app_current_uid())
     )
   );
 
 CREATE POLICY messages_brand_select_approved_only ON public.messages
-  FOR SELECT
+  FOR SELECT TO authenticated
   USING (
-    public.current_user_role() = 'brand'
+    (select public.current_user_role()) = 'brand'
     AND visibility = 'brand_visible'
     AND EXISTS (
       SELECT 1 FROM public.offers o
       WHERE o.id = messages.offer_id
-        AND o.brand_id = public.app_current_uid()
+        AND o.brand_id = (select public.app_current_uid())
     )
   );
 
 CREATE POLICY messages_brand_insert_own_offer ON public.messages
-  FOR INSERT
+  FOR INSERT TO authenticated
   WITH CHECK (
-    public.current_user_role() = 'brand'
-    AND sender_id = public.app_current_uid()
+    (select public.current_user_role()) = 'brand'
+    AND sender_id = (select public.app_current_uid())
     AND sender_role = 'brand'
     AND visibility = 'brand_visible'
     AND EXISTS (
       SELECT 1 FROM public.offers o
       WHERE o.id = messages.offer_id
-        AND o.brand_id = public.app_current_uid()
+        AND o.brand_id = (select public.app_current_uid())
     )
   );
 
 -- approvals: creator owner only (brand & admin strictly denied)
 CREATE POLICY approvals_creator_all ON public.approvals
-  FOR ALL
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR ALL TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 -- approval_events: creator owner read/append only (brand & admin strictly denied)
 CREATE POLICY approval_events_creator_select ON public.approval_events
-  FOR SELECT
+  FOR SELECT TO authenticated
   USING (
-    public.current_user_role() = 'creator'
+    (select public.current_user_role()) = 'creator'
     AND EXISTS (
       SELECT 1 FROM public.approvals a
       WHERE a.id = approval_events.approval_id
-        AND a.creator_id = public.app_current_uid()
+        AND a.creator_id = (select public.app_current_uid())
     )
   );
 
 CREATE POLICY approval_events_creator_insert ON public.approval_events
-  FOR INSERT
+  FOR INSERT TO authenticated
   WITH CHECK (
-    public.current_user_role() = 'creator'
-    AND actor_id = public.app_current_uid()
+    (select public.current_user_role()) = 'creator'
+    AND actor_id = (select public.app_current_uid())
     AND EXISTS (
       SELECT 1 FROM public.approvals a
       WHERE a.id = approval_events.approval_id
-        AND a.creator_id = public.app_current_uid()
+        AND a.creator_id = (select public.app_current_uid())
     )
   );
 
 -- agent_runs: creator owner only (brand & admin strictly denied direct table)
 CREATE POLICY agent_runs_creator_select ON public.agent_runs
-  FOR SELECT
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR SELECT TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 -- agent_tool_calls: creator owner only (brand denied; admin uses metadata-only view via server)
 CREATE POLICY agent_tool_calls_creator_select ON public.agent_tool_calls
-  FOR SELECT
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR SELECT TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 -- events: creator owner only
 CREATE POLICY events_creator_all ON public.events
-  FOR ALL
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid())
-  WITH CHECK (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR ALL TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 -- notifications: active owner only
 CREATE POLICY notifications_select_own ON public.notifications
-  FOR SELECT
-  USING (public.current_user_is_active() AND user_id = public.app_current_uid());
+  FOR SELECT TO authenticated
+  USING ((select public.current_user_is_active()) AND user_id = (select public.app_current_uid()));
 
 CREATE POLICY notifications_update_own ON public.notifications
-  FOR UPDATE
-  USING (public.current_user_is_active() AND user_id = public.app_current_uid())
-  WITH CHECK (public.current_user_is_active() AND user_id = public.app_current_uid());
+  FOR UPDATE TO authenticated
+  USING ((select public.current_user_is_active()) AND user_id = (select public.app_current_uid()))
+  WITH CHECK ((select public.current_user_is_active()) AND user_id = (select public.app_current_uid()));
 
 -- scheduled_jobs: creator reads own jobs; writes handled server-side
 CREATE POLICY scheduled_jobs_creator_select ON public.scheduled_jobs
-  FOR SELECT
-  USING (public.current_user_role() = 'creator' AND creator_id = public.app_current_uid());
+  FOR SELECT TO authenticated
+  USING ((select public.current_user_role()) = 'creator' AND creator_id = (select public.app_current_uid()));
 
 -- audit_logs: intentionally NO policies for authenticated/anon users (server-only access)
 
