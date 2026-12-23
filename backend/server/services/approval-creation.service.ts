@@ -1,12 +1,16 @@
-
-import "server-only";
+﻿import "server-only";
 
 import { z } from "zod";
 import { AppError } from "@/lib/api/response";
 import type { AuthenticatedActor } from "@/server/policies/rbac";
 import { assertCanMutateOfferAsCreator } from "@/server/policies/rbac";
-import { findOfferById } from "@/server/repositories/offer.repository";
-import { createApproval } from "@/server/repositories/approval-creation.repository";
+import {
+  findOfferById,
+  type OfferRecord,
+} from "@/server/repositories/offer.repository";
+import {
+  createApproval,
+} from "@/server/repositories/approval-creation.repository";
 import {
   isAllowedTool,
   getToolPolicy,
@@ -20,11 +24,24 @@ const requestSchema = z.object({
   expiresInMinutes: z.number().int().min(1).max(1440).optional(),
 }).strict();
 
+export interface ApprovalCreationServiceDependencies {
+  findOfferById: typeof findOfferById;
+  createApproval: typeof createApproval;
+}
+
+const defaultDeps: ApprovalCreationServiceDependencies = {
+  findOfferById,
+  createApproval,
+};
+
 export async function createCreatorApprovalService(params: {
   actor: AuthenticatedActor;
   payload: unknown;
   requestId?: string;
+  deps?: ApprovalCreationServiceDependencies;
 }) {
+  const deps = params.deps ?? defaultDeps;
+
   if (params.actor.role !== "creator") {
     throw new AppError({
       code: "FORBIDDEN",
@@ -71,7 +88,7 @@ export async function createCreatorApprovalService(params: {
     });
   }
 
-  const offer = await findOfferById(input.offerId);
+  const offer: OfferRecord | null = await deps.findOfferById(input.offerId);
 
   if (!offer) {
     throw new AppError({
@@ -83,7 +100,7 @@ export async function createCreatorApprovalService(params: {
 
   assertCanMutateOfferAsCreator(params.actor, offer);
 
-  return createApproval({
+  return deps.createApproval({
     offerId: input.offerId,
     creatorId: params.actor.id,
     toolName: input.toolName,
