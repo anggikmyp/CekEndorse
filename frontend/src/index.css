@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Consolas", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Light Bento Surfaces & Ink */
+  --color-bg-canvas: #f3f5f8;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f4f6f9;
+  --color-bg-bento-tint: #e6eef9;
+  --color-bg-hero-glow: #cfe2fc;
+  --color-border-default: #e2e8f0;
+  --color-fg-primary: #0b1220;
+  --color-fg-secondary: #475569;
+  --color-fg-muted: #64748b;
+
+  /* Dark Obsidian & Brand Accent */
+  --color-bg-obsidian: #141923;
+  --color-bg-obsidian-elevated: #1e2534;
+  --color-accent-blue-on-dark: #5492ff;
+  --color-accent-rail-active: #60a5fa;
+  --color-brand-primary: #2563eb;
+  --color-overlay-scrim: #0b122075;
+
+  /* Semantic Status Foregrounds */
+  --color-status-success: #059669;
+  --color-status-warning: #b45309;
+  --color-status-destructive: #dc2626;
+  --color-status-info: #2563eb;
+  --color-status-neutral: #475569;
+
+  /* Radii */
+  --radius-md: 12px;
+  --radius-input: 16px;
+  --radius-bento-md: 24px;
+  --radius-bento-lg: 28px;
+  --radius-full: 999px;
+
+  /* Shadows */
+  --shadow-bento: 0 8px 24px rgba(11, 18, 32, 0.04);
+  --shadow-blue-cta: 0 8px 20px rgba(37, 99, 235, 0.27);
+  --shadow-obsidian: 0 14px 32px rgba(11, 18, 32, 0.15);
+}

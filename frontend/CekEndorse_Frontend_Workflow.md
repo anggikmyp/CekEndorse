@@ -1,11 +1,98 @@
-# CekEndorse — Frontend Workflow & Task Checklist
+# CekEndorse — Frontend Master PRD, Workflow & Progress Tracker
 
 **Peran:** Frontend Developer  
 **Produk:** CekEndorse  
-**Versi dokumen:** 1.0  
-**Acuan:** PRD CekEndorse v0.1 dan Software Architecture v1.1
+**Stack Frontend:** React.js (JavaScript / `.jsx`, tanpa TypeScript) · Tailwind CSS v4.3 · Lucide Icons · Supabase Auth  
+**Versi dokumen:** 1.1  
+**Terakhir diperbarui:** 2026-12-24  
+**Acuan Utama:**
+- PRD Produk: [CekEndorse.md](../CekEndorse.md) (`v0.1`)
+- Arsitektur Sistem: [ARCHITECTURE.md](../ARCHITECTURE.md) (`v1.1`)
+- Kontrak API: [openapi.yaml](../docs/openapi.yaml) (`OpenAPI 3.1`)
+- Design System: [DESIGN.md](./DESIGN.md) (`v2.0 Bento`)
+- Spec Modul Frontend: [docs/auth.md](./docs/auth.md)
 
-> Dokumen ini adalah backlog operasional untuk developer frontend. Tandai setiap task setelah implementasi, pengujian, dan review selesai. Frontend boleh berkembang memakai mock API tanpa menunggu backend, selama API contract sudah disepakati.
+> Dokumen ini berfungsi sebagai **PRD utama dan papan tracking progres pengembangan frontend CekEndorse**. Tandai checklist di setiap phase **dan** perbarui tabel tracker di bawah setiap kali dokumen spesifikasi atau implementasi kode selesai direview. Frontend boleh berkembang memakai mock API tanpa menunggu backend, selama API contract di `docs/openapi.yaml` sudah disepakati.
+
+---
+
+## PRD Utama & Progress Tracker Frontend
+
+### Legenda Status
+
+| Badge | Arti |
+|---|---|
+| `⬜ Todo` | Belum dimulai |
+| `📝 Spec Ready` | Dokumen desain/spesifikasi selesai, implementasi kode belum dimulai |
+| `🟡 In Progress` | Sedang dalam pengembangan |
+| `🔴 Blocked` | Terhambat (wajib tulis alasan & PIC di kolom Catatan/Blocker) |
+| `👀 In Review` | Pull Request terbuka / menunggu review & QA |
+| `✅ Done` | Implementasi, test, acceptance criteria, dan review PR lulus |
+
+### Ringkasan Progres Keseluruhan
+
+- **Phase Selesai (Kode):** `0 / 11` (`0%`)
+- **Dokumen Spesifikasi Siap:** `2` ([DESIGN.md](./DESIGN.md), [docs/auth.md](./docs/auth.md))
+- **Fokus Aktif Berikutnya:** `F0.1` Project Setup (Vite React.js + Tailwind CSS v4.3) → `F0.3` Design System Components → `F1` Auth Login & Register
+
+### Master Tracker per Phase
+
+| Phase | Area / Fitur Utama | FR Acuan | Dokumen Spec | Status Spec | Status Kode | Progres Kode | Catatan / Blocker |
+|---|---|---|---|---|---|---|---|
+| **F0** | Frontend Foundation (Setup, Routing, Design System, API & Mock) | Foundation | [DESIGN.md](./DESIGN.md) | `🟡 In Progress` | `⬜ Todo` | `0/4` | Design System doc siap; scaffold Vite React belum dibuat |
+| **F1** | Authentication & Role Shell (Login, Register, Role Guard) | `FR-01`, `FR-17`, `FR-23` | [docs/auth.md](./docs/auth.md) | `✅ Done` | `⬜ Todo` | `0/2` | Spec Login & Register (Creator 4 field, Brand 3 field) siap |
+| **F2** | Creator Offer Intake & Offer List | `FR-02` | `docs/offers.md` *(belum)* | `⬜ Todo` | `⬜ Todo` | `0/3` | Menunggu F0 & F1 |
+| **F3** | Extraction Review & Risk Analysis | `FR-03`, `FR-04`, `FR-15` | `docs/analysis.md` *(belum)* | `⬜ Todo` | `⬜ Todo` | `0/3` | Menunggu F2 |
+| **F4** | Pricing & Schedule | `FR-05`–`FR-07`, `FR-12` | `docs/pricing-schedule.md` *(belum)* | `⬜ Todo` | `⬜ Todo` | `0/2` | Menunggu F3 |
+| **F5** | Agent Plan, Draft Reply & Approval Gate | `FR-08`–`FR-10`, `FR-13` | `docs/approvals.md` *(belum)* | `⬜ Todo` | `⬜ Todo` | `0/4` | Gerbang keselamatan utama (human-in-the-loop) |
+| **F6** | Brand Portal & Public Offer Link | `FR-17`–`FR-22` | `docs/brand-portal.md` *(belum)* | `⬜ Todo` | `⬜ Todo` | `0/4` | Isolasi mutlak F6 & label `Belum diverifikasi` |
+| **F7** | Deals, Agent Logs, Reminders & Privacy | `FR-11`–`FR-16` | `docs/deals-privacy.md` *(belum)* | `⬜ Todo` | `⬜ Todo` | `0/4` | Termasuk halaman "Data Anda" & hapus akun |
+| **F8** | Admin Console (Metadata-Only) | `FR-23`–`FR-28` | `docs/admin.md` *(belum)* | `⬜ Todo` | `⬜ Todo` | `0/3` | Provisioned admin only; isolasi mutlak F8 |
+| **F9** | Integration, Test Matrix & Accessibility Polish | End-to-End | — | `⬜ Todo` | `⬜ Todo` | `0/3` | Ganti mock → live API & uji lintas role |
+| **F10** | Handoff, Collaboration & Release Readiness | Release Gate | — | `⬜ Todo` | `⬜ Todo` | `0/1` | Release checklist final sebelum deploy |
+
+### Checklist Ringkas Sub-Modul (Sudah Selesai vs Belum)
+
+#### ✅ Sudah Selesai (Dokumen / Fondasi Awal)
+- [x] **Design System Specification (`F0.3` Doc):** Token warna, tipografi, radius Bento, elevasi, komponen, dan isolasi rail terdokumentasi di [DESIGN.md](./DESIGN.md).
+- [x] **Auth Specification (`F1.1` & `F1.2` Doc):** Alur Login, Register (Creator 4 field + Brand 3 field), integrasi `/api/auth/register/*` + `/api/me`, dan role shell terdokumentasi di [docs/auth.md](./docs/auth.md).
+
+#### ⬜ Belum Selesai (Backlog Implementasi)
+- [ ] **F0.1** Project setup (Vite React.js `.jsx`, Tailwind CSS v4.3, ESLint, alias `@/`, env `VITE_*`, CI)
+- [ ] **F0.2** Struktur aplikasi & layout shell terisolasi (Marketing, Auth, Creator, Brand, Admin, `/offer/:token`)
+- [ ] **F0.3** Implementasi komponen UI Design System (`Button`, `Input`, `Textarea`, `Select`, `Card`, `Badge`, `Table`, `Tabs`, `Modal`, `Toast`, `Skeleton`, `Empty/Error State`)
+- [ ] **F0.4** API client (`Authorization: Bearer`), centralized error handling & mock adapter
+- [ ] **F1.1** Authentication UI (`/login`, `/register`, `/auth/callback`, validasi, loading, logout)
+- [ ] **F1.2** Role-aware experience (`GET /api/me`, redirect per role, akun nonaktif, `403`, label Brand `Belum diverifikasi`)
+- [ ] **F2.1** Creator dashboard awal
+- [ ] **F2.2** Input tawaran (batas 4.000 karakter, non-auto-open URL)
+- [ ] **F2.3** Offer list & detail tawaran
+- [ ] **F3.1** Analysis status & trigger flow
+- [ ] **F3.2** Extracted data editor (`null` → `Tidak ditemukan`)
+- [ ] **F3.3** Risk flags & verbatim quotation cards
+- [ ] **F4.1** Pricing calculator & optional rate card
+- [ ] **F4.2** Schedule list, conflict detection & WIB timezone
+- [ ] **F5.1** Agent plan panel
+- [ ] **F5.2** Draft reply editor (`Belum dikirim`)
+- [ ] **F5.3** Approval queue & confirmation modal (`#0B122075` scrim)
+- [ ] **F5.4** Approval states (7 status wajib)
+- [ ] **F6.1** Brand account & isolated dashboard
+- [ ] **F6.2** Public offer submission link (`/offer/:token`)
+- [ ] **F6.3** Brand offer portal & response actions (setuju/nego/tolak)
+- [ ] **F6.4** Untrusted content handling & Brand isolation guardrails
+- [ ] **F7.1** Deal management (6 status wajib)
+- [ ] **F7.2** Safe Creator agent logs
+- [ ] **F7.3** Reminders (bila FR-12 aktif)
+- [ ] **F7.4** Privacy / halaman "Data Anda" & delete flow
+- [ ] **F8.1** Admin dashboard (akun & tautan tawaran)
+- [ ] **F8.2** Admin metadata-only agent logs (4 kolom)
+- [ ] **F8.3** Demo reset, kuota FR-27 & audit log viewer
+- [ ] **F9.1** Mock-to-live API integration
+- [ ] **F9.2** Full E2E test matrix (Creator, Brand, Admin)
+- [ ] **F9.3** Accessibility & responsive polish
+- [ ] **F10** Handoff & release checklist final
+
+> **Aturan Pembaruan Tracker:** Setiap kali satu sub-modul selesai di-merge ke `main`, centang checklist detail di bawahnya, pindahkan item dari daftar **Belum Selesai** ke **Sudah Selesai**, perbarui kolom `Status Kode` & `Progres Kode` pada tabel Master Tracker, dan ubah tanggal `Terakhir diperbarui`.
 
 ---
 
@@ -44,7 +131,7 @@ Gunakan status pada issue/project board:
 ### Definition of Done (sebelum task ditutup)
 
 - [ ] Implementasi sesuai PRD dan API contract.
-- [ ] TypeScript, lint, dan build lulus.
+- [ ] Lint, test, dan build lulus.
 - [ ] Responsive pada mobile dan desktop.
 - [ ] Keyboard/focus/form labels layak digunakan.
 - [ ] Loading/error/empty/success state ditangani.
@@ -62,39 +149,41 @@ Gunakan status pada issue/project board:
 
 ## F0.1 Project setup
 
-- [ ] Pastikan aplikasi menggunakan Next.js App Router, React, dan TypeScript.
-- [ ] Konfigurasi Tailwind CSS v4.3 sesuai setup resmi.
-- [ ] Setup shadcn/ui hanya untuk komponen yang memang dibutuhkan.
-- [ ] Konfigurasi ESLint, Prettier (jika dipakai), dan TypeScript strict mode.
-- [ ] Setup alias import (`@/`).
-- [ ] Setup environment variable frontend dengan prefix publik hanya untuk nilai yang aman.
-- [ ] Pastikan secret server tidak pernah memakai prefix `NEXT_PUBLIC_`.
-- [ ] Setup lint, typecheck, test, dan build command.
+- [ ] Pastikan aplikasi menggunakan React.js (Vite + JavaScript / `.jsx`, tanpa TypeScript) dan React Router.
+- [ ] Konfigurasi Tailwind CSS v4.3 dan `lucide-react` sesuai setup resmi.
+- [ ] Setup komponen UI React.js berdasarkan [DESIGN.md](./DESIGN.md) (library primitif aksesibel opsional hanya untuk komponen yang memang dibutuhkan).
+- [ ] Konfigurasi ESLint dan Prettier (jika dipakai) untuk JavaScript/JSX.
+- [ ] Setup alias import (`@/`) di `vite.config.js` dan `jsconfig.json`.
+- [ ] Setup environment variable frontend dengan prefix publik `VITE_` hanya untuk nilai yang aman.
+- [ ] Pastikan secret server tidak pernah memakai prefix `VITE_`.
+- [ ] Setup lint, test, dan build command.
 - [ ] Setup GitHub Actions untuk pemeriksaan pull request.
 
 ## F0.2 Struktur aplikasi
 
-- [ ] Buat route group marketing.
-- [ ] Buat route group auth.
-- [ ] Buat route group creator.
-- [ ] Buat route group brand.
-- [ ] Buat route group admin.
-- [ ] Buat halaman public offer-link berdasarkan token.
-- [ ] Buat layout terpisah untuk Creator, Brand, dan Admin.
-- [ ] Buat not-found dan error boundary.
-- [ ] Buat pola loading UI untuk route yang membutuhkan data.
+- [ ] Buat grup rute marketing (`/`).
+- [ ] Buat grup rute auth (`/login`, `/register`, `/auth/callback`).
+- [ ] Buat grup rute creator (`/creator/*`).
+- [ ] Buat grup rute brand (`/brand/*`).
+- [ ] Buat grup rute admin (`/admin/*`).
+- [ ] Buat halaman public offer-link berdasarkan token (`/offer/:token`).
+- [ ] Buat layout shell terpisah untuk Creator, Brand, dan Admin.
+- [ ] Buat halaman not-found (`404`), forbidden (`403`), dan error boundary.
+- [ ] Buat pola loading UI untuk rute yang membutuhkan data.
 
 Struktur yang disarankan:
 
 ```text
-apps/web/src/
-├── app/
-│   ├── (marketing)/
-│   ├── (auth)/
-│   ├── (creator)/
-│   ├── (brand)/
-│   ├── (admin)/
-│   └── offer/[token]/
+frontend/src/
+├── routes/
+│   └── AppRouter.jsx
+├── pages/
+│   ├── marketing/
+│   ├── auth/
+│   ├── creator/
+│   ├── brand/
+│   ├── admin/
+│   └── offer/                      # /offer/:token
 ├── components/
 │   ├── ui/
 │   ├── layout/
@@ -115,7 +204,7 @@ apps/web/src/
 │   ├── api/
 │   ├── schemas/
 │   └── utils/
-└── types/
+└── constants/
 ```
 
 ## F0.3 Design system
@@ -142,9 +231,9 @@ apps/web/src/
 ## F0.4 API client dan mock system
 
 - [ ] Sepakati base URL dan format error dengan backend.
-- [ ] Buat typed API client.
+- [ ] Buat API client terpusat (`fetch` / `axios`) yang selaras dengan kontrak OpenAPI.
 - [ ] Buat centralized request/error handling.
-- [ ] Buat mekanisme session/cookie handling sesuai keputusan auth.
+- [ ] Buat mekanisme session & header `Authorization: Bearer <access_token>` (Supabase Auth JS).
 - [ ] Buat mock adapter yang bisa diaktifkan lewat environment.
 - [ ] Simpan mock data per domain, bukan di dalam komponen halaman.
 - [ ] Pastikan bentuk mock response sama persis dengan API contract.
