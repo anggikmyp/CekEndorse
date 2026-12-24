@@ -29,6 +29,13 @@
       "when": 1797785533703,
       "tag": "0003_offer_idempotency",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797995135956,
+      "tag": "0004_pale_turbo",
+      "breakpoints": true
     }
   ]
 }

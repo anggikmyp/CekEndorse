@@ -12,6 +12,46 @@ export interface AiCompletionRequest {
   requestId?: string;
 }
 
+export interface AiToolDefinition {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+}
+
+export interface AiToolCall {
+  id: string;
+  name: string;
+  rawArguments: string;
+}
+
+export type AiConversationMessage =
+  | { role: "system"; content: string }
+  | { role: "user"; content: string }
+  | {
+      role: "assistant";
+      content: string | null;
+      toolCalls?: AiToolCall[];
+    }
+  | {
+      role: "tool";
+      toolCallId: string;
+      toolName: string;
+      content: string;
+    };
+
+export interface AiToolCompletionRequest {
+  messages: AiConversationMessage[];
+  tools: AiToolDefinition[];
+  toolChoice?:
+    | "auto"
+    | "none"
+    | { type: "function"; function: { name: string } };
+  maxOutputTokens?: number;
+  temperature?: number;
+  timeoutMs?: number;
+  requestId?: string;
+}
+
 export interface AiTokenUsage {
   promptTokens?: number;
   completionTokens?: number;
@@ -26,6 +66,16 @@ export interface AiCompletionResponse {
   usage?: AiTokenUsage;
 }
 
+export interface AiToolCompletionResponse {
+  content: string;
+  toolCalls: AiToolCall[];
+  finishReason: string | null;
+  provider: string;
+  model: string;
+  latencyMs: number;
+  usage?: AiTokenUsage;
+}
+
 /**
  * Provider-agnostic AI interface so domain services stay decoupled from
  * OpenRouter or any specific model vendor (Phase B3.1 & Architecture 7.1).
@@ -34,6 +84,9 @@ export interface AiProvider {
   readonly providerName: string;
   readonly modelName: string;
   complete(request: AiCompletionRequest): Promise<AiCompletionResponse>;
+  completeWithTools?(
+    request: AiToolCompletionRequest,
+  ): Promise<AiToolCompletionResponse>;
 }
 
 export interface OpenRouterAdapterConfig {
@@ -50,10 +103,10 @@ export interface OpenRouterAdapterConfig {
 }
 
 const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
-const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_TIMEOUT_MS = 18_000;
 const DEFAULT_MAX_RETRIES = 1;
-const DEFAULT_MAX_INPUT_CHARS = 12_000;
-const DEFAULT_MAX_OUTPUT_TOKENS_CAP = 1_500;
+const DEFAULT_MAX_INPUT_CHARS = 24_000;
+const DEFAULT_MAX_OUTPUT_TOKENS_CAP = 2_000;
 const RETRYABLE_STATUS_CODES = new Set([429, 502, 503, 504]);
 
 function defaultSleep(ms: number): Promise<void> {
@@ -69,11 +122,22 @@ function isAbortOrNetworkError(error: unknown): boolean {
   );
 }
 
+interface OpenRouterRawToolCall {
+  id?: string;
+  type?: string;
+  function?: {
+    name?: string;
+    arguments?: string;
+  };
+}
+
 interface OpenRouterChatResponse {
   model?: string;
   choices?: Array<{
+    finish_reason?: string | null;
     message?: {
-      content?: string | Array<{ type?: string; text?: string }>;
+      content?: string | Array<{ type?: string; text?: string }> | null;
+      tool_calls?: OpenRouterRawToolCall[];
     };
   }>;
   usage?: {
@@ -95,6 +159,76 @@ function extractTextContent(payload: OpenRouterChatResponse): string {
       .trim();
   }
   return "";
+}
+
+function extractToolCalls(payload: OpenRouterChatResponse): AiToolCall[] {
+  const rawCalls = payload.choices?.[0]?.message?.tool_calls;
+  if (!Array.isArray(rawCalls)) return [];
+
+  const parsed: AiToolCall[] = [];
+  for (let i = 0; i < rawCalls.length; i += 1) {
+    const item = rawCalls[i];
+    const fnName = item?.function?.name?.trim();
+    if (!fnName) continue;
+    parsed.push({
+      id: item?.id?.trim() || `call_${i + 1}`,
+      name: fnName,
+      rawArguments:
+        typeof item?.function?.arguments === "string"
+          ? item.function.arguments
+          : "{}",
+    });
+  }
+  return parsed;
+}
+
+function serializeConversationMessage(
+  msg: AiConversationMessage,
+): Record<string, unknown> {
+  if (msg.role === "assistant") {
+    const out: Record<string, unknown> = {
+      role: "assistant",
+      content: msg.content ?? "",
+    };
+    if (msg.toolCalls && msg.toolCalls.length > 0) {
+      out.tool_calls = msg.toolCalls.map((call) => ({
+        id: call.id,
+        type: "function",
+        function: {
+          name: call.name,
+          arguments: call.rawArguments,
+        },
+      }));
+    }
+    return out;
+  }
+
+  if (msg.role === "tool") {
+    return {
+      role: "tool",
+      tool_call_id: msg.toolCallId,
+      name: msg.toolName,
+      content: msg.content,
+    };
+  }
+
+  return {
+    role: msg.role,
+    content: msg.content,
+  };
+}
+
+function measureMessagesLength(messages: readonly AiConversationMessage[]): number {
+  let total = 0;
+  for (const msg of messages) {
+    if (msg.content) total += msg.content.length;
+    if (msg.role === "assistant" && msg.toolCalls) {
+      for (const tc of msg.toolCalls) {
+        total += tc.name.length + tc.rawArguments.length;
+      }
+    }
+  }
+  return total;
 }
 
 export class OpenRouterAiProvider implements AiProvider {
@@ -120,7 +254,10 @@ export class OpenRouterAiProvider implements AiProvider {
     );
     this.appUrl = config.appUrl ?? "http://localhost:3001";
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? DEFAULT_TIMEOUT_MS;
-    this.maxRetries = Math.max(0, Math.min(2, config.maxRetries ?? DEFAULT_MAX_RETRIES));
+    this.maxRetries = Math.max(
+      0,
+      Math.min(2, config.maxRetries ?? DEFAULT_MAX_RETRIES),
+    );
     this.maxInputChars = config.maxInputChars ?? DEFAULT_MAX_INPUT_CHARS;
     this.maxOutputTokensCap =
       config.maxOutputTokensCap ?? DEFAULT_MAX_OUTPUT_TOKENS_CAP;
@@ -168,17 +305,20 @@ export class OpenRouterAiProvider implements AiProvider {
           body.response_format = { type: "json_object" };
         }
 
-        const response = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${this.apiKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": this.appUrl,
-            "X-Title": "CekEndorse",
+        const response = await this.fetchImpl(
+          `${this.baseUrl}/chat/completions`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${this.apiKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": this.appUrl,
+              "X-Title": "CekEndorse",
+            },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(timeoutMs),
           },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(timeoutMs),
-        });
+        );
 
         const latencyMs = Date.now() - startedAt;
 
@@ -271,6 +411,167 @@ export class OpenRouterAiProvider implements AiProvider {
       })
     );
   }
+
+  /**
+   * Executes a multi-turn OpenRouter/Gemini function-calling request (Phase B6.1).
+   * The model ONLY requests tool calls; the backend allowlist & orchestrator
+   * validate and execute (or gate behind approval) every requested tool.
+   */
+  async completeWithTools(
+    request: AiToolCompletionRequest,
+  ): Promise<AiToolCompletionResponse> {
+    const totalInputChars = measureMessagesLength(request.messages);
+    if (totalInputChars > this.maxInputChars) {
+      throw new AppError({
+        code: "VALIDATION_ERROR",
+        message: "Panjang percakapan agen melebihi batas maksimum pemrosesan AI.",
+        status: 400,
+      });
+    }
+
+    const maxTokens = Math.min(
+      Math.max(128, request.maxOutputTokens ?? 1_200),
+      this.maxOutputTokensCap,
+    );
+    const timeoutMs = request.timeoutMs ?? this.defaultTimeoutMs;
+
+    let attempt = 0;
+    let lastError: AppError | null = null;
+
+    while (attempt <= this.maxRetries) {
+      const startedAt = Date.now();
+      try {
+        const body: Record<string, unknown> = {
+          model: this.modelName,
+          temperature: request.temperature ?? 0,
+          max_tokens: maxTokens,
+          messages: request.messages.map(serializeConversationMessage),
+        };
+
+        if (request.tools.length > 0) {
+          body.tools = request.tools.map((tool) => ({
+            type: "function",
+            function: {
+              name: tool.name,
+              description: tool.description,
+              parameters: tool.parameters,
+            },
+          }));
+          body.tool_choice = request.toolChoice ?? "auto";
+        }
+
+        const response = await this.fetchImpl(
+          `${this.baseUrl}/chat/completions`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${this.apiKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": this.appUrl,
+              "X-Title": "CekEndorse",
+            },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(timeoutMs),
+          },
+        );
+
+        const latencyMs = Date.now() - startedAt;
+
+        if (!response.ok) {
+          const isRetryable = RETRYABLE_STATUS_CODES.has(response.status);
+          const mappedError =
+            response.status === 429
+              ? new AppError({
+                  code: "RATE_LIMITED",
+                  message:
+                    "Kuota layanan AI sedang sibuk. Silakan coba lagi sebentar lagi.",
+                  status: 429,
+                })
+              : new AppError({
+                  code: "SERVICE_UNAVAILABLE",
+                  message:
+                    "Layanan agen AI sementara tidak tersedia. Silakan coba lagi.",
+                  status: 503,
+                  details: { upstreamStatus: response.status },
+                });
+
+          if (isRetryable && attempt < this.maxRetries) {
+            lastError = mappedError;
+            attempt += 1;
+            await this.sleepImpl(300 * attempt);
+            continue;
+          }
+
+          throw mappedError;
+        }
+
+        const data = (await response.json()) as OpenRouterChatResponse;
+        const content = extractTextContent(data);
+        const toolCalls = extractToolCalls(data);
+
+        if (!content && toolCalls.length === 0) {
+          const emptyErr = new AppError({
+            code: "SERVICE_UNAVAILABLE",
+            message:
+              "Model AI tidak mengembalikan konten maupun pemanggilan tool.",
+            status: 503,
+          });
+          if (attempt < this.maxRetries) {
+            lastError = emptyErr;
+            attempt += 1;
+            await this.sleepImpl(300 * attempt);
+            continue;
+          }
+          throw emptyErr;
+        }
+
+        return {
+          content,
+          toolCalls,
+          finishReason: data.choices?.[0]?.finish_reason ?? null,
+          provider: this.providerName,
+          model: data.model ?? this.modelName,
+          latencyMs,
+          usage: data.usage
+            ? {
+                promptTokens: data.usage.prompt_tokens,
+                completionTokens: data.usage.completion_tokens,
+                totalTokens: data.usage.total_tokens,
+              }
+            : undefined,
+        };
+      } catch (error) {
+        if (error instanceof AppError) {
+          throw error;
+        }
+
+        const mapped = new AppError({
+          code: "SERVICE_UNAVAILABLE",
+          message:
+            "Waktu tunggu layanan agen AI habis atau koneksi gagal. Silakan coba lagi.",
+          status: 503,
+        });
+
+        if (isAbortOrNetworkError(error) && attempt < this.maxRetries) {
+          lastError = mapped;
+          attempt += 1;
+          await this.sleepImpl(300 * attempt);
+          continue;
+        }
+
+        throw mapped;
+      }
+    }
+
+    throw (
+      lastError ??
+      new AppError({
+        code: "SERVICE_UNAVAILABLE",
+        message: "Layanan agen AI gagal memproses permintaan.",
+        status: 503,
+      })
+    );
+  }
 }
 
 export function createConfiguredAiProvider(): AiProvider {
@@ -283,7 +584,8 @@ export function createConfiguredAiProvider(): AiProvider {
   } catch {
     throw new AppError({
       code: "SERVICE_UNAVAILABLE",
-      message: "Konfigurasi penyedia AI (OPENROUTER_API_KEY) belum diatur di server.",
+      message:
+        "Konfigurasi penyedia AI (OPENROUTER_API_KEY) belum diatur di server.",
       status: 503,
     });
   }

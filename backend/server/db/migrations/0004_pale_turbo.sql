@@ -1,0 +1,2 @@
+ALTER TABLE "approvals" ADD COLUMN "execution_idempotency_key" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "approvals_execution_idempotency_key_uidx" ON "approvals" USING btree ("execution_idempotency_key");
