@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { BentoField } from "@/components/ui/BentoField";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
@@ -91,34 +91,34 @@ export function LoginPage() {
   }
 
   return (
-    <AuthShellLayout
-      topActionLabel="Beranda"
-      topActionTo="/"
-      topActionTone="neutral"
-    >
-      <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-[28px] border border-border-default/80 bg-bg-surface px-6 py-8 sm:px-10 lg:px-12 lg:py-12 shadow-bento">
-        <div className="w-full mx-auto max-w-[560px] space-y-6">
-          <div className="text-left lg:text-center space-y-3 pb-4">
-            <h1 className="text-[26px] lg:text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-              Masuk ke CekEndorse
-            </h1>
-            <p className="text-[13px] lg:text-[14px] text-fg-secondary leading-5">
-              <span className="lg:hidden">
-                Gunakan akun Creator atau Brand Anda untuk membuka ruang kerja
-                terisolasi.
-              </span>
-              <span className="hidden lg:inline">
+    <AuthShellLayout>
+      <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-none lg:rounded-[28px] border-0 lg:border lg:border-border-default/80 bg-transparent lg:bg-bg-surface px-0 py-0 lg:px-12 lg:py-12 shadow-none lg:shadow-bento">
+        <div className="w-full mx-auto max-w-[560px] space-y-0 lg:space-y-6">
+          <div className="flex items-center justify-between gap-4 text-left mb-9 lg:mb-0 lg:pb-4">
+            <div className="space-y-1.5 lg:space-y-2">
+              <h1 className="text-[24px] lg:text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+                Masuk ke CekEndorse
+              </h1>
+              <p className="text-[12px] lg:text-[14px] text-fg-muted lg:text-fg-secondary leading-5">
                 Gunakan email dan kata sandi akun Creator atau Brand Anda.
-              </span>
-            </p>
+              </p>
+            </div>
+            <span
+              aria-hidden="true"
+              className="flex h-11 w-11 lg:h-12 lg:w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta"
+            >
+              <ShieldCheck className="h-5 w-5 lg:h-6 lg:w-6" />
+            </span>
           </div>
 
           {formAlert && (
-            <InlineAlert
-              tone={formAlert.tone}
-              title={formAlert.title}
-              message={formAlert.message}
-            />
+            <div className="mb-5 lg:mb-0">
+              <InlineAlert
+                tone={formAlert.tone}
+                title={formAlert.title}
+                message={formAlert.message}
+              />
+            </div>
           )}
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -156,7 +156,7 @@ export function LoginPage() {
               }
             />
 
-            <div className="pt-2">
+            <div className="pt-4 lg:pt-2">
               <Button
                 type="submit"
                 variant="primary"
@@ -165,21 +165,18 @@ export function LoginPage() {
                 loadingText="Memverifikasi..."
                 rightIcon={ArrowRight}
               >
-                Masuk ke Ruang Kerja
+                Sign In
               </Button>
             </div>
           </form>
 
-          <p className="text-center text-[13px] text-fg-secondary pt-1">
+          <p className="text-center text-[12.5px] lg:text-[13px] text-fg-secondary mt-6 lg:mt-0 lg:pt-1">
             Belum punya akun?{" "}
             <Link
               to="/register"
               className="font-semibold text-brand-primary hover:text-blue-700 transition-colors no-underline inline-flex items-center gap-1"
             >
-              <span className="lg:hidden">Daftar Creator / Brand</span>
-              <span className="hidden lg:inline">
-                Daftar sebagai Creator atau Brand
-              </span>
+              Sign Up
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </p>

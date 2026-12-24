@@ -30,8 +30,8 @@ export function BentoField({
   const containerState = error
     ? "bg-red-50/90 ring-1 ring-red-300"
     : isFocused
-      ? "bg-[#E9EFF6] ring-2 ring-brand-primary/20"
-      : "bg-[#F1F5F9] hover:bg-[#EAEFF5]";
+      ? "bg-white lg:bg-[#E9EFF6] ring-2 ring-brand-primary/20"
+      : "bg-white/90 hover:bg-white lg:bg-[#F1F5F9] lg:hover:bg-[#EAEFF5]";
 
   const labelColor = error
     ? "text-status-destructive"
@@ -41,12 +41,26 @@ export function BentoField({
 
   return (
     <div className={`space-y-1.5 ${className}`}>
+      {/* Mobile external label (matches clean mobile auth reference) */}
+      <div className="flex items-center justify-between gap-2 lg:hidden">
+        <label
+          htmlFor={inputId}
+          className={`block text-[12px] font-medium leading-4 transition-colors ${
+            error ? "text-status-destructive" : "text-fg-primary"
+          }`}
+        >
+          {label}
+        </label>
+        {labelAction}
+      </div>
+
       <div
-        className={`rounded-2xl px-4 py-3 transition-all duration-150 ${containerState} ${
+        className={`rounded-xl lg:rounded-2xl px-4 py-3 transition-all duration-150 ${containerState} ${
           disabled ? "opacity-60 cursor-not-allowed" : ""
         }`}
       >
-        <div className="flex items-center justify-between gap-2 mb-0.5">
+        {/* Desktop stacked inner label */}
+        <div className="hidden lg:flex items-center justify-between gap-2 mb-0.5">
           <label
             htmlFor={inputId}
             className={`block text-[12px] font-medium leading-4 transition-colors ${labelColor}`}
@@ -80,7 +94,7 @@ export function BentoField({
                   ? `${inputId}-helper`
                   : undefined
             }
-            className="w-full bg-transparent text-[15px] font-medium text-fg-primary placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed"
+            className="w-full bg-transparent text-[13px] lg:text-[15px] font-normal lg:font-medium text-fg-primary placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed"
           />
 
           {isPassword && (

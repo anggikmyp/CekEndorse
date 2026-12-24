@@ -13,7 +13,7 @@ export function CreatorRegisterFields({
   disabled = false,
 }) {
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-4 lg:space-y-3.5">
       <BentoField
         label="Nama Creator"
         name="displayName"

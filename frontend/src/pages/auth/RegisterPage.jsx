@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { AuthIllustration } from "@/features/auth/components/AuthIllustration";
@@ -149,13 +149,8 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthShellLayout
-      topActionLabel="Masuk"
-      topActionTo="/login"
-      topActionTone="primary"
-      aside={<AuthIllustration />}
-    >
-      <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-[28px] border border-border-default/80 bg-bg-surface px-6 py-8 sm:px-10 lg:px-12 lg:py-12 shadow-bento">
+    <AuthShellLayout aside={<AuthIllustration />}>
+      <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-none lg:rounded-[28px] border-0 lg:border lg:border-border-default/80 bg-transparent lg:bg-bg-surface px-0 py-2 lg:px-12 lg:py-12 shadow-none lg:shadow-bento">
         <div className="w-full max-w-[640px] mx-auto">
           {emailConfirmSent ? (
             <div className="py-6 text-center space-y-5">
@@ -180,36 +175,43 @@ export function RegisterPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
-              <div className="text-left lg:text-center space-y-3 pb-4">
-                <h1 className="text-[26px] lg:text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-                  Buat Akun CekEndorse
-                </h1>
-                <p className="text-[13px] lg:text-[14px] text-fg-secondary leading-5">
-                  <span className="lg:hidden">
-                    Pendaftaran mandiri khusus Creator atau Brand.
-                  </span>
-                  <span className="hidden lg:inline">
-                    Hanya tersedia pilihan peran Creator atau Brand.
-                  </span>
-                </p>
+            <form onSubmit={handleSubmit} noValidate className="space-y-0 lg:space-y-5">
+              <div className="flex items-center justify-between gap-4 text-left mb-7 lg:mb-0 lg:pb-4">
+                <div className="space-y-1.5 lg:space-y-2">
+                  <h1 className="text-[24px] lg:text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+                    Register
+                  </h1>
+                  <p className="text-[12px] lg:text-[14px] text-fg-muted lg:text-fg-secondary leading-5">
+                    Lengkapi data di bawah ini untuk membuat akun baru.
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="flex h-11 w-11 lg:h-12 lg:w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta"
+                >
+                  <ShieldCheck className="h-5 w-5 lg:h-6 lg:w-6" />
+                </span>
               </div>
 
-              <RoleSelectorCards
-                selectedRole={selectedRole}
-                onSelectRole={handleRoleChange}
-                disabled={isSubmitting}
-              />
+              <div className="mb-5 lg:mb-0">
+                <RoleSelectorCards
+                  selectedRole={selectedRole}
+                  onSelectRole={handleRoleChange}
+                  disabled={isSubmitting}
+                />
+              </div>
 
               {formAlert && (
-                <InlineAlert
-                  tone={formAlert.tone}
-                  title={formAlert.title}
-                  message={formAlert.message}
-                />
+                <div className="mb-4 lg:mb-0">
+                  <InlineAlert
+                    tone={formAlert.tone}
+                    title={formAlert.title}
+                    message={formAlert.message}
+                  />
+                </div>
               )}
 
-              <div className="min-h-[324px]">
+              <div className="lg:min-h-[324px]">
                 {selectedRole === "creator" ? (
                   <CreatorRegisterFields
                     values={creatorValues}
@@ -227,7 +229,7 @@ export function RegisterPage() {
                 )}
               </div>
 
-              <div className="pt-1 space-y-4">
+              <div className="mt-7 lg:mt-0 lg:pt-1 space-y-6 lg:space-y-4">
                 <Button
                   type="submit"
                   variant="primary"
@@ -236,16 +238,16 @@ export function RegisterPage() {
                   loadingText="Membuat Akun..."
                   rightIcon={ArrowRight}
                 >
-                  Daftar &amp; Buat Ruang Kerja
+                  Sign Up
                 </Button>
 
-                <p className="text-center text-[13px] text-fg-secondary">
+                <p className="text-center text-[12.5px] lg:text-[13px] text-fg-secondary">
                   Sudah punya akun?{" "}
                   <Link
                     to="/login"
                     className="font-semibold text-brand-primary hover:text-blue-700 transition-colors no-underline inline-flex items-center gap-1"
                   >
-                    Masuk{" "}
+                    Sign In{" "}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </p>

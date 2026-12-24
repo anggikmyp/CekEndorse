@@ -34,7 +34,7 @@ export function Button({
   const sizeClass =
     size === "sm"
       ? "px-4 py-2 text-[13px] min-h-[36px]"
-      : "px-6 py-3.5 text-[15px] min-h-[50px]";
+      : "px-5 py-2.5 text-[13.5px] min-h-[44px] lg:px-6 lg:py-3.5 lg:text-[15px] lg:min-h-[50px]";
 
   const baseClass =
     "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-150 cursor-pointer select-none outline-none disabled:cursor-not-allowed";

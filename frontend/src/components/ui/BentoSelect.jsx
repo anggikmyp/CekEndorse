@@ -72,8 +72,8 @@ export function BentoSelect({
   const triggerState = error
     ? "bg-red-50/90 ring-1 ring-red-300"
     : isOpen
-      ? "bg-[#E9EFF6] ring-2 ring-brand-primary/20"
-      : "bg-[#F1F5F9] hover:bg-[#EAEFF5]";
+      ? "bg-white lg:bg-[#E9EFF6] ring-2 ring-brand-primary/20"
+      : "bg-white/90 hover:bg-white lg:bg-[#F1F5F9] lg:hover:bg-[#EAEFF5]";
 
   const labelColor = error
     ? "text-status-destructive"
@@ -83,6 +83,16 @@ export function BentoSelect({
 
   return (
     <div ref={wrapperRef} className={`space-y-1.5 ${className}`}>
+      {/* Mobile external label */}
+      <label
+        htmlFor={triggerId}
+        className={`block text-[12px] font-medium leading-4 transition-colors lg:hidden ${
+          error ? "text-status-destructive" : "text-fg-primary"
+        }`}
+      >
+        {label}
+      </label>
+
       <div className="relative">
         <button
           ref={triggerRef}
@@ -94,17 +104,18 @@ export function BentoSelect({
           aria-controls={listboxId}
           aria-invalid={Boolean(error)}
           onClick={handleToggle}
-          className={`w-full rounded-2xl px-4 py-3 text-left transition-all duration-150 cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${triggerState}`}
+          className={`w-full rounded-xl lg:rounded-2xl px-4 py-3 text-left transition-all duration-150 cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${triggerState}`}
         >
+          {/* Desktop stacked inner label */}
           <span
-            className={`block text-[12px] font-medium leading-4 mb-0.5 transition-colors ${labelColor}`}
+            className={`hidden lg:block text-[12px] font-medium leading-4 mb-0.5 transition-colors ${labelColor}`}
           >
             {label}
           </span>
 
           <span className="flex items-center justify-between gap-2">
             <span
-              className={`truncate text-[15px] font-medium ${
+              className={`truncate text-[13px] lg:text-[15px] font-normal lg:font-medium ${
                 selectedOption ? "text-fg-primary" : "text-slate-400"
               }`}
             >
@@ -165,7 +176,9 @@ export function BentoSelect({
           {error}
         </p>
       ) : helperText ? (
-        <p className="px-1 text-[12px] text-fg-muted">{helperText}</p>
+        <p className="hidden lg:block px-1 text-[12px] text-fg-muted">
+          {helperText}
+        </p>
       ) : null}
     </div>
   );
