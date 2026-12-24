@@ -43,3 +43,7 @@
   --shadow-blue-cta: 0 8px 20px rgba(37, 99, 235, 0.27);
   --shadow-obsidian: 0 14px 32px rgba(11, 18, 32, 0.15);
 }
+
+html {
+  scrollbar-gutter: stable;
+}
