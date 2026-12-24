@@ -46,7 +46,7 @@ export function AuthShellLayout({
             </aside>
           </div>
         ) : (
-          <section className="w-full max-w-[780px] flex">{children}</section>
+          <section className="w-full max-w-[840px] flex">{children}</section>
         )}
       </main>
     </div>

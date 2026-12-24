@@ -33,10 +33,10 @@ export function RoleSelectorCards({ selectedRole, onSelectRole, disabled = false
             aria-checked={isActive}
             disabled={disabled}
             onClick={() => onSelectRole(role.id)}
-            className={`w-full rounded-2xl px-4 py-3 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`w-full rounded-2xl px-4 py-3.5 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 disabled:cursor-not-allowed disabled:opacity-60 ${
               isActive
-                ? "bg-[linear-gradient(180deg,#2563EB_0%,#3B82F6_100%)] text-white shadow-blue-cta border border-transparent"
-                : "bg-bg-subtle text-fg-primary border border-border-default hover:border-slate-300 hover:bg-slate-100/70"
+                ? "bg-[linear-gradient(180deg,#2563EB_0%,#3B82F6_100%)] text-white shadow-blue-cta"
+                : "bg-[#F1F5F9] text-fg-primary hover:bg-[#EAEFF5]"
             }`}
           >
             <p

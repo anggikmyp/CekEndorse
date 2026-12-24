@@ -60,7 +60,6 @@ export function CreatorRegisterFields({
         onChange={onChange}
         options={CREATOR_PRIMARY_PLATFORMS}
         placeholder="Pilih platform media sosial utama"
-        helperText="Platform utama tempat Anda dikenal oleh brand."
         error={errors.primaryPlatform}
         disabled={disabled}
       />

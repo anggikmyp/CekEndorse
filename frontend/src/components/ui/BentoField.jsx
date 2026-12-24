@@ -28,21 +28,21 @@ export function BentoField({
   const resolvedType = isPassword && showPassword ? "text" : type;
 
   const containerState = error
-    ? "bg-red-50/75 border-red-400 ring-1 ring-red-200"
+    ? "bg-red-50/90 ring-1 ring-red-300"
     : isFocused
-      ? "bg-bg-surface border-brand-primary ring-2 ring-brand-primary/15"
-      : "bg-bg-subtle border-border-default hover:border-slate-300";
+      ? "bg-[#E9EFF6] ring-2 ring-brand-primary/20"
+      : "bg-[#F1F5F9] hover:bg-[#EAEFF5]";
 
   const labelColor = error
     ? "text-status-destructive"
     : isFocused
       ? "text-brand-primary"
-      : "text-fg-muted";
+      : "text-fg-secondary";
 
   return (
     <div className={`space-y-1.5 ${className}`}>
       <div
-        className={`rounded-2xl border px-4 py-2.5 transition-all duration-150 ${containerState} ${
+        className={`rounded-2xl px-4 py-3 transition-all duration-150 ${containerState} ${
           disabled ? "opacity-60 cursor-not-allowed" : ""
         }`}
       >

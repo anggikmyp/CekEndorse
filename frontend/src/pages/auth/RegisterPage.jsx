@@ -155,8 +155,8 @@ export function RegisterPage() {
       topActionTone="primary"
       aside={<AuthIllustration />}
     >
-      <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-[28px] border border-border-default/80 bg-bg-surface px-6 py-8 sm:px-10 lg:px-14 lg:py-12 shadow-bento">
-        <div className="w-full max-w-[540px] mx-auto">
+      <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-[28px] border border-border-default/80 bg-bg-surface px-6 py-8 sm:px-10 lg:px-12 lg:py-12 shadow-bento">
+        <div className="w-full max-w-[640px] mx-auto">
           {emailConfirmSent ? (
             <div className="py-6 text-center space-y-5">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-status-success">
@@ -181,7 +181,7 @@ export function RegisterPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
-              <div className="text-left lg:text-center space-y-1.5">
+              <div className="text-left lg:text-center space-y-3 pb-4">
                 <h1 className="text-[26px] lg:text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
                   Buat Akun CekEndorse
                 </h1>
@@ -243,7 +243,7 @@ export function RegisterPage() {
                   Sudah punya akun?{" "}
                   <Link
                     to="/login"
-                    className="font-semibold text-brand-primary hover:underline inline-flex items-center gap-1"
+                    className="font-semibold text-brand-primary hover:text-blue-700 transition-colors no-underline inline-flex items-center gap-1"
                   >
                     Masuk{" "}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -70,16 +70,16 @@ export function BentoSelect({
   }
 
   const triggerState = error
-    ? "bg-red-50/75 border-red-400 ring-1 ring-red-200"
+    ? "bg-red-50/90 ring-1 ring-red-300"
     : isOpen
-      ? "bg-bg-surface border-brand-primary ring-2 ring-brand-primary/15"
-      : "bg-bg-subtle border-border-default hover:border-slate-300";
+      ? "bg-[#E9EFF6] ring-2 ring-brand-primary/20"
+      : "bg-[#F1F5F9] hover:bg-[#EAEFF5]";
 
   const labelColor = error
     ? "text-status-destructive"
     : isOpen
       ? "text-brand-primary"
-      : "text-fg-muted";
+      : "text-fg-secondary";
 
   return (
     <div ref={wrapperRef} className={`space-y-1.5 ${className}`}>
@@ -94,7 +94,7 @@ export function BentoSelect({
           aria-controls={listboxId}
           aria-invalid={Boolean(error)}
           onClick={handleToggle}
-          className={`w-full rounded-2xl border px-4 py-2.5 text-left transition-all duration-150 cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${triggerState}`}
+          className={`w-full rounded-2xl px-4 py-3 text-left transition-all duration-150 cursor-pointer focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed ${triggerState}`}
         >
           <span
             className={`block text-[12px] font-medium leading-4 mb-0.5 transition-colors ${labelColor}`}

@@ -96,15 +96,16 @@ export function LoginPage() {
       topActionTo="/"
       topActionTone="neutral"
     >
-      <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-[28px] border border-border-default/80 bg-bg-surface px-6 py-8 sm:px-10 lg:px-14 lg:py-12 shadow-bento">
-        <div className="w-full mx-auto max-w-[460px] space-y-6">
-          <div className="text-left lg:text-center space-y-1.5">
+      <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-[28px] border border-border-default/80 bg-bg-surface px-6 py-8 sm:px-10 lg:px-12 lg:py-12 shadow-bento">
+        <div className="w-full mx-auto max-w-[560px] space-y-6">
+          <div className="text-left lg:text-center space-y-3 pb-4">
             <h1 className="text-[26px] lg:text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
               Masuk ke CekEndorse
             </h1>
             <p className="text-[13px] lg:text-[14px] text-fg-secondary leading-5">
               <span className="lg:hidden">
-                Gunakan akun Creator atau Brand Anda untuk membuka ruang kerja terisolasi.
+                Gunakan akun Creator atau Brand Anda untuk membuka ruang kerja
+                terisolasi.
               </span>
               <span className="hidden lg:inline">
                 Gunakan email dan kata sandi akun Creator atau Brand Anda.
@@ -147,7 +148,7 @@ export function LoginPage() {
                 ENABLE_PASSWORD_RESET ? (
                   <Link
                     to="/forgot-password"
-                    className="text-[12px] font-semibold text-brand-primary hover:underline"
+                    className="text-[12px] font-semibold text-brand-primary hover:text-blue-700 transition-colors no-underline"
                   >
                     Lupa kata sandi?
                   </Link>
@@ -173,10 +174,12 @@ export function LoginPage() {
             Belum punya akun?{" "}
             <Link
               to="/register"
-              className="font-semibold text-brand-primary hover:underline inline-flex items-center gap-1"
+              className="font-semibold text-brand-primary hover:text-blue-700 transition-colors no-underline inline-flex items-center gap-1"
             >
               <span className="lg:hidden">Daftar Creator / Brand</span>
-              <span className="hidden lg:inline">Daftar sebagai Creator atau Brand</span>
+              <span className="hidden lg:inline">
+                Daftar sebagai Creator atau Brand
+              </span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </p>

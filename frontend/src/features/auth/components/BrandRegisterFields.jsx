@@ -60,7 +60,6 @@ export function BrandRegisterFields({
         onChange={onChange}
         options={BRAND_BUSINESS_CATEGORIES}
         placeholder="Pilih bidang usaha brand"
-        helperText="Bidang industri utama dari brand Anda."
         error={errors.businessCategory}
         disabled={disabled}
       />
