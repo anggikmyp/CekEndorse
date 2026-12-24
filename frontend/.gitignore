@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Frontend planning & internal docs
+docs/
+DESIGN.md
+CekEndorse_Frontend_Workflow.md
