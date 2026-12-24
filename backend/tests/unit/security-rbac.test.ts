@@ -18,7 +18,11 @@ import {
   projectAdminAccountMetadata,
   projectAdminAgentLogMetadata,
 } from "@/server/repositories/admin-metadata.repository";
-import { registerPublicAccount } from "@/server/services/auth.service";
+import {
+  registerBrandAccount,
+  registerCreatorAccount,
+  registerPublicAccount,
+} from "@/server/services/auth.service";
 
 const creatorA: AuthenticatedActor = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -296,19 +300,17 @@ describe("Phase B1.4 Security Test Matrix (RBAC, Ownership, IDOR, Privilege Esca
     expect(createAuthUser).not.toHaveBeenCalled();
   });
 
-  it("registers brand with verificationStatus = unverified and rolls back auth user on DB failure", async () => {
+  it("registers brand without displayName or accountType and rolls back auth user on DB failure", async () => {
     const deleteAuthUser = vi.fn().mockResolvedValue(undefined);
     const createBrandProfile = vi
       .fn()
       .mockRejectedValueOnce(new Error("DB write error"));
 
     await expect(
-      registerPublicAccount(
+      registerBrandAccount(
         {
           email: "brand@example.com",
           password: "Password123!",
-          displayName: "Rani",
-          accountType: "brand",
           brandName: "Kilau Skincare",
         },
         {
@@ -320,6 +322,71 @@ describe("Phase B1.4 Security Test Matrix (RBAC, Ownership, IDOR, Privilege Esca
       ),
     ).rejects.toThrow("DB write error");
 
+    expect(createBrandProfile).toHaveBeenCalledWith({
+      userId: "user-uuid-1",
+      displayName: "Kilau Skincare",
+      brandName: "Kilau Skincare",
+      contactEmail: "brand@example.com",
+    });
     expect(deleteAuthUser).toHaveBeenCalledWith("user-uuid-1");
+  });
+
+  it("rejects displayName and accountType on dedicated brand registration and allows creator without accountType", async () => {
+    const createAuthUser = vi.fn().mockResolvedValue({ id: "user-uuid-2" });
+    const createCreatorProfile = vi.fn().mockResolvedValue({
+      id: "user-uuid-2",
+      displayName: "Sinta",
+      role: "creator",
+      status: "active",
+      isDemo: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      creatorProfile: {
+        bio: null,
+        primaryPlatform: "TikTok",
+        maxRevisionsDefault: null,
+        usageRightsPolicy: null,
+      },
+      brandProfile: null,
+    });
+
+    await expect(
+      registerBrandAccount(
+        {
+          email: "brand2@example.com",
+          password: "Password123!",
+          displayName: "Should Be Rejected",
+          brandName: "ValnCo",
+        },
+        {
+          createAuthUser,
+          deleteAuthUser: vi.fn(),
+          createCreatorProfile,
+          createBrandProfile: vi.fn(),
+        },
+      ),
+    ).rejects.toMatchObject({ status: 400, code: "VALIDATION_ERROR" });
+
+    const created = await registerCreatorAccount(
+      {
+        email: "sinta@example.com",
+        password: "Password123!",
+        displayName: "Sinta",
+        primaryPlatform: "TikTok",
+      },
+      {
+        createAuthUser,
+        deleteAuthUser: vi.fn(),
+        createCreatorProfile,
+        createBrandProfile: vi.fn(),
+      },
+    );
+
+    expect(created.profile.role).toBe("creator");
+    expect(createCreatorProfile).toHaveBeenCalledWith({
+      userId: "user-uuid-2",
+      displayName: "Sinta",
+      primaryPlatform: "TikTok",
+    });
   });
 });

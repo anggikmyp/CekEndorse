@@ -50,10 +50,62 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthSuccessResponse"
 
+  /api/auth/register/creator:
+    post:
+      tags: [Auth]
+      summary: Registrasi akun Kreator (role ditentukan server, tanpa accountType) (FR-01)
+      security: []
+      x-allowed-roles: [public]
+      x-ownership-rule: server assigns role strictly to creator
+      x-rate-limit: "10 requests / 15 minutes per IP"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterCreatorRequest"
+      responses:
+        "201":
+          description: Akun creator berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/auth/register/brand:
+    post:
+      tags: [Auth]
+      summary: Registrasi akun Brand tanpa displayName dan tanpa accountType (FR-17)
+      security: []
+      x-allowed-roles: [public]
+      x-ownership-rule: server assigns role strictly to brand (unverified)
+      x-rate-limit: "10 requests / 15 minutes per IP"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBrandRequest"
+      responses:
+        "201":
+          description: Akun brand (belum diverifikasi) berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
   /api/auth/register:
     post:
       tags: [Auth]
-      summary: Registrasi akun publik Creator atau Brand (admin ditolak) (FR-01, FR-17, FR-23)
+      summary: Registrasi akun publik Creator atau Brand (endpoint gabungan, admin ditolak) (FR-01, FR-17, FR-23)
       security: []
       x-allowed-roles: [public]
       x-ownership-rule: server assigns role strictly to creator or brand (unverified); admin forbidden
@@ -282,6 +334,100 @@ paths:
         "401":
           $ref: "#/components/responses/UnauthorizedError"
 
+  /api/rate-cards:
+    get:
+      tags: [AI Analysis & Pricing]
+      summary: Daftar rate card opsional milik kreator (FR-05)
+      x-allowed-roles: [creator]
+      x-ownership-rule: rate_cards.creator_id === actor.id; brand and admin denied
+      responses:
+        "200":
+          description: Daftar rate card kreator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+    put:
+      tags: [AI Analysis & Pricing]
+      summary: Menambah atau memperbarui rate card opsional milik kreator (FR-05)
+      x-allowed-roles: [creator]
+      x-ownership-rule: rate_cards.creator_id === actor.id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Rate card tersimpan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    delete:
+      tags: [AI Analysis & Pricing]
+      summary: Menghapus satu item rate card milik kreator (FR-05)
+      x-allowed-roles: [creator]
+      x-ownership-rule: rate_cards.creator_id === actor.id
+      responses:
+        "200":
+          description: Rate card terhapus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/events:
+    get:
+      tags: [Deals & Schedule]
+      summary: Daftar jadwal tayang, tenggat, dan pengingat milik kreator (FR-07, FR-12)
+      x-allowed-roles: [creator]
+      x-ownership-rule: events.creator_id === actor.id
+      responses:
+        "200":
+          description: Daftar jadwal kreator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [Deals & Schedule]
+      summary: Membuat jadwal tayang atau tenggat milik kreator (FR-07)
+      x-allowed-roles: [creator]
+      x-ownership-rule: events.creator_id === actor.id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "201":
+          description: Jadwal dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
   /api/offer-links:
     post:
       tags: [Offer Links]
@@ -501,6 +647,88 @@ paths:
           $ref: "#/components/responses/UnauthorizedError"
         "403":
           $ref: "#/components/responses/ForbiddenError"
+    post:
+      tags: [Approvals]
+      summary: Membuat permintaan persetujuan aksi agen (FR-09)
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer.creator_id === actor.id
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApprovalRequest"
+      responses:
+        "201":
+          description: Permintaan persetujuan berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/approvals/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    get:
+      tags: [Approvals]
+      summary: Detail persetujuan beserta riwayat approval events milik kreator (FR-09)
+      x-allowed-roles: [creator]
+      x-ownership-rule: approval.creator_id === actor.id
+      responses:
+        "200":
+          description: Detail persetujuan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Approvals]
+      summary: Mengubah payload persetujuan, menghitung hash baru, dan membatalkan persetujuan sebelumnya (FR-09)
+      x-allowed-roles: [creator]
+      x-ownership-rule: approval.creator_id === actor.id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payload]
+              properties:
+                payload:
+                  type: object
+      responses:
+        "200":
+          description: Payload diperbarui dan status kembali ke awaiting_approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
 
   /api/approvals/{id}/approve:
     parameters:
@@ -655,6 +883,14 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "401":
           $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          description: Akun masih memiliki riwayat tawaran atau kerja sama
+        "503":
+          description: Layanan penghapusan akun sementara tidak tersedia atau pembersihan data belum selesai
 
   /api/admin/accounts:
     get:
@@ -831,6 +1067,24 @@ components:
         - cancelled
         - deal_active
         - completed
+    CreateApprovalRequest:
+      type: object
+      additionalProperties: false
+      required: [offerId, toolName, payload]
+      properties:
+        offerId:
+          type: string
+          format: uuid
+        toolName:
+          type: string
+          enum: [save_deal, create_reminder, send_email]
+        payload:
+          type: object
+          additionalProperties: true
+        expiresInMinutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
     ApprovalStatus:
       type: string
       enum:
@@ -937,9 +1191,9 @@ components:
           required: [requestId]
           properties:
             requestId: { type: string }
-    RegisterRequest:
+    RegisterCreatorRequest:
       type: object
-      required: [email, password, displayName, accountType]
+      required: [email, password, displayName]
       properties:
         email:
           type: string
@@ -952,16 +1206,42 @@ components:
           type: string
           minLength: 2
           maxLength: 100
-        accountType:
-          type: string
-          enum: [creator, brand]
         primaryPlatform:
           type: string
           maxLength: 50
+    RegisterBrandRequest:
+      type: object
+      required: [email, password, brandName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
         brandName:
           type: string
           minLength: 2
           maxLength: 120
+    RegisterRequest:
+      oneOf:
+        - allOf:
+            - $ref: "#/components/schemas/RegisterCreatorRequest"
+            - type: object
+              required: [accountType]
+              properties:
+                accountType:
+                  type: string
+                  const: creator
+        - allOf:
+            - $ref: "#/components/schemas/RegisterBrandRequest"
+            - type: object
+              required: [accountType]
+              properties:
+                accountType:
+                  type: string
+                  const: brand
     CreateOfferRequest:
       type: object
       required: [rawText]

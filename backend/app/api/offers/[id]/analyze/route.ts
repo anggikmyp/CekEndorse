@@ -2,10 +2,8 @@ import { apiSuccess, handleRouteError } from "@/lib/api/response";
 import { requireAuthenticatedSession } from "@/server/auth/session";
 import { logger } from "@/server/security/logger";
 import { createRequestContext } from "@/server/security/request-context";
-import {
-  getOfferAnalysesService,
-  runOfferExtractionService,
-} from "@/server/services/extraction.service";
+import { runOfferAgentService } from "@/server/services/agent.service";
+import { getOfferAnalysesService } from "@/server/services/extraction.service";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +19,9 @@ export async function POST(request: Request, context: RouteContext) {
       allowedRoles: ["creator"],
     });
     const { id } = await context.params;
-    const result = await runOfferExtractionService(actor, id, ctx.requestId);
+    const result = await runOfferAgentService(actor, id, ctx.requestId);
 
-    logger.info("Offer extraction completed", {
+    logger.info("Offer AI agent run completed", {
       requestId: ctx.requestId,
       actorId: actor.id,
       offerId: id,
@@ -31,7 +29,9 @@ export async function POST(request: Request, context: RouteContext) {
       provider: result.metadata.provider,
       model: result.metadata.model,
       latencyMs: result.metadata.latencyMs,
-      retriedForValidation: result.metadata.retriedForValidation,
+      toolCallCount: result.metadata.toolCallCount,
+      riskLevel: result.riskAssessment.riskLevel,
+      pendingApprovalsCount: result.pendingApprovals.length,
     });
 
     return apiSuccess(result, { requestId: ctx.requestId });

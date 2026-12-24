@@ -42,6 +42,36 @@ describe("OpenAPI 3.1 contract validation", () => {
     expect(operations.length).toBeGreaterThanOrEqual(15);
   });
 
+  it("defines creator approval creation contract", () => {
+    const post = doc.paths["/api/approvals"]?.post;
+
+    expect(post).toBeDefined();
+    expect(post?.["x-allowed-roles"]).toEqual(["creator"]);
+
+    const params = post?.parameters as Array<{ $ref?: string }> | undefined;
+    expect(
+      params?.some((p) => p.$ref?.includes("IdempotencyKeyHeader")),
+    ).toBe(true);
+
+    const requestBody = post?.requestBody as
+      | {
+          content?: {
+            "application/json"?: {
+              schema?: { $ref?: string };
+            };
+          };
+        }
+      | undefined;
+    expect(requestBody?.content?.["application/json"]?.schema?.$ref).toBe(
+      "#/components/schemas/CreateApprovalRequest",
+    );
+  });
+
+  it("defines dedicated creator and brand registration endpoints without accountType", () => {
+    expect(doc.paths["/api/auth/register/creator"]?.post).toBeDefined();
+    expect(doc.paths["/api/auth/register/brand"]?.post).toBeDefined();
+  });
+
   it("requires Idempotency-Key on approval execution and brand offer submission", () => {
     const executeParams = doc.paths["/api/approvals/{id}/execute"]?.parameters as
       | Array<{ $ref?: string }>

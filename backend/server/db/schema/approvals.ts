@@ -30,6 +30,7 @@ export const approvals = pgTable(
     payloadHash: text("payload_hash").notNull(),
     status: text("status").notNull().default("awaiting_approval"),
     idempotencyKey: text("idempotency_key").notNull(),
+    executionIdempotencyKey: text("execution_idempotency_key"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     executedAt: timestamp("executed_at", { withTimezone: true }),
@@ -44,6 +45,9 @@ export const approvals = pgTable(
   },
   (table) => [
     uniqueIndex("approvals_idempotency_key_uidx").on(table.idempotencyKey),
+    uniqueIndex("approvals_execution_idempotency_key_uidx").on(
+  table.executionIdempotencyKey,
+),
     check("approvals_tool_tier_check", sql`${table.toolTier} in (1, 2)`),
     check(
       "approvals_status_check",
