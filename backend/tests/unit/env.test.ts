@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getAllowedTestRecipients,
+  getOpenRouterFallbackModels,
   parsePublicEnv,
   parseServerEnv,
   requireServerEnvVar,
@@ -39,5 +40,15 @@ describe("env validation", () => {
       EMAIL_TEST_RECIPIENTS: " Test@Example.com, qa@cekendorse.app , ",
     });
     expect(recipients).toEqual(["test@example.com", "qa@cekendorse.app"]);
+  });
+
+  it("parses OPENROUTER_FALLBACK_MODELS into a clean model list", () => {
+    expect(getOpenRouterFallbackModels({})).toEqual([]);
+    expect(
+      getOpenRouterFallbackModels({
+        OPENROUTER_FALLBACK_MODELS:
+          " google/gemini-2.5-flash , openrouter/free , ",
+      }),
+    ).toEqual(["google/gemini-2.5-flash", "openrouter/free"]);
   });
 });

@@ -55,6 +55,7 @@ export const brandProfiles = pgTable(
       .primaryKey()
       .references(() => profiles.id, { onDelete: "cascade" }),
     brandName: text("brand_name").notNull(),
+    businessCategory: text("brand_category"),
     contactEmail: text("contact_email"),
     verificationStatus: text("verification_status")
       .notNull()

@@ -36,6 +36,13 @@
       "when": 1797995135956,
       "tag": "0004_pale_turbo",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798131031940,
+      "tag": "0005_brand_category",
+      "breakpoints": true
     }
   ]
 }

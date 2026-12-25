@@ -33,6 +33,12 @@ export const registerBrandSchema = z
       .trim()
       .min(2, "Nama brand minimal 2 karakter.")
       .max(120, "Nama brand maksimal 120 karakter."),
+    businessCategory: z
+      .string()
+      .trim()
+      .min(2, "Kategori bisnis minimal 2 karakter.")
+      .max(80, "Kategori bisnis maksimal 80 karakter.")
+      .optional(),
   })
   .strict();
 

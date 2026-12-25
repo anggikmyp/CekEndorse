@@ -1,6 +1,11 @@
 import "server-only";
 import { AppError } from "@/lib/api/response";
-import { parsePublicEnv, parseServerEnv, requireServerEnvVar } from "@/lib/env";
+import {
+  getOpenRouterFallbackModels,
+  parsePublicEnv,
+  parseServerEnv,
+  requireServerEnvVar,
+} from "@/lib/env";
 
 export interface AiCompletionRequest {
   systemPrompt: string;
@@ -92,6 +97,7 @@ export interface AiProvider {
 export interface OpenRouterAdapterConfig {
   apiKey: string;
   model: string;
+  fallbackModels?: string[];
   baseUrl?: string;
   appUrl?: string;
   defaultTimeoutMs?: number;
@@ -113,13 +119,8 @@ function defaultSleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function isAbortOrNetworkError(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  return (
-    error.name === "TimeoutError" ||
-    error.name === "AbortError" ||
-    error.name === "TypeError"
-  );
+function isTransientNetworkError(error: unknown): boolean {
+  return error instanceof Error && error.name === "TypeError";
 }
 
 interface OpenRouterRawToolCall {
@@ -236,6 +237,7 @@ export class OpenRouterAiProvider implements AiProvider {
   public readonly modelName: string;
 
   private readonly apiKey: string;
+  private readonly candidateModels: string[];
   private readonly baseUrl: string;
   private readonly appUrl: string;
   private readonly defaultTimeoutMs: number;
@@ -248,6 +250,16 @@ export class OpenRouterAiProvider implements AiProvider {
   constructor(config: OpenRouterAdapterConfig) {
     this.apiKey = config.apiKey;
     this.modelName = config.model;
+    this.candidateModels = Array.from(
+      new Set(
+        [config.model, ...(config.fallbackModels ?? [])]
+          .map((item) => item.trim())
+          .filter((item) => item.length > 0),
+      ),
+    );
+    if (this.candidateModels.length === 0) {
+      this.candidateModels.push(config.model);
+    }
     this.baseUrl = (config.baseUrl ?? DEFAULT_OPENROUTER_BASE_URL).replace(
       /\/+$/,
       "",
@@ -263,6 +275,23 @@ export class OpenRouterAiProvider implements AiProvider {
       config.maxOutputTokensCap ?? DEFAULT_MAX_OUTPUT_TOKENS_CAP;
     this.fetchImpl = config.fetchImpl ?? fetch;
     this.sleepImpl = config.sleepImpl ?? defaultSleep;
+  }
+
+  private mapHttpError(status: number, contextMessage: string): AppError {
+    if (status === 429) {
+      return new AppError({
+        code: "RATE_LIMITED",
+        message:
+          "Kuota layanan AI sedang sibuk. Silakan coba lagi sebentar lagi.",
+        status: 429,
+      });
+    }
+    return new AppError({
+      code: "SERVICE_UNAVAILABLE",
+      message: contextMessage,
+      status: 503,
+      details: { upstreamStatus: status },
+    });
   }
 
   async complete(request: AiCompletionRequest): Promise<AiCompletionResponse> {
@@ -282,123 +311,126 @@ export class OpenRouterAiProvider implements AiProvider {
     );
     const timeoutMs = request.timeoutMs ?? this.defaultTimeoutMs;
 
-    let attempt = 0;
     let lastError: AppError | null = null;
-    let useJsonMode =
-      Boolean(request.jsonMode) && this.modelName !== "openrouter/free";
-    let jsonModeFallbackUsed = false;
 
-    while (attempt <= this.maxRetries) {
-      const startedAt = Date.now();
-      try {
-        const body: Record<string, unknown> = {
-          model: this.modelName,
-          temperature: request.temperature ?? 0,
-          max_tokens: maxTokens,
-          messages: [
-            { role: "system", content: request.systemPrompt },
-            { role: "user", content: request.userPrompt },
-          ],
-        };
+    for (const candidateModel of this.candidateModels) {
+      let attempt = 0;
+      let useJsonMode =
+        Boolean(request.jsonMode) && candidateModel !== "openrouter/free";
+      let jsonModeFallbackUsed = false;
 
-        if (useJsonMode) {
-          body.response_format = { type: "json_object" };
-        }
+      while (attempt <= this.maxRetries) {
+        const startedAt = Date.now();
+        try {
+          const body: Record<string, unknown> = {
+            model: candidateModel,
+            temperature: request.temperature ?? 0,
+            max_tokens: maxTokens,
+            messages: [
+              { role: "system", content: request.systemPrompt },
+              { role: "user", content: request.userPrompt },
+            ],
+          };
 
-        const response = await this.fetchImpl(
-          `${this.baseUrl}/chat/completions`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${this.apiKey}`,
-              "Content-Type": "application/json",
-              "HTTP-Referer": this.appUrl,
-              "X-Title": "CekEndorse",
-            },
-            body: JSON.stringify(body),
-            signal: AbortSignal.timeout(timeoutMs),
-          },
-        );
-
-        const latencyMs = Date.now() - startedAt;
-
-        if (!response.ok) {
-          if (response.status === 400 && useJsonMode && !jsonModeFallbackUsed) {
-            useJsonMode = false;
-            jsonModeFallbackUsed = true;
-            continue;
+          if (useJsonMode) {
+            body.response_format = { type: "json_object" };
           }
 
-          const isRetryable = RETRYABLE_STATUS_CODES.has(response.status);
-          const mappedError =
-            response.status === 429
-              ? new AppError({
-                  code: "RATE_LIMITED",
-                  message:
-                    "Kuota layanan AI sedang sibuk. Silakan coba lagi sebentar lagi.",
-                  status: 429,
-                })
-              : new AppError({
-                  code: "SERVICE_UNAVAILABLE",
-                  message:
-                    "Layanan analisis AI sementara tidak tersedia. Silakan coba lagi.",
-                  status: 503,
-                  details: { upstreamStatus: response.status },
-                });
+          const response = await this.fetchImpl(
+            `${this.baseUrl}/chat/completions`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${this.apiKey}`,
+                "Content-Type": "application/json",
+                "HTTP-Referer": this.appUrl,
+                "X-Title": "CekEndorse",
+              },
+              body: JSON.stringify(body),
+              signal: AbortSignal.timeout(timeoutMs),
+            },
+          );
 
-          if (isRetryable && attempt < this.maxRetries) {
+          const latencyMs = Date.now() - startedAt;
+
+          if (!response.ok) {
+            if (response.status === 400 && useJsonMode && !jsonModeFallbackUsed) {
+              useJsonMode = false;
+              jsonModeFallbackUsed = true;
+              continue;
+            }
+
+            const mappedError = this.mapHttpError(
+              response.status,
+              "Layanan analisis AI sementara tidak tersedia. Silakan coba lagi.",
+            );
+            if (response.status === 401 || response.status === 403) {
+              throw mappedError;
+            }
+
             lastError = mappedError;
+            const isRetryable = RETRYABLE_STATUS_CODES.has(response.status);
+            if (isRetryable && attempt < this.maxRetries) {
+              attempt += 1;
+              await this.sleepImpl(300 * attempt);
+              continue;
+            }
+
+            // Break to try next fallback model if configured
+            break;
+          }
+
+          const data = (await response.json()) as OpenRouterChatResponse;
+          const content = extractTextContent(data);
+          if (!content) {
+            const emptyErr = new AppError({
+              code: "SERVICE_UNAVAILABLE",
+              message: "Model AI mengembalikan respons kosong.",
+              status: 503,
+            });
+            lastError = emptyErr;
+            if (attempt < this.maxRetries) {
+              attempt += 1;
+              await this.sleepImpl(300 * attempt);
+              continue;
+            }
+            break;
+          }
+
+          return {
+            content,
+            provider: this.providerName,
+            model: data.model ?? candidateModel,
+            latencyMs,
+            usage: data.usage
+              ? {
+                  promptTokens: data.usage.prompt_tokens,
+                  completionTokens: data.usage.completion_tokens,
+                  totalTokens: data.usage.total_tokens,
+                }
+              : undefined,
+          };
+        } catch (error) {
+          if (error instanceof AppError) {
+            throw error;
+          }
+
+          const mapped = new AppError({
+            code: "SERVICE_UNAVAILABLE",
+            message:
+              "Waktu tunggu layanan AI habis atau koneksi gagal. Silakan coba lagi.",
+            status: 503,
+          });
+          lastError = mapped;
+
+          if (isTransientNetworkError(error) && attempt < this.maxRetries) {
             attempt += 1;
             await this.sleepImpl(300 * attempt);
             continue;
           }
 
-          throw mappedError;
+          break;
         }
-
-        const data = (await response.json()) as OpenRouterChatResponse;
-        const content = extractTextContent(data);
-        if (!content) {
-          throw new AppError({
-            code: "SERVICE_UNAVAILABLE",
-            message: "Model AI mengembalikan respons kosong.",
-            status: 503,
-          });
-        }
-
-        return {
-          content,
-          provider: this.providerName,
-          model: data.model ?? this.modelName,
-          latencyMs,
-          usage: data.usage
-            ? {
-                promptTokens: data.usage.prompt_tokens,
-                completionTokens: data.usage.completion_tokens,
-                totalTokens: data.usage.total_tokens,
-              }
-            : undefined,
-        };
-      } catch (error) {
-        if (error instanceof AppError) {
-          throw error;
-        }
-
-        const mapped = new AppError({
-          code: "SERVICE_UNAVAILABLE",
-          message:
-            "Waktu tunggu layanan AI habis atau koneksi gagal. Silakan coba lagi.",
-          status: 503,
-        });
-
-        if (isAbortOrNetworkError(error) && attempt < this.maxRetries) {
-          lastError = mapped;
-          attempt += 1;
-          await this.sleepImpl(300 * attempt);
-          continue;
-        }
-
-        throw mapped;
       }
     }
 
@@ -414,8 +446,8 @@ export class OpenRouterAiProvider implements AiProvider {
 
   /**
    * Executes a multi-turn OpenRouter/Gemini function-calling request (Phase B6.1).
-   * The model ONLY requests tool calls; the backend allowlist & orchestrator
-   * validate and execute (or gate behind approval) every requested tool.
+   * Supports automatic fallback across configured candidate models if a model
+   * is rate-limited or does not support tool calling (HTTP 400/404).
    */
   async completeWithTools(
     request: AiToolCompletionRequest,
@@ -435,131 +467,132 @@ export class OpenRouterAiProvider implements AiProvider {
     );
     const timeoutMs = request.timeoutMs ?? this.defaultTimeoutMs;
 
-    let attempt = 0;
     let lastError: AppError | null = null;
 
-    while (attempt <= this.maxRetries) {
-      const startedAt = Date.now();
-      try {
-        const body: Record<string, unknown> = {
-          model: this.modelName,
-          temperature: request.temperature ?? 0,
-          max_tokens: maxTokens,
-          messages: request.messages.map(serializeConversationMessage),
-        };
+    for (const candidateModel of this.candidateModels) {
+      let attempt = 0;
 
-        if (request.tools.length > 0) {
-          body.tools = request.tools.map((tool) => ({
-            type: "function",
-            function: {
-              name: tool.name,
-              description: tool.description,
-              parameters: tool.parameters,
-            },
-          }));
-          body.tool_choice = request.toolChoice ?? "auto";
-        }
+      while (attempt <= this.maxRetries) {
+        const startedAt = Date.now();
+        try {
+          const body: Record<string, unknown> = {
+            model: candidateModel,
+            temperature: request.temperature ?? 0,
+            max_tokens: maxTokens,
+            messages: request.messages.map(serializeConversationMessage),
+          };
 
-        const response = await this.fetchImpl(
-          `${this.baseUrl}/chat/completions`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${this.apiKey}`,
-              "Content-Type": "application/json",
-              "HTTP-Referer": this.appUrl,
-              "X-Title": "CekEndorse",
-            },
-            body: JSON.stringify(body),
-            signal: AbortSignal.timeout(timeoutMs),
-          },
-        );
-
-        const latencyMs = Date.now() - startedAt;
-
-        if (!response.ok) {
-          const isRetryable = RETRYABLE_STATUS_CODES.has(response.status);
-          const mappedError =
-            response.status === 429
-              ? new AppError({
-                  code: "RATE_LIMITED",
-                  message:
-                    "Kuota layanan AI sedang sibuk. Silakan coba lagi sebentar lagi.",
-                  status: 429,
-                })
-              : new AppError({
-                  code: "SERVICE_UNAVAILABLE",
-                  message:
-                    "Layanan agen AI sementara tidak tersedia. Silakan coba lagi.",
-                  status: 503,
-                  details: { upstreamStatus: response.status },
-                });
-
-          if (isRetryable && attempt < this.maxRetries) {
-            lastError = mappedError;
-            attempt += 1;
-            await this.sleepImpl(300 * attempt);
-            continue;
+          if (request.tools.length > 0) {
+            body.tools = request.tools.map((tool) => ({
+              type: "function",
+              function: {
+                name: tool.name,
+                description: tool.description,
+                parameters: tool.parameters,
+              },
+            }));
+            body.tool_choice = request.toolChoice ?? "auto";
           }
 
-          throw mappedError;
-        }
+          const response = await this.fetchImpl(
+            `${this.baseUrl}/chat/completions`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${this.apiKey}`,
+                "Content-Type": "application/json",
+                "HTTP-Referer": this.appUrl,
+                "X-Title": "CekEndorse",
+              },
+              body: JSON.stringify(body),
+              signal: AbortSignal.timeout(timeoutMs),
+            },
+          );
 
-        const data = (await response.json()) as OpenRouterChatResponse;
-        const content = extractTextContent(data);
-        const toolCalls = extractToolCalls(data);
+          const latencyMs = Date.now() - startedAt;
 
-        if (!content && toolCalls.length === 0) {
-          const emptyErr = new AppError({
+          if (!response.ok) {
+            const mappedError = this.mapHttpError(
+              response.status,
+              "Layanan agen AI sementara tidak tersedia. Silakan coba lagi.",
+            );
+            if (response.status === 401 || response.status === 403) {
+              throw mappedError;
+            }
+
+            lastError = mappedError;
+
+            // Model may not support tool calling (400/404): immediately move to next model
+            if (response.status === 400 || response.status === 404) {
+              break;
+            }
+
+            const isRetryable = RETRYABLE_STATUS_CODES.has(response.status);
+            if (isRetryable && attempt < this.maxRetries) {
+              attempt += 1;
+              await this.sleepImpl(300 * attempt);
+              continue;
+            }
+
+            break;
+          }
+
+          const data = (await response.json()) as OpenRouterChatResponse;
+          const content = extractTextContent(data);
+          const toolCalls = extractToolCalls(data);
+
+          if (!content && toolCalls.length === 0) {
+            const emptyErr = new AppError({
+              code: "SERVICE_UNAVAILABLE",
+              message:
+                "Model AI tidak mengembalikan konten maupun pemanggilan tool.",
+              status: 503,
+            });
+            lastError = emptyErr;
+            if (attempt < this.maxRetries) {
+              attempt += 1;
+              await this.sleepImpl(300 * attempt);
+              continue;
+            }
+            break;
+          }
+
+          return {
+            content,
+            toolCalls,
+            finishReason: data.choices?.[0]?.finish_reason ?? null,
+            provider: this.providerName,
+            model: data.model ?? candidateModel,
+            latencyMs,
+            usage: data.usage
+              ? {
+                  promptTokens: data.usage.prompt_tokens,
+                  completionTokens: data.usage.completion_tokens,
+                  totalTokens: data.usage.total_tokens,
+                }
+              : undefined,
+          };
+        } catch (error) {
+          if (error instanceof AppError) {
+            throw error;
+          }
+
+          const mapped = new AppError({
             code: "SERVICE_UNAVAILABLE",
             message:
-              "Model AI tidak mengembalikan konten maupun pemanggilan tool.",
+              "Waktu tunggu layanan agen AI habis atau koneksi gagal. Silakan coba lagi.",
             status: 503,
           });
-          if (attempt < this.maxRetries) {
-            lastError = emptyErr;
+          lastError = mapped;
+
+          if (isTransientNetworkError(error) && attempt < this.maxRetries) {
             attempt += 1;
             await this.sleepImpl(300 * attempt);
             continue;
           }
-          throw emptyErr;
+
+          break;
         }
-
-        return {
-          content,
-          toolCalls,
-          finishReason: data.choices?.[0]?.finish_reason ?? null,
-          provider: this.providerName,
-          model: data.model ?? this.modelName,
-          latencyMs,
-          usage: data.usage
-            ? {
-                promptTokens: data.usage.prompt_tokens,
-                completionTokens: data.usage.completion_tokens,
-                totalTokens: data.usage.total_tokens,
-              }
-            : undefined,
-        };
-      } catch (error) {
-        if (error instanceof AppError) {
-          throw error;
-        }
-
-        const mapped = new AppError({
-          code: "SERVICE_UNAVAILABLE",
-          message:
-            "Waktu tunggu layanan agen AI habis atau koneksi gagal. Silakan coba lagi.",
-          status: 503,
-        });
-
-        if (isAbortOrNetworkError(error) && attempt < this.maxRetries) {
-          lastError = mapped;
-          attempt += 1;
-          await this.sleepImpl(300 * attempt);
-          continue;
-        }
-
-        throw mapped;
       }
     }
 
@@ -593,6 +626,7 @@ export function createConfiguredAiProvider(): AiProvider {
   return new OpenRouterAiProvider({
     apiKey,
     model: serverEnv.OPENROUTER_MODEL,
+    fallbackModels: getOpenRouterFallbackModels(),
     appUrl: publicEnv.NEXT_PUBLIC_APP_URL,
   });
 }

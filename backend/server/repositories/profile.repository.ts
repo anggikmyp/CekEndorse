@@ -20,6 +20,7 @@ export interface UserProfileRecord {
   } | null;
   brandProfile?: {
     brandName: string;
+    businessCategory: string | null;
     contactEmail: string | null;
     verificationStatus: VerificationStatus;
   } | null;
@@ -74,6 +75,7 @@ export async function findProfileById(
     const [brand] = await db
       .select({
         brandName: brandProfiles.brandName,
+        businessCategory: brandProfiles.businessCategory,
         contactEmail: brandProfiles.contactEmail,
         verificationStatus: brandProfiles.verificationStatus,
       })
@@ -84,6 +86,7 @@ export async function findProfileById(
     base.brandProfile = brand
       ? {
           brandName: brand.brandName,
+          businessCategory: brand.businessCategory,
           contactEmail: brand.contactEmail,
           verificationStatus: brand.verificationStatus as VerificationStatus,
         }
@@ -127,6 +130,7 @@ export async function createBrandAccountProfile(input: {
   userId: string;
   displayName: string;
   brandName: string;
+  businessCategory?: string | null;
   contactEmail?: string;
   isDemo?: boolean;
 }): Promise<UserProfileRecord> {
@@ -144,6 +148,7 @@ export async function createBrandAccountProfile(input: {
     await tx.insert(brandProfiles).values({
       userId: input.userId,
       brandName: input.brandName,
+      businessCategory: input.businessCategory ?? null,
       contactEmail: input.contactEmail ?? null,
       verificationStatus: "unverified",
     });

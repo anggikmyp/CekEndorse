@@ -17,6 +17,7 @@ const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   OPENROUTER_API_KEY: z.string().min(1).optional(),
   OPENROUTER_MODEL: z.string().min(1).default("google/gemini-2.5-flash"),
+  OPENROUTER_FALLBACK_MODELS: z.string().default(""),
   AI_MAX_TOOL_CALLS: z.coerce.number().int().min(1).max(6).default(6),
   RESEND_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.string().min(1).default("noreply@cekendorse.local"),
@@ -68,6 +69,7 @@ export function parseServerEnv(
     SUPABASE_SERVICE_ROLE_KEY: source.SUPABASE_SERVICE_ROLE_KEY || undefined,
     OPENROUTER_API_KEY: source.OPENROUTER_API_KEY || undefined,
     OPENROUTER_MODEL: source.OPENROUTER_MODEL || undefined,
+    OPENROUTER_FALLBACK_MODELS: source.OPENROUTER_FALLBACK_MODELS ?? "",
     AI_MAX_TOOL_CALLS: source.AI_MAX_TOOL_CALLS || undefined,
     RESEND_API_KEY: source.RESEND_API_KEY || undefined,
     EMAIL_FROM: source.EMAIL_FROM || undefined,
@@ -103,6 +105,15 @@ export function getAllowedTestRecipients(
   const env = parseServerEnv(source);
   return env.EMAIL_TEST_RECIPIENTS.split(",")
     .map((item) => item.trim().toLowerCase())
+    .filter((item) => item.length > 0);
+}
+
+export function getOpenRouterFallbackModels(
+  source: Record<string, string | undefined> = process.env,
+): string[] {
+  const env = parseServerEnv(source);
+  return env.OPENROUTER_FALLBACK_MODELS.split(",")
+    .map((item) => item.trim())
     .filter((item) => item.length > 0);
 }
 
