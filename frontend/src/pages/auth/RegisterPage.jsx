@@ -175,8 +175,8 @@ export function RegisterPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-0 lg:space-y-5">
-              <div className="flex items-center justify-between gap-4 text-left mb-7 lg:mb-0 lg:pb-4">
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="flex items-center justify-between gap-4 text-left mb-7 lg:mb-6">
                 <div className="space-y-1.5 lg:space-y-2">
                   <h1 className="text-[24px] lg:text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
                     Register
@@ -187,13 +187,13 @@ export function RegisterPage() {
                 </div>
                 <span
                   aria-hidden="true"
-                  className="flex h-11 w-11 lg:h-12 lg:w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta"
+                  className="hidden lg:flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta"
                 >
-                  <ShieldCheck className="h-5 w-5 lg:h-6 lg:w-6" />
+                  <ShieldCheck className="h-6 w-6" />
                 </span>
               </div>
 
-              <div className="mb-5 lg:mb-0">
+              <div className="mb-5 lg:mb-6">
                 <RoleSelectorCards
                   selectedRole={selectedRole}
                   onSelectRole={handleRoleChange}
@@ -202,7 +202,7 @@ export function RegisterPage() {
               </div>
 
               {formAlert && (
-                <div className="mb-4 lg:mb-0">
+                <div className="mb-4 lg:mb-5">
                   <InlineAlert
                     tone={formAlert.tone}
                     title={formAlert.title}
@@ -229,7 +229,7 @@ export function RegisterPage() {
                 )}
               </div>
 
-              <div className="mt-7 lg:mt-0 lg:pt-1 space-y-6 lg:space-y-4">
+              <div className="mt-7 lg:mt-6 space-y-6 lg:space-y-4">
                 <Button
                   type="submit"
                   variant="primary"

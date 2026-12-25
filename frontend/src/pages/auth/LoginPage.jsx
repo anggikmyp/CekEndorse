@@ -93,8 +93,8 @@ export function LoginPage() {
   return (
     <AuthShellLayout>
       <div className="w-full lg:min-h-[calc(100vh-56px)] flex flex-col justify-center rounded-none lg:rounded-[28px] border-0 lg:border lg:border-border-default/80 bg-transparent lg:bg-bg-surface px-0 py-0 lg:px-12 lg:py-12 shadow-none lg:shadow-bento">
-        <div className="w-full mx-auto max-w-[560px] space-y-0 lg:space-y-6">
-          <div className="flex items-center justify-between gap-4 text-left mb-9 lg:mb-0 lg:pb-4">
+        <div className="w-full mx-auto max-w-[560px]">
+          <div className="flex items-center justify-between gap-4 text-left mb-9 lg:mb-8">
             <div className="space-y-1.5 lg:space-y-2">
               <h1 className="text-[24px] lg:text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
                 Masuk ke CekEndorse
@@ -105,14 +105,14 @@ export function LoginPage() {
             </div>
             <span
               aria-hidden="true"
-              className="flex h-11 w-11 lg:h-12 lg:w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta"
+              className="hidden lg:flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta"
             >
-              <ShieldCheck className="h-5 w-5 lg:h-6 lg:w-6" />
+              <ShieldCheck className="h-6 w-6" />
             </span>
           </div>
 
           {formAlert && (
-            <div className="mb-5 lg:mb-0">
+            <div className="mb-5 lg:mb-6">
               <InlineAlert
                 tone={formAlert.tone}
                 title={formAlert.title}
@@ -170,7 +170,7 @@ export function LoginPage() {
             </div>
           </form>
 
-          <p className="text-center text-[12.5px] lg:text-[13px] text-fg-secondary mt-6 lg:mt-0 lg:pt-1">
+          <p className="text-center text-[12.5px] lg:text-[13px] text-fg-secondary mt-6">
             Belum punya akun?{" "}
             <Link
               to="/register"
