@@ -39,11 +39,19 @@
   --radius-full: 999px;
 
   /* Shadows */
-  --shadow-bento: 0 8px 24px rgba(11, 18, 32, 0.04);
-  --shadow-blue-cta: 0 8px 20px rgba(37, 99, 235, 0.27);
-  --shadow-obsidian: 0 14px 32px rgba(11, 18, 32, 0.15);
+  --shadow-bento: 0 12px 30px rgba(11, 18, 32, 0.08), 0 2px 8px rgba(11, 18, 32, 0.04);
+  --shadow-blue-cta: 0 10px 24px rgba(37, 99, 235, 0.28);
+  --shadow-obsidian: 0 14px 32px rgba(11, 18, 32, 0.16);
 }
 
-html {
-  scrollbar-gutter: stable;
+html,
+body {
+  min-height: 100%;
+  background: linear-gradient(
+    180deg,
+    #f8fafc 0%,
+    #e8f1fd 32%,
+    #d5e6fc 70%,
+    #c6ddfb 100%
+  ) fixed;
 }
