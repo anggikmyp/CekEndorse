@@ -30,7 +30,10 @@ import {
   type PersistedApprovalSummary,
   type SavedOfferAnalysis,
 } from "@/server/repositories/analysis.repository";
-import { findOfferById } from "@/server/repositories/offer.repository";
+import {
+  findOfferById,
+  findOfferMessages,
+} from "@/server/repositories/offer.repository";
 import {
   buildRateCardLookup,
   listRateCardsByCreator,
@@ -47,6 +50,7 @@ import type { ScheduleCheckResult } from "@/server/tools/check-schedule";
 
 export interface AgentServiceDependencies {
   findOfferById: typeof findOfferById;
+  findOfferMessages?: typeof findOfferMessages;
   findBrandContactEmailByBrandId: typeof findBrandContactEmailByBrandId;
   listRateCardsByCreator: typeof listRateCardsByCreator;
   listEventsByCreator: typeof listEventsByCreator;
@@ -59,6 +63,7 @@ export interface AgentServiceDependencies {
 
 const defaultDeps: AgentServiceDependencies = {
   findOfferById,
+  findOfferMessages,
   findBrandContactEmailByBrandId,
   listRateCardsByCreator,
   listEventsByCreator,
@@ -157,11 +162,30 @@ export async function runOfferAgentService(
     offer.rawText,
   );
 
-  const [rateCardRows, creatorEvents, knownBrandEmail] = await Promise.all([
-    deps.listRateCardsByCreator(actor.id),
-    deps.listEventsByCreator({ creatorId: actor.id }),
-    deps.findBrandContactEmailByBrandId(offer.brandId),
-  ]);
+  const [rateCardRows, creatorEvents, knownBrandEmail, offerMessages] =
+    await Promise.all([
+      deps.listRateCardsByCreator(actor.id),
+      deps.listEventsByCreator({ creatorId: actor.id }),
+      deps.findBrandContactEmailByBrandId(offer.brandId),
+      deps.findOfferMessages ? deps.findOfferMessages(offer.id) : Promise.resolve([]),
+    ]);
+
+  // Include up to 5 latest brand negotiation replies (FR-21 & FR-22),
+  // redacting PII and aggregating redaction counters before invoking the model.
+  const brandReplies = offerMessages
+    .filter((msg) => msg.senderRole === "brand")
+    .slice(-5)
+    .map((msg) => {
+      const redactedMsg = redactOfferTextForAi(msg.body);
+      redactionSummary.emailsRedacted += redactedMsg.summary.emailsRedacted;
+      redactionSummary.phonesRedacted += redactedMsg.summary.phonesRedacted;
+      redactionSummary.contactsRedacted += redactedMsg.summary.contactsRedacted;
+      return {
+        decision: msg.brandResponseDecision,
+        rawBody: msg.body,
+        redactedBody: redactedMsg.redactedText,
+      };
+    });
 
   const configuredMaxCalls =
     deps.maxToolCalls ?? parseServerEnv().AI_MAX_TOOL_CALLS;
@@ -173,6 +197,7 @@ export async function runOfferAgentService(
       creatorId: actor.id,
       rawOfferText: offer.rawText,
       redactedOfferText: redactedText,
+      brandReplies,
       source: offer.source,
       sourcePlatform: offer.sourcePlatform,
       knownBrandEmail,

@@ -5,6 +5,10 @@ import {
   AGENT_SYSTEM_PROMPT,
   buildAgentInitialUserPrompt,
 } from "@/server/ai/prompts/agent";
+import {
+  buildExtractionUserPrompt,
+  EXTRACTION_SYSTEM_PROMPT,
+} from "@/server/ai/prompts/extraction";
 import type {
   AiConversationMessage,
   AiProvider,
@@ -12,6 +16,7 @@ import type {
 } from "@/server/ai/provider";
 import {
   computeDeterministicMissingFields,
+  validateAndNormalizeExtraction,
   type OfferExtractionResult,
 } from "@/server/ai/schemas/extraction";
 import {
@@ -41,7 +46,7 @@ import {
 import type { RiskLevel, ToolTier } from "@/types/domain";
 
 export const DEFAULT_MAX_AGENT_TOOL_CALLS = 6;
-export const DEFAULT_AGENT_RUN_TIMEOUT_MS = 35_000;
+export const DEFAULT_AGENT_RUN_TIMEOUT_MS = 55_000;
 export const APPROVAL_DEFAULT_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export interface AgentToolCallTrace {
@@ -91,11 +96,18 @@ export interface BoundedAgentRunResult {
   limitReached: boolean;
 }
 
+export interface BrandReplyContextItem {
+  decision: string | null;
+  rawBody: string;
+  redactedBody: string;
+}
+
 export interface BoundedAgentRunInput {
   offerId: string;
   creatorId: string;
   rawOfferText: string;
   redactedOfferText: string;
+  brandReplies?: BrandReplyContextItem[];
   source: string;
   sourcePlatform: string | null;
   knownBrandEmail: string | null;
@@ -256,9 +268,23 @@ export async function runBoundedOfferAgent(
         sourcePlatform: input.sourcePlatform,
         knownBrandEmail: input.knownBrandEmail,
         hasSavedRateCard: Object.keys(input.savedRateCards).length > 0,
+        redactedBrandReplies: (input.brandReplies ?? []).map((reply) => ({
+          decision: reply.decision,
+          body: reply.redactedBody,
+        })),
       }),
     },
   ];
+
+  // Combine original offer text and any brand negotiation replies for deterministic
+  // risk inspection so phishing links/OTP/upfront payments injected in follow-up replies
+  // are ALWAYS detected without opening URLs (FR-21, FR-22).
+  const combinedRawTextForRisk = [
+    input.rawOfferText,
+    ...(input.brandReplies ?? []).map((r) => r.rawBody),
+  ]
+    .filter((chunk) => chunk.trim().length > 0)
+    .join("\n\n");
 
   let extractedData: OfferExtractionResult | null = null;
   let riskAssessment: RiskAssessmentResult | null = null;
@@ -280,14 +306,24 @@ export async function runBoundedOfferAgent(
   // so high-risk phishing/injection texts still produce safe output even if
   // an upstream LLM safety filter returns an empty response.
   const preCheckRisk = runDeterministicRiskCheck({
-    rawText: input.rawOfferText,
+    rawText: combinedRawTextForRisk,
   });
 
   // Bounded turn loop: at most maxToolCalls + 1 LLM turns
   const maxTurns = maxToolCalls + 1;
   for (let turn = 0; turn < maxTurns; turn += 1) {
     const remainingBudgetMs = timeoutMs - (Date.now() - startedWallClock);
-    if (remainingBudgetMs <= 500) {
+    if (remainingBudgetMs <= 500 || (turn > 0 && remainingBudgetMs < 3_500)) {
+      break;
+    }
+
+    // Avoid an extra summary-only LLM round trip once the tool budget is full and
+    // we already have a structured draft or a high-risk rejection assessment.
+    if (
+      turn > 0 &&
+      toolCalls.length >= maxToolCalls &&
+      (draftFromTool !== null || riskAssessment?.riskLevel === "high")
+    ) {
       break;
     }
 
@@ -300,17 +336,67 @@ export async function runBoundedOfferAgent(
         toolChoice: canCallMoreTools ? "auto" : "none",
         temperature: 0,
         maxOutputTokens: 1_500,
-        timeoutMs: Math.min(remainingBudgetMs, 20_000),
+        timeoutMs: Math.min(remainingBudgetMs, 25_000),
         requestId: input.requestId,
       });
     } catch (error) {
       // Graceful degradation:
       // 1) If tools already ran (turn > 0), keep tool results and synthesize summary.
-      // 2) If offer is already deterministically HIGH risk (phishing/injection) and
-      //    upstream LLM returned empty/503 refusal, still protect the creator!
-      if (turn > 0 || preCheckRisk.riskLevel === "high") {
+      if (turn > 0) {
         break;
       }
+
+      // 2) On turn === 0 (e.g., chosen model doesn't support native tool calling or throttled),
+      // attempt a bounded single-turn structured JSON extraction via provider.complete(), then let
+      // deterministic backend engines (risk, pricing, schedule) & approval queue complete the flow.
+      const fallbackRemainingMs = timeoutMs - (Date.now() - startedWallClock);
+      if (fallbackRemainingMs > 1_500 && typeof provider.complete === "function") {
+        try {
+          const fallbackRes = await provider.complete({
+            systemPrompt: EXTRACTION_SYSTEM_PROMPT,
+            userPrompt: buildExtractionUserPrompt(input.redactedOfferText),
+            jsonMode: true,
+            temperature: 0,
+            maxOutputTokens: 900,
+            timeoutMs: Math.min(fallbackRemainingMs, 15_000),
+            requestId: input.requestId,
+          });
+
+          if (fallbackRes && typeof fallbackRes.content === "string") {
+            modelUsed = fallbackRes.model;
+            totalLatencyMs += fallbackRes.latencyMs;
+            if (fallbackRes.usage) {
+              totalPromptTokens += fallbackRes.usage.promptTokens ?? 0;
+              totalCompletionTokens += fallbackRes.usage.completionTokens ?? 0;
+              totalTokens += fallbackRes.usage.totalTokens ?? 0;
+            }
+
+            const normalized = validateAndNormalizeExtraction(fallbackRes.content);
+            if (normalized.success) {
+              extractedData = normalized.data;
+              toolCalls.push({
+                toolName: "extract_offer",
+                toolTier: 0,
+                status: "succeeded",
+                riskLevel: null,
+                safeInputSummary: `offer_id=${input.offerId};fallback=structured_complete`,
+                safeResultSummary: `missing_fields=${extractedData.missingFields.length};content_items=${extractedData.contentItems.length}`,
+                errorCode: null,
+              });
+              break;
+            }
+          }
+        } catch {
+          // Fall through to high-risk check or rethrow below
+        }
+      }
+
+      // 3) If offer is deterministically HIGH risk (phishing/injection) and LLM refused/failed,
+      // STILL continue so deterministic risk flags and creator protection are returned.
+      if (preCheckRisk.riskLevel === "high") {
+        break;
+      }
+
       throw error;
     }
 
@@ -390,14 +476,33 @@ export async function runBoundedOfferAgent(
           offerId: input.offerId,
         };
 
-        // Security check: on send_email, if offer has a known brand email from DB and
-        // model did not supply one (or to preserve transparency), record recipient in payload
-        if (
-          approvalTool === "send_email" &&
-          !canonicalPayload.recipientEmail &&
-          input.knownBrandEmail
-        ) {
-          canonicalPayload.recipientEmail = input.knownBrandEmail;
+        // Strict recipient authority (PRD 9.4 & FR-22):
+        // Untrusted offer text MUST NEVER choose or override the email recipient.
+        // - Portal offer (knownBrandEmail exists): always lock to registered brand contact email.
+        // - Pasted DM offer (knownBrandEmail is null): strip any model-supplied recipientEmail so
+        //   the creator must explicitly provide/verify one in the approval screen before sending.
+        let recipientGuardNote = "";
+        if (approvalTool === "send_email") {
+          const requestedRecipient =
+            typeof canonicalPayload.recipientEmail === "string"
+              ? canonicalPayload.recipientEmail.trim()
+              : "";
+
+          if (input.knownBrandEmail) {
+            if (
+              requestedRecipient.length > 0 &&
+              requestedRecipient.toLowerCase() !==
+                input.knownBrandEmail.toLowerCase()
+            ) {
+              recipientGuardNote = ";recipient_hijack_blocked=true";
+            }
+            canonicalPayload.recipientEmail = input.knownBrandEmail;
+          } else {
+            if (requestedRecipient.length > 0) {
+              recipientGuardNote = ";untrusted_recipient_stripped=true";
+            }
+            canonicalPayload.recipientEmail = null;
+          }
         }
 
         const payloadHash = computePayloadHash(canonicalPayload);
@@ -420,7 +525,7 @@ export async function runBoundedOfferAgent(
           status: "awaiting_approval",
           riskLevel: riskAssessment?.riskLevel ?? null,
           safeInputSummary: `offer_id=${input.offerId};tier=${tier}`,
-          safeResultSummary: `queued_for_approval;hash=${payloadHash.slice(0, 12)}`,
+          safeResultSummary: `queued_for_approval;hash=${payloadHash.slice(0, 12)}${recipientGuardNote}`,
           errorCode: null,
           proposalId: localProposalId,
         });
@@ -471,7 +576,7 @@ export async function runBoundedOfferAgent(
       if (toolName === "check_risk") {
         const opts = parsedArgs as { includeMissingFieldsCheck?: boolean };
         riskAssessment = runDeterministicRiskCheck({
-          rawText: input.rawOfferText,
+          rawText: combinedRawTextForRisk,
           extractedData: opts.includeMissingFieldsCheck ? extractedData : null,
         });
         toolCalls.push({
@@ -591,7 +696,7 @@ export async function runBoundedOfferAgent(
   const finalRisk =
     riskAssessment ??
     runDeterministicRiskCheck({
-      rawText: input.rawOfferText,
+      rawText: combinedRawTextForRisk,
       extractedData: finalExtraction,
     });
 
@@ -607,7 +712,11 @@ export async function runBoundedOfferAgent(
     });
   }
 
-  if (!pricingSuggestion && finalExtraction.contentItems.length > 0) {
+  if (
+    !pricingSuggestion &&
+    finalRisk.riskLevel !== "high" &&
+    finalExtraction.contentItems.length > 0
+  ) {
     pricingSuggestion = calculateDeterministicPrice(
       {
         contentItems: finalExtraction.contentItems,
@@ -653,59 +762,109 @@ export async function runBoundedOfferAgent(
 
   const draftReply = draftFromTool?.replyBody ?? fallback.draftReply;
 
-  // Security guard: if risk is HIGH, strip any model-proposed save_deal/send_email
-  // so indirect prompt injection in a phishing offer cannot trick the agent into proposing auto-reply.
-  let filteredProposals =
+  // Security guard: if risk is HIGH, strip ANY model-proposed Tier 1/2 actions
+  // (save_deal, create_reminder, send_email) so indirect prompt injection in
+  // either offer text or a brand negotiation reply cannot trick the agent into unsafe approvals.
+  const filteredProposals =
     finalRisk.riskLevel === "high"
       ? proposedApprovals.filter(
-          (p) => p.toolName !== "save_deal" && p.toolName !== "send_email",
+          (p) =>
+            p.toolName !== "save_deal" &&
+            p.toolName !== "create_reminder" &&
+            p.toolName !== "send_email",
         )
       : [...proposedApprovals];
 
-  // Workflow guarantee (Human-in-the-Loop): for non-high-risk offers with a draft reply,
-  // ensure a Tier 2 send_email preview proposal exists in the approval queue if the model
-  // stopped before calling send_email (still NEVER executed until creator approves).
-  if (
-    finalRisk.riskLevel !== "high" &&
-    draftReply.trim().length >= 10 &&
-    !filteredProposals.some((p) => p.toolName === "send_email")
-  ) {
-    const brandLabel = finalExtraction.brandName ?? "Brand";
-    const canonicalPayload: Record<string, unknown> = {
-      recipientEmail: input.knownBrandEmail ?? null,
-      subject: `Balasan Tawaran Endorsement - ${brandLabel}`,
-      body: draftReply,
-      publishToBrandPortal: true,
-      offerId: input.offerId,
-    };
-    const payloadHash = computePayloadHash(canonicalPayload);
+  const appendGuaranteedProposal = (params: {
+    toolName: ProposedApprovalItem["toolName"];
+    toolTier: 1 | 2;
+    canonicalPayload: Record<string, unknown>;
+  }) => {
+    if (filteredProposals.some((p) => p.toolName === params.toolName)) {
+      return;
+    }
+    const payloadHash = computePayloadHash(params.canonicalPayload);
     const localProposalId = randomUUID();
-    const idempotencyKey = `approval:${input.offerId}:send_email:${payloadHash.slice(0, 16)}`;
+    const idempotencyKey = `approval:${input.offerId}:${params.toolName}:${payloadHash.slice(0, 16)}`;
 
-    filteredProposals = [
-      ...filteredProposals,
-      {
-        localProposalId,
-        toolName: "send_email",
-        toolTier: 2,
-        payloadSnapshot: canonicalPayload,
-        payloadHash,
-        idempotencyKey,
-        expiresAt: new Date(now.getTime() + APPROVAL_DEFAULT_TTL_MS),
-      },
-    ];
+    filteredProposals.push({
+      localProposalId,
+      toolName: params.toolName,
+      toolTier: params.toolTier,
+      payloadSnapshot: params.canonicalPayload,
+      payloadHash,
+      idempotencyKey,
+      expiresAt: new Date(now.getTime() + APPROVAL_DEFAULT_TTL_MS),
+    });
 
     if (toolCalls.length < maxToolCalls) {
       toolCalls.push({
-        toolName: "send_email",
-        toolTier: 2,
+        toolName: params.toolName,
+        toolTier: params.toolTier,
         status: "awaiting_approval",
         riskLevel: finalRisk.riskLevel,
-        safeInputSummary: `offer_id=${input.offerId};tier=2`,
+        safeInputSummary: `offer_id=${input.offerId};tier=${params.toolTier}`,
         safeResultSummary: `queued_for_approval;hash=${payloadHash.slice(0, 12)}`,
         errorCode: null,
         proposalId: localProposalId,
       });
+    }
+  };
+
+  // Workflow guarantee (Human-in-the-Loop):
+  // 1) For non-high-risk offers with a draft reply, ensure Tier 2 send_email preview is queued.
+  // 2) For accept-ready offers (clear budget, no schedule conflict, non-high-risk), also
+  //    ensure Tier 1 save_deal and create_reminder (when dated) proposals exist for full 3-tier demo/HITL.
+  if (finalRisk.riskLevel !== "high") {
+    const brandLabel = finalExtraction.brandName ?? "Brand";
+
+    if (draftReply.trim().length >= 10) {
+      appendGuaranteedProposal({
+        toolName: "send_email",
+        toolTier: 2,
+        canonicalPayload: {
+          recipientEmail: input.knownBrandEmail ?? null,
+          subject: `Balasan Tawaran Endorsement - ${brandLabel}`,
+          body: draftReply,
+          publishToBrandPortal: true,
+          offerId: input.offerId,
+        },
+      });
+    }
+
+    if (
+      agentPlan.strategy === "accept" &&
+      finalExtraction.budget.amount !== null &&
+      !scheduleCheck?.hasConflict
+    ) {
+      const targetDate = scheduleCheck?.parsedTargetDate ?? finalExtraction.deadline;
+
+      appendGuaranteedProposal({
+        toolName: "save_deal",
+        toolTier: 1,
+        canonicalPayload: {
+          finalPrice: Math.round(finalExtraction.budget.amount),
+          currency: finalExtraction.budget.currency,
+          usageRights: finalExtraction.usageRights,
+          revisions: finalExtraction.revisions ?? 2,
+          publishDate: targetDate ?? null,
+          deadline: finalExtraction.deadline ?? null,
+          offerId: input.offerId,
+        },
+      });
+
+      if (targetDate && targetDate.trim().length >= 4) {
+        appendGuaranteedProposal({
+          toolName: "create_reminder",
+          toolTier: 1,
+          canonicalPayload: {
+            title: `Tenggat Endorse - ${brandLabel}`,
+            remindAt: targetDate,
+            eventType: "deadline",
+            offerId: input.offerId,
+          },
+        });
+      }
     }
   }
 

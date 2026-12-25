@@ -105,6 +105,7 @@ async function provisionBrand(
       userId: authUser.id,
       displayName: input.brandName,
       brandName: input.brandName,
+      businessCategory: input.businessCategory,
       contactEmail: input.email,
     });
     return { profile };
@@ -202,6 +203,7 @@ export async function registerPublicAccount(
       email: input.email,
       password: input.password,
       brandName: input.brandName,
+      businessCategory: input.businessCategory,
     },
     deps,
   );

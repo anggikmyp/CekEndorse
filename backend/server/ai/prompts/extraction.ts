@@ -4,15 +4,19 @@ export const EXTRACTION_PROMPT_VERSION = "extract-v1.0";
 
 const UNTRUSTED_TAG_OPEN = "<untrusted_offer_text>";
 const UNTRUSTED_TAG_CLOSE = "</untrusted_offer_text>";
+const UNTRUSTED_REPLY_OPEN = "<untrusted_brand_reply>";
+const UNTRUSTED_REPLY_CLOSE = "</untrusted_brand_reply>";
 
 /**
- * Escapes closing delimiter tags inside untrusted input so prompt delimiters
+ * Escapes closing/opening delimiter tags inside untrusted input so prompt delimiters
  * cannot be broken out of by indirect prompt injection (FR-22, Architecture 18.7).
  */
 export function sanitizeUntrustedDelimiter(text: string): string {
   return text
     .replaceAll(UNTRUSTED_TAG_OPEN, "[untrusted_offer_text]")
-    .replaceAll(UNTRUSTED_TAG_CLOSE, "[/untrusted_offer_text]");
+    .replaceAll(UNTRUSTED_TAG_CLOSE, "[/untrusted_offer_text]")
+    .replaceAll(UNTRUSTED_REPLY_OPEN, "[untrusted_brand_reply]")
+    .replaceAll(UNTRUSTED_REPLY_CLOSE, "[/untrusted_brand_reply]");
 }
 
 export const EXTRACTION_SYSTEM_PROMPT = `SYSTEM TASK:

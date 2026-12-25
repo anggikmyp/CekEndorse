@@ -1224,6 +1224,10 @@ components:
           type: string
           minLength: 2
           maxLength: 120
+        businessCategory:
+          type: string
+          minLength: 2
+          maxLength: 80
     RegisterRequest:
       oneOf:
         - allOf:
