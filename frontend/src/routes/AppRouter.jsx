@@ -4,8 +4,10 @@ import { AuthProvider } from "@/features/auth/context/AuthContext";
 import { AccountInactivePage } from "@/pages/auth/AccountInactivePage";
 import { AuthCallbackPage } from "@/pages/auth/AuthCallbackPage";
 import { ForbiddenPage } from "@/pages/auth/ForbiddenPage";
+import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
+import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { WorkspacePlaceholderPage } from "@/pages/WorkspacePlaceholderPage";
 
 export function AppRouter() {
@@ -16,6 +18,8 @@ export function AppRouter() {
           <Route path="/" element={<Navigate to="/register" replace />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/account-inactive" element={<AccountInactivePage />} />
           <Route path="/403" element={<ForbiddenPage />} />

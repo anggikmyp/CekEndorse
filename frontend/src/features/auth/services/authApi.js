@@ -6,6 +6,8 @@ import {
   mockLogout,
   mockRegisterBrand,
   mockRegisterCreator,
+  mockRequestPasswordReset,
+  mockUpdatePassword,
 } from "./authMock";
 
 export const USE_MOCK_AUTH = import.meta.env.VITE_USE_MOCK_API === "true";
@@ -181,4 +183,49 @@ export async function logoutSession() {
   if (supabase) {
     await supabase.auth.signOut();
   }
+}
+
+export async function requestPasswordReset(email) {
+  if (USE_MOCK_AUTH) {
+    return mockRequestPasswordReset(email);
+  }
+
+  assertSupabaseReady();
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+
+  if (error) {
+    throw new ApiClientError({
+      code: "SERVICE_UNAVAILABLE",
+      message: "Gagal mengirim tautan reset kata sandi. Silakan coba beberapa saat lagi.",
+      status: 503,
+    });
+  }
+
+  return { ok: true };
+}
+
+export async function updatePassword(newPassword) {
+  if (USE_MOCK_AUTH) {
+    return mockUpdatePassword(newPassword);
+  }
+
+  assertSupabaseReady();
+
+  const { error } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (error) {
+    throw new ApiClientError({
+      code: "UNAUTHORIZED",
+      message:
+        "Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
+      status: 401,
+    });
+  }
+
+  return { ok: true };
 }

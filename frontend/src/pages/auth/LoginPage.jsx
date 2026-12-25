@@ -10,9 +10,6 @@ import { getRoleHomePath } from "@/features/auth/services/authApi";
 import { validateLogin } from "@/features/auth/utils/authValidation";
 import { ApiClientError } from "@/lib/apiClient";
 
-const ENABLE_PASSWORD_RESET =
-  import.meta.env.VITE_ENABLE_PASSWORD_RESET === "true";
-
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -134,27 +131,27 @@ export function LoginPage() {
               disabled={isSubmitting}
             />
 
-            <BentoField
-              label="Kata Sandi"
-              name="password"
-              type="password"
-              value={values.password}
-              onChange={handleChange}
-              placeholder="Masukkan kata sandi"
-              autoComplete="current-password"
-              error={fieldErrors.password}
-              disabled={isSubmitting}
-              labelAction={
-                ENABLE_PASSWORD_RESET ? (
-                  <Link
-                    to="/forgot-password"
-                    className="text-[12px] font-semibold text-brand-primary hover:text-blue-700 transition-colors no-underline"
-                  >
-                    Lupa kata sandi?
-                  </Link>
-                ) : null
-              }
-            />
+            <div>
+              <BentoField
+                label="Kata Sandi"
+                name="password"
+                type="password"
+                value={values.password}
+                onChange={handleChange}
+                placeholder="Masukkan kata sandi"
+                autoComplete="current-password"
+                error={fieldErrors.password}
+                disabled={isSubmitting}
+              />
+              <div className="mt-4 flex justify-end">
+                <Link
+                  to="/forgot-password"
+                  className="text-[12px] lg:text-[13px] font-semibold text-brand-primary hover:text-blue-700 transition-colors no-underline"
+                >
+                  Lupa kata sandi?
+                </Link>
+              </div>
+            </div>
 
             <div className="pt-4 lg:pt-2">
               <Button
