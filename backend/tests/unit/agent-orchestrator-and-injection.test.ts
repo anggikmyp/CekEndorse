@@ -732,6 +732,8 @@ describe("Phase B6.2 & B6.3 Bounded Orchestrator, Tool Registry & Prompt Injecti
     expect(sentPrompt).toContain("[REDACTED_EMAIL]");
     expect(output.redactionSummary.phonesRedacted).toBe(1);
     expect(output.redactionSummary.emailsRedacted).toBe(1);
+    expect(output.extraction).toEqual(output.analysis.extractedData);
+    expect(output.scheduleConflict).toEqual(output.scheduleCheck);
   });
 
   it("redacts and risk-checks brand negotiation replies in re-analysis and strips Tier 1/2 approvals on phishing reply (FR-21 & FR-22)", async () => {

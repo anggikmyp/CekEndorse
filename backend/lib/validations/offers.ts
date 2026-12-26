@@ -69,6 +69,42 @@ export const resolveOfferLinkTokenSchema = z
 
 export const CONTENT_TYPES = ["reels", "story", "feed", "video", "other"] as const;
 
+export const updateOfferExtractionSchema = z
+  .object({
+    brandName: z.string().trim().min(1).max(120).nullable().optional(),
+    contentItems: z
+      .array(
+        z
+          .object({
+            type: z.enum(CONTENT_TYPES),
+            quantity: z.number().int().min(1).max(100),
+          })
+          .strict(),
+      )
+      .max(20)
+      .optional(),
+    budget: z
+      .object({
+        amount: z.number().nonnegative().nullable(),
+        currency: z.string().trim().min(3).max(10).optional(),
+      })
+      .strict()
+      .optional(),
+    budgetAmount: z.number().int().min(0).nullable().optional(),
+    deadline: z.string().trim().min(1).max(100).nullable().optional(),
+    usageRights: z.string().trim().min(1).max(500).nullable().optional(),
+    revisions: z.number().int().min(0).max(50).nullable().optional(),
+    paymentTerms: z.string().trim().min(1).max(300).nullable().optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "Minimal satu field ekstraksi harus diisi untuk pembaruan.",
+  });
+
+export type UpdateOfferExtractionInput = z.infer<
+  typeof updateOfferExtractionSchema
+>;
+
 export const brandOfferSubmissionSchema = z
   .object({
     token: resolveOfferLinkTokenSchema,
