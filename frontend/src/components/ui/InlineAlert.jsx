@@ -3,28 +3,28 @@ import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 const TONE_MAP = {
   success: {
     Icon: CheckCircle2,
-    card: "border-emerald-200 bg-gradient-to-r from-emerald-50/90 via-white to-white",
-    well: "bg-emerald-100 text-status-success",
+    card: "bg-gradient-to-r from-emerald-100/75 via-white to-white shadow-bento",
+    well: "bg-emerald-200/80 text-status-success",
   },
   warning: {
     Icon: AlertTriangle,
-    card: "border-amber-200 bg-gradient-to-r from-amber-50/90 via-white to-white",
-    well: "bg-amber-100 text-status-warning",
+    card: "bg-gradient-to-r from-amber-100/80 via-white to-white shadow-bento",
+    well: "bg-amber-200/80 text-status-warning",
   },
   error: {
     Icon: XCircle,
-    card: "border-red-200 bg-gradient-to-r from-red-50/90 via-white to-white",
-    well: "bg-red-100 text-status-destructive",
+    card: "bg-gradient-to-r from-red-100/80 via-white to-white shadow-bento",
+    well: "bg-red-200/80 text-status-destructive",
   },
   info: {
     Icon: Info,
-    card: "border-blue-200 bg-gradient-to-r from-blue-50/90 via-white to-white",
-    well: "bg-blue-100 text-status-info",
+    card: "bg-gradient-to-r from-blue-100/80 via-white to-white shadow-bento",
+    well: "bg-blue-200/80 text-status-info",
   },
 };
 
 /**
- * Left-Wash Inline Alert Card/Pill with circular Lucide icon well.
+ * Stroke-free Left-Wash Inline Alert Card/Pill with circular Lucide icon well and shadow.
  */
 export function InlineAlert({ tone = "info", title, message, className = "" }) {
   const config = TONE_MAP[tone] || TONE_MAP.info;
@@ -33,7 +33,7 @@ export function InlineAlert({ tone = "info", title, message, className = "" }) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`flex items-start gap-3 rounded-2xl border px-4 py-3 ${config.card} ${className}`}
+      className={`flex items-start gap-3 rounded-2xl px-4 py-3 ${config.card} ${className}`}
     >
       <span
         className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${config.well}`}

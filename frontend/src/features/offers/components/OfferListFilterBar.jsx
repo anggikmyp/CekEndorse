@@ -41,7 +41,7 @@ export function OfferListFilterBar({
       <div
         role="tablist"
         aria-label="Filter status tawaran"
-        className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1 mb-4"
+        className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1 mb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab) => {
           const isActive = activeFilter === tab.id;

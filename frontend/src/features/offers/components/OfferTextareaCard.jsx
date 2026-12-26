@@ -121,7 +121,7 @@ export function OfferTextareaCard({
           </div>
 
           {/* Desktop Safety Banner (inside card) */}
-          <div className="hidden lg:flex items-center gap-3.5 rounded-2xl border border-border-default bg-bg-surface px-4 py-3.5">
+          <div className="hidden lg:flex items-center gap-3.5 rounded-2xl bg-bg-subtle px-4 py-3.5 shadow-sm">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg-bento-tint text-brand-primary">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>
@@ -165,7 +165,7 @@ export function OfferTextareaCard({
       </section>
 
       {/* Mobile Safety Notice Card (separate card per mobile PDF reference) */}
-      <div className="lg:hidden rounded-[24px] border border-blue-200/80 bg-white/85 px-5 py-4 shadow-bento">
+      <div className="lg:hidden rounded-[24px] bg-white/95 px-5 py-4 shadow-bento">
         <p className="text-[14.5px] font-bold text-fg-primary">
           URL tidak dibuka otomatis
         </p>

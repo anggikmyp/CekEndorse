@@ -170,43 +170,19 @@ export function OfferListPage() {
           onSearchChange={setSearchQuery}
         />
 
-        <OfferListSummaryCards
-          totalCount={counts.all}
-          analyzedCount={counts.analyzed}
-          newCount={counts.fresh}
-          riskCount={counts.risk}
-          approvalCount={counts.approval}
-        />
+        {/* Main Full-Height White Bento Body Card (KPI Cards + Filters + List) */}
+        <div className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+          <OfferListSummaryCards
+            totalCount={counts.all}
+            analyzedCount={counts.analyzed}
+            newCount={counts.fresh}
+            riskCount={counts.risk}
+            approvalCount={counts.approval}
+          />
 
-        {/* Mobile Filter Pill Strip */}
-        <OfferListFilterBar
-          variant="mobile"
-          activeFilter={activeFilter}
-          onFilterChange={setActiveFilter}
-          counts={counts}
-          sortOrder={sortOrder}
-          onToggleSort={() =>
-            setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))
-          }
-        />
-
-        {actionAlert && (
-          <div className="mb-4">
-            <InlineAlert
-              tone={actionAlert.tone}
-              title={actionAlert.title}
-              message={actionAlert.message}
-            />
-          </div>
-        )}
-
-        {/* Main Full-Height White Bento Offer List Card */}
-        <section
-          aria-label="Daftar Tawaran Endorse"
-          className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]"
-        >
+          {/* Mobile Filter Pill Strip */}
           <OfferListFilterBar
-            variant="desktop"
+            variant="mobile"
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
             counts={counts}
@@ -216,32 +192,58 @@ export function OfferListPage() {
             }
           />
 
-          {isLoading ? (
-            <OfferListSkeleton />
-          ) : errorMessage ? (
-            <OfferListErrorState message={errorMessage} onRetry={handleRetry} />
-          ) : filteredOffers.length === 0 ? (
-            <OfferListEmptyState
-              hasFilter={hasActiveFilter}
-              onResetFilter={() => {
-                setActiveFilter("all");
-                setSearchQuery("");
-              }}
-            />
-          ) : (
-            <div className="space-y-3">
-              {filteredOffers.map((item) => (
-                <OfferListItemRow
-                  key={item.id}
-                  item={item}
-                  isAnalyzing={analyzingId === item.id}
-                  onAnalyze={handleAnalyzeOffer}
-                  onRequestDelete={setDeleteTarget}
-                />
-              ))}
+          {actionAlert && (
+            <div className="mb-4">
+              <InlineAlert
+                tone={actionAlert.tone}
+                title={actionAlert.title}
+                message={actionAlert.message}
+              />
             </div>
           )}
-        </section>
+
+          <section
+            aria-label="Daftar Tawaran Endorse"
+            className="flex-1 flex flex-col"
+          >
+            <OfferListFilterBar
+              variant="desktop"
+              activeFilter={activeFilter}
+              onFilterChange={setActiveFilter}
+              counts={counts}
+              sortOrder={sortOrder}
+              onToggleSort={() =>
+                setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))
+              }
+            />
+
+            {isLoading ? (
+              <OfferListSkeleton />
+            ) : errorMessage ? (
+              <OfferListErrorState message={errorMessage} onRetry={handleRetry} />
+            ) : filteredOffers.length === 0 ? (
+              <OfferListEmptyState
+                hasFilter={hasActiveFilter}
+                onResetFilter={() => {
+                  setActiveFilter("all");
+                  setSearchQuery("");
+                }}
+              />
+            ) : (
+              <div className="space-y-3">
+                {filteredOffers.map((item) => (
+                  <OfferListItemRow
+                    key={item.id}
+                    item={item}
+                    isAnalyzing={analyzingId === item.id}
+                    onAnalyze={handleAnalyzeOffer}
+                    onRequestDelete={setDeleteTarget}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       </div>
 
       <ConfirmDeleteModal

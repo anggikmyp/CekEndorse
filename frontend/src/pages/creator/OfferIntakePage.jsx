@@ -94,27 +94,29 @@ export function OfferIntakePage() {
       <div className="flex-1 flex flex-col">
         <OfferIntakeHeader charCount={rawText.length} />
 
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
-          <div className="lg:col-span-8 flex flex-col">
-            <OfferTextareaCard
-              rawText={rawText}
-              onRawTextChange={handleRawTextChange}
-              sourcePlatform={sourcePlatform}
-              onSourcePlatformChange={setSourcePlatform}
-              error={fieldError}
-              formAlert={formAlert}
-              submittingMode={submittingMode}
-              onSaveOnly={() => submitOffer("saveOnly")}
-              onSaveAndAnalyze={() => submitOffer("analyze")}
-            />
-          </div>
-
-          <div className="hidden lg:flex lg:col-span-4 flex-col gap-6">
-            <div className="flex-1 flex flex-col [&>section]:flex-1">
-              <OfferInspectionInfoCard />
+        <div className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
+            <div className="lg:col-span-8 flex flex-col">
+              <OfferTextareaCard
+                rawText={rawText}
+                onRawTextChange={handleRawTextChange}
+                sourcePlatform={sourcePlatform}
+                onSourcePlatformChange={setSourcePlatform}
+                error={fieldError}
+                formAlert={formAlert}
+                submittingMode={submittingMode}
+                onSaveOnly={() => submitOffer("saveOnly")}
+                onSaveAndAnalyze={() => submitOffer("analyze")}
+              />
             </div>
-            <div className="shrink-0">
-              <PublicOfferLinkCard />
+
+            <div className="hidden lg:flex lg:col-span-4 flex-col gap-6">
+              <div className="flex-1 flex flex-col [&>section]:flex-1">
+                <OfferInspectionInfoCard />
+              </div>
+              <div className="shrink-0">
+                <PublicOfferLinkCard />
+              </div>
             </div>
           </div>
         </div>

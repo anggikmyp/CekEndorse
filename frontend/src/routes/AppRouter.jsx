@@ -10,6 +10,7 @@ import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { CreatorDashboardPage } from "@/pages/creator/CreatorDashboardPage";
 import { CreatorModulePlaceholderPage } from "@/pages/creator/CreatorModulePlaceholderPage";
+import { OfferDetailPage } from "@/pages/creator/OfferDetailPage";
 import { OfferIntakePage } from "@/pages/creator/OfferIntakePage";
 import { OfferListPage } from "@/pages/creator/OfferListPage";
 import { WorkspacePlaceholderPage } from "@/pages/WorkspacePlaceholderPage";
@@ -57,11 +58,7 @@ export function AppRouter() {
             path="/creator/offers/:id"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F2.3 & F3"
-                  title="Detail Tawaran & Analisis Risiko"
-                  description="Tinjauan ekstraksi 8 field, koreksi manual, dan kartu kutipan indikasi tanda bahaya akan dibangun pada Phase F2.3 & F3."
-                />
+                <OfferDetailPage />
               </ProtectedRoute>
             }
           />

@@ -13,10 +13,10 @@ export function OfferListHeader({
   onSearchChange,
 }) {
   return (
-    <header className="mb-4 lg:mb-5">
+    <header className="mb-4 lg:mb-5 rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface px-4 py-3.5 sm:px-5 lg:px-6 lg:py-4 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-3 lg:hidden">
-        <h1 className="text-[22px] font-bold tracking-[-0.02em] text-fg-primary leading-tight tabular-nums">
+        <h1 className="text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight tabular-nums">
           Daftar Tawaran ({totalCount})
         </h1>
         <Link
@@ -28,13 +28,13 @@ export function OfferListHeader({
         </Link>
       </div>
 
-      {/* Desktop Open Header */}
-      <div className="hidden lg:flex items-center justify-between gap-6 py-1">
+      {/* Desktop Header */}
+      <div className="hidden lg:flex items-center justify-between gap-6">
         <div className="min-w-0">
-          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+          <h1 className="text-[26px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
             Daftar Tawaran Endorse
           </h1>
-          <p className="mt-1 text-[14px] text-fg-muted">
+          <p className="mt-0.5 text-[13.5px] text-fg-muted">
             Kelola seluruh tawaran masuk, ringkasan aman, filter status, dan
             hapus tawaran satuan.
           </p>
@@ -52,7 +52,7 @@ export function OfferListHeader({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari brand atau tawaran..."
               aria-label="Cari brand atau tawaran"
-              className="h-[44px] w-[250px] xl:w-[280px] rounded-full border border-border-default/70 bg-bg-surface pl-10 pr-4 text-[14px] text-fg-primary placeholder:text-fg-muted shadow-bento outline-none transition-all focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+              className="h-[44px] w-[250px] xl:w-[280px] rounded-full border border-border-default/70 bg-bg-subtle pl-10 pr-4 text-[14px] text-fg-primary placeholder:text-fg-muted outline-none transition-all focus:bg-bg-surface focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
             />
           </label>
 
