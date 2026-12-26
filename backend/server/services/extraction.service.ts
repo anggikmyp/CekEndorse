@@ -1,6 +1,9 @@
 import "server-only";
 import { AppError } from "@/lib/api/response";
-import { uuidParamSchema } from "@/lib/validations/offers";
+import {
+  updateOfferExtractionSchema,
+  uuidParamSchema,
+} from "@/lib/validations/offers";
 import {
   buildExtractionCorrectionPrompt,
   buildExtractionUserPrompt,
@@ -16,6 +19,7 @@ import {
   type RedactionSummary,
 } from "@/server/ai/redaction";
 import {
+  computeDeterministicMissingFields,
   EXTRACTION_SCHEMA_VERSION,
   validateAndNormalizeExtraction,
   type OfferExtractionResult,
@@ -29,6 +33,7 @@ import {
   listOfferAnalysesByOffer,
   recordFailedExtractionRun,
   saveExtractionAnalysisResult,
+  updateLatestOfferExtraction,
   type SavedOfferAnalysis,
 } from "@/server/repositories/analysis.repository";
 import { findOfferById } from "@/server/repositories/offer.repository";
@@ -37,12 +42,14 @@ import {
   postgresRateLimitStore,
   type RateLimitStore,
 } from "@/server/security/rate-limit";
+import type { RiskLevel } from "@/types/domain";
 
 export interface ExtractionServiceDependencies {
   findOfferById: typeof findOfferById;
   saveExtractionAnalysisResult: typeof saveExtractionAnalysisResult;
   recordFailedExtractionRun: typeof recordFailedExtractionRun;
   listOfferAnalysesByOffer: typeof listOfferAnalysesByOffer;
+  updateLatestOfferExtraction?: typeof updateLatestOfferExtraction;
   getAiProvider: () => AiProvider;
   rateLimitStore: RateLimitStore;
 }
@@ -52,6 +59,7 @@ const defaultDeps: ExtractionServiceDependencies = {
   saveExtractionAnalysisResult,
   recordFailedExtractionRun,
   listOfferAnalysesByOffer,
+  updateLatestOfferExtraction,
   getAiProvider: createConfiguredAiProvider,
   rateLimitStore: postgresRateLimitStore,
 };
@@ -250,6 +258,18 @@ export async function runOfferExtractionService(
   };
 }
 
+function deriveRiskLevelFromFlags(flags: unknown[]): RiskLevel {
+  let hasMedium = false;
+  for (const flag of flags) {
+    if (typeof flag !== "object" || flag === null) continue;
+    const record = flag as Record<string, unknown>;
+    const level = record.severity ?? record.level;
+    if (level === "high") return "high";
+    if (level === "medium") hasMedium = true;
+  }
+  return hasMedium ? "medium" : "low";
+}
+
 export async function getOfferAnalysesService(
   actor: AuthenticatedActor | null | undefined,
   rawOfferId: string,
@@ -257,6 +277,11 @@ export async function getOfferAnalysesService(
 ): Promise<{
   latest: SavedOfferAnalysis | null;
   history: SavedOfferAnalysis[];
+  extraction: OfferExtractionResult | null;
+  riskAssessment: {
+    riskLevel: RiskLevel;
+    flags: unknown[];
+  } | null;
 }> {
   assertRole(actor, ["creator"]);
 
@@ -281,8 +306,143 @@ export async function getOfferAnalysesService(
   assertCanMutateOfferAsCreator(actor, offer);
 
   const history = await deps.listOfferAnalysesByOffer(offer.id, actor.id);
+  const latest = history[0] ?? null;
   return {
-    latest: history[0] ?? null,
+    latest,
     history,
+    extraction: latest ? latest.extractedData : null,
+    riskAssessment: latest
+      ? {
+          riskLevel:
+            (offer.riskLevel as RiskLevel | null) ??
+            deriveRiskLevelFromFlags(latest.riskFlags),
+          flags: latest.riskFlags,
+        }
+      : null,
+  };
+}
+
+export async function updateOfferExtractionCorrectionsService(
+  actor: AuthenticatedActor | null | undefined,
+  rawOfferId: string,
+  rawInput: unknown,
+  deps: ExtractionServiceDependencies = defaultDeps,
+): Promise<{
+  analysis: SavedOfferAnalysis;
+  extraction: OfferExtractionResult;
+  riskAssessment: {
+    riskLevel: RiskLevel;
+    flags: unknown[];
+  };
+}> {
+  assertRole(actor, ["creator"]);
+
+  const parsedId = uuidParamSchema.safeParse(rawOfferId);
+  if (!parsedId.success) {
+    throw new AppError({
+      code: "VALIDATION_ERROR",
+      message: "ID tawaran tidak valid.",
+      status: 400,
+    });
+  }
+
+  const parsedBody = updateOfferExtractionSchema.safeParse(rawInput);
+  if (!parsedBody.success) {
+    throw new AppError({
+      code: "VALIDATION_ERROR",
+      message: "Data koreksi ekstraksi tidak valid.",
+      status: 400,
+      details: { fieldErrors: parsedBody.error.flatten().fieldErrors },
+    });
+  }
+
+  const offer = await deps.findOfferById(parsedId.data);
+  if (!offer) {
+    throw new AppError({
+      code: "NOT_FOUND",
+      message: "Tawaran tidak ditemukan.",
+      status: 404,
+    });
+  }
+
+  assertCanMutateOfferAsCreator(actor, offer);
+
+  const history = await deps.listOfferAnalysesByOffer(offer.id, actor.id);
+  const latest = history[0] ?? null;
+  const patch = parsedBody.data;
+
+  const base: Omit<OfferExtractionResult, "missingFields"> = latest
+    ? {
+        brandName: latest.extractedData.brandName,
+        contentItems: latest.extractedData.contentItems,
+        budget: latest.extractedData.budget,
+        deadline: latest.extractedData.deadline,
+        usageRights: latest.extractedData.usageRights,
+        revisions: latest.extractedData.revisions,
+        paymentTerms: latest.extractedData.paymentTerms,
+      }
+    : {
+        brandName: offer.brandName,
+        contentItems: [],
+        budget: {
+          amount: offer.budgetAmount,
+          currency: offer.budgetCurrency,
+        },
+        deadline: null,
+        usageRights: null,
+        revisions: null,
+        paymentTerms: null,
+      };
+
+  const nextBudget =
+    patch.budget !== undefined
+      ? {
+          amount: patch.budget.amount,
+          currency: patch.budget.currency ?? base.budget.currency,
+        }
+      : patch.budgetAmount !== undefined
+        ? {
+            amount: patch.budgetAmount,
+            currency: base.budget.currency,
+          }
+        : base.budget;
+
+  const mergedWithoutMissing: Omit<OfferExtractionResult, "missingFields"> = {
+    brandName: patch.brandName !== undefined ? patch.brandName : base.brandName,
+    contentItems:
+      patch.contentItems !== undefined ? patch.contentItems : base.contentItems,
+    budget: nextBudget,
+    deadline: patch.deadline !== undefined ? patch.deadline : base.deadline,
+    usageRights:
+      patch.usageRights !== undefined ? patch.usageRights : base.usageRights,
+    revisions: patch.revisions !== undefined ? patch.revisions : base.revisions,
+    paymentTerms:
+      patch.paymentTerms !== undefined ? patch.paymentTerms : base.paymentTerms,
+  };
+
+  const nextExtraction: OfferExtractionResult = {
+    ...mergedWithoutMissing,
+    missingFields: computeDeterministicMissingFields(mergedWithoutMissing),
+  };
+
+  const persistExtraction =
+    deps.updateLatestOfferExtraction ?? updateLatestOfferExtraction;
+  const updated = await persistExtraction({
+    offerId: offer.id,
+    creatorId: actor.id,
+    extractedData: nextExtraction,
+    syncBrandName: patch.brandName !== undefined,
+    syncBudget: patch.budget !== undefined || patch.budgetAmount !== undefined,
+  });
+
+  return {
+    analysis: updated,
+    extraction: updated.extractedData,
+    riskAssessment: {
+      riskLevel:
+        (offer.riskLevel as RiskLevel | null) ??
+        deriveRiskLevelFromFlags(updated.riskFlags),
+      flags: updated.riskFlags,
+    },
   };
 }

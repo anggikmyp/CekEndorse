@@ -4,7 +4,10 @@ import type {
   AgentToolCallTrace,
   ProposedApprovalItem,
 } from "@/server/ai/orchestrator";
-import type { OfferExtractionResult } from "@/server/ai/schemas/extraction";
+import {
+  EXTRACTION_SCHEMA_VERSION,
+  type OfferExtractionResult,
+} from "@/server/ai/schemas/extraction";
 import { getDb } from "@/server/db/client";
 import {
   agentRuns,
@@ -471,4 +474,110 @@ export async function listOfferAnalysesByOffer(
     schemaVersion: row.schemaVersion,
     createdAt: row.createdAt,
   }));
+}
+
+export async function updateLatestOfferExtraction(params: {
+  offerId: string;
+  creatorId: string;
+  extractedData: OfferExtractionResult;
+  syncBrandName?: boolean;
+  syncBudget?: boolean;
+}): Promise<SavedOfferAnalysis> {
+  const db = getDb();
+  const now = new Date();
+
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(offerAnalyses)
+      .where(
+        and(
+          eq(offerAnalyses.offerId, params.offerId),
+          eq(offerAnalyses.creatorId, params.creatorId),
+        ),
+      )
+      .orderBy(desc(offerAnalyses.createdAt))
+      .limit(1);
+
+    let savedRow: typeof offerAnalyses.$inferSelect | undefined;
+    if (existing) {
+      const [updated] = await tx
+        .update(offerAnalyses)
+        .set({ extractedData: params.extractedData })
+        .where(
+          and(
+            eq(offerAnalyses.id, existing.id),
+            eq(offerAnalyses.creatorId, params.creatorId),
+          ),
+        )
+        .returning();
+      savedRow = updated;
+    } else {
+      const [inserted] = await tx
+        .insert(offerAnalyses)
+        .values({
+          offerId: params.offerId,
+          creatorId: params.creatorId,
+          extractedData: params.extractedData,
+          riskFlags: [],
+          modelProvider: "manual",
+          modelName: "creator_correction",
+          promptVersion: "manual-v1",
+          schemaVersion: EXTRACTION_SCHEMA_VERSION,
+        })
+        .returning();
+      savedRow = inserted;
+    }
+
+    if (!savedRow) {
+      throw new Error("Failed to save corrected offer extraction.");
+    }
+
+    if (params.syncBrandName || params.syncBudget) {
+      const offerPatch: {
+        brandName?: string | null;
+        budgetAmount?: number | null;
+        budgetCurrency?: string;
+        updatedAt: Date;
+      } = {
+        updatedAt: now,
+      };
+
+      if (params.syncBrandName) {
+        offerPatch.brandName = params.extractedData.brandName;
+      }
+      if (params.syncBudget) {
+        offerPatch.budgetAmount =
+          params.extractedData.budget.amount === null
+            ? null
+            : Math.round(params.extractedData.budget.amount);
+        offerPatch.budgetCurrency = params.extractedData.budget.currency;
+      }
+
+      await tx
+        .update(offers)
+        .set(offerPatch)
+        .where(
+          and(
+            eq(offers.id, params.offerId),
+            eq(offers.creatorId, params.creatorId),
+          ),
+        );
+    }
+
+    return {
+      id: savedRow.id,
+      offerId: savedRow.offerId,
+      creatorId: savedRow.creatorId,
+      extractedData: savedRow.extractedData as OfferExtractionResult,
+      riskFlags: Array.isArray(savedRow.riskFlags) ? savedRow.riskFlags : [],
+      recommendedPlan: savedRow.recommendedPlan,
+      draftReply: savedRow.draftReply,
+      modelProvider: savedRow.modelProvider,
+      modelName: savedRow.modelName,
+      promptVersion: savedRow.promptVersion,
+      schemaVersion: savedRow.schemaVersion,
+      createdAt: savedRow.createdAt,
+    };
+  });
 }

@@ -17,7 +17,10 @@ import {
   redactOfferTextForAi,
   type RedactionSummary,
 } from "@/server/ai/redaction";
-import { EXTRACTION_SCHEMA_VERSION } from "@/server/ai/schemas/extraction";
+import {
+  EXTRACTION_SCHEMA_VERSION,
+  type OfferExtractionResult,
+} from "@/server/ai/schemas/extraction";
 import {
   assertCanMutateOfferAsCreator,
   assertRole,
@@ -79,10 +82,12 @@ const AI_ANALYSIS_WINDOW_SECONDS = 600; // 10 minutes
 export interface OfferAgentRunOutput {
   runId: string;
   analysis: SavedOfferAnalysis;
+  extraction: OfferExtractionResult;
   redactionSummary: RedactionSummary;
   riskAssessment: RiskAssessmentResult;
   pricingSuggestion: PriceCalculationResult | null;
   scheduleCheck: ScheduleCheckResult | null;
+  scheduleConflict: ScheduleCheckResult | null;
   agentPlan: AgentPlanOutput;
   draftReply: string;
   toolCalls: AgentToolCallTrace[];
@@ -247,10 +252,12 @@ export async function runOfferAgentService(
   return {
     runId: saved.runId,
     analysis: saved.analysis,
+    extraction: saved.analysis.extractedData,
     redactionSummary,
     riskAssessment: agentResult.riskAssessment,
     pricingSuggestion: agentResult.pricingSuggestion,
     scheduleCheck: agentResult.scheduleCheck,
+    scheduleConflict: agentResult.scheduleCheck,
     agentPlan: agentResult.agentPlan,
     draftReply: agentResult.draftReply,
     toolCalls: agentResult.toolCalls,

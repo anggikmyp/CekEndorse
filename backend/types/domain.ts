@@ -28,6 +28,16 @@ export const OFFER_STATUSES = [
 ] as const;
 export type OfferStatus = (typeof OFFER_STATUSES)[number];
 
+export const DEAL_STATUSES = [
+  "negotiating",
+  "accepted",
+  "deal_active",
+  "completed",
+  "rejected",
+  "cancelled",
+] as const;
+export type DealStatus = (typeof DEAL_STATUSES)[number];
+
 export const RISK_LEVELS = ["low", "medium", "high"] as const;
 export type RiskLevel = (typeof RISK_LEVELS)[number];
 
