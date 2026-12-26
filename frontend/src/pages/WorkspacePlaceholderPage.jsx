@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useAuth } from "@/features/auth/context/AuthContext";
@@ -18,9 +19,7 @@ export function WorkspacePlaceholderPage({ title, subtitle }) {
       <div className="mx-auto max-w-4xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-border-default bg-bg-surface px-6 py-4 shadow-bento">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-brand-primary text-white shadow-blue-cta">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <BrandLogo className="h-10 w-10" />
             <div>
               <p className="text-[16px] font-bold text-fg-primary">
                 Halo, {profile?.displayName || "Pengguna"}!

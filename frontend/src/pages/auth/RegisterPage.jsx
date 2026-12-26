@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { AuthIllustration } from "@/features/auth/components/AuthIllustration";
@@ -185,12 +186,7 @@ export function RegisterPage() {
                     Lengkapi data di bawah ini untuk membuat akun baru.
                   </p>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="hidden lg:flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta"
-                >
-                  <ShieldCheck className="h-6 w-6" />
-                </span>
+                <BrandLogo className="hidden lg:block h-12 w-12" alt="" />
               </div>
 
               <div className="mb-5 lg:mb-6">
