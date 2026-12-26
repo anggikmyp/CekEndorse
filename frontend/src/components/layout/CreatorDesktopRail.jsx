@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { getInitials } from "@/features/dashboard/utils/dashboardMetrics";
 import {
@@ -52,9 +53,7 @@ export function CreatorDesktopRail() {
           to="/creator/dashboard"
           className="flex flex-col items-center gap-1.5 group"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta transition-transform group-hover:scale-105">
-            <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-          </span>
+          <BrandLogo className="h-11 w-11 transition-transform group-hover:scale-105" />
           <span className="text-[11px] font-bold tracking-tight text-fg-primary">
             CekEndorse
           </span>

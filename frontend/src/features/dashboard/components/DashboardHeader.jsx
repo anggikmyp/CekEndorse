@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Search, ShieldCheck } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { CreatorProfileMenu } from "@/components/layout/CreatorProfileMenu";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { getFirstName, getInitials } from "../utils/dashboardMetrics";
 
@@ -23,9 +24,7 @@ export function DashboardHeader({
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-brand-primary text-white shadow-blue-cta">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <BrandLogo className="h-10 w-10" />
           <div className="min-w-0">
             <h1 className="truncate text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
               Halo, {firstName}!

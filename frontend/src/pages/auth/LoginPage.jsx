@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BentoField } from "@/components/ui/BentoField";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { AuthShellLayout } from "@/features/auth/components/AuthShellLayout";
@@ -100,12 +101,7 @@ export function LoginPage() {
                 Gunakan email dan kata sandi akun Creator atau Brand Anda.
               </p>
             </div>
-            <span
-              aria-hidden="true"
-              className="hidden lg:flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-brand-primary text-white shadow-blue-cta"
-            >
-              <ShieldCheck className="h-6 w-6" />
-            </span>
+            <BrandLogo className="hidden lg:block h-12 w-12" alt="" />
           </div>
 
           {formAlert && (
