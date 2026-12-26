@@ -11,6 +11,8 @@ const VARIANT_CLASSES = {
     "bg-bg-subtle text-fg-secondary hover:bg-slate-200/70 active:bg-slate-200 focus-visible:ring-2 focus-visible:ring-slate-300",
   destructive:
     "bg-status-destructive text-white hover:bg-red-700 active:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-400",
+  strokePrimary:
+    "bg-bg-surface text-brand-primary border border-brand-primary hover:bg-brand-primary/10 active:bg-brand-primary/20 focus-visible:ring-2 focus-visible:ring-brand-primary/30",
 };
 
 /**
@@ -56,14 +58,21 @@ export function Button({
     >
       {isLoading ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
+          <Loader2
+            className="h-4 w-4 animate-spin shrink-0"
+            aria-hidden="true"
+          />
           <span>{loadingText || children}</span>
         </>
       ) : (
         <>
-          {LeftIcon && <LeftIcon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+          {LeftIcon && (
+            <LeftIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
           <span>{children}</span>
-          {RightIcon && <RightIcon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+          {RightIcon && (
+            <RightIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
         </>
       )}
     </button>

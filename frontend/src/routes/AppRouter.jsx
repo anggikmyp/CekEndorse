@@ -10,6 +10,8 @@ import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { CreatorDashboardPage } from "@/pages/creator/CreatorDashboardPage";
 import { CreatorModulePlaceholderPage } from "@/pages/creator/CreatorModulePlaceholderPage";
+import { OfferIntakePage } from "@/pages/creator/OfferIntakePage";
+import { OfferListPage } from "@/pages/creator/OfferListPage";
 import { WorkspacePlaceholderPage } from "@/pages/WorkspacePlaceholderPage";
 
 export function AppRouter() {
@@ -39,11 +41,7 @@ export function AppRouter() {
             path="/creator/offers"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F2.3"
-                  title="Daftar Tawaran"
-                  description="Halaman daftar tawaran lengkap dengan filter status, pencarian, dan detail tawaran akan dibangun pada Phase F2.3."
-                />
+                <OfferListPage />
               </ProtectedRoute>
             }
           />
@@ -51,11 +49,7 @@ export function AppRouter() {
             path="/creator/offers/new"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F2.2"
-                  title="Tambah Tawaran Baru"
-                  description="Form tempel teks tawaran (maks. 4.000 karakter, penghitung karakter, non-auto-open URL) akan dibangun pada Phase F2.2."
-                />
+                <OfferIntakePage />
               </ProtectedRoute>
             }
           />
