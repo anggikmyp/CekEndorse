@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Search } from "lucide-react";
+import { Bell, Plus, Search } from "lucide-react";
 import { CreatorProfileMenu } from "@/components/layout/CreatorProfileMenu";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
@@ -20,7 +20,7 @@ export function DashboardHeader({
   const initials = getInitials(displayName);
 
   return (
-    <header className="mb-4 lg:mb-5 rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface px-4 py-3.5 sm:px-5 lg:px-6 lg:py-4 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-4 py-3 sm:px-5 lg:px-6 shadow-bento shrink-0">
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <div className="flex items-center gap-3 min-w-0">
@@ -75,7 +75,7 @@ export function DashboardHeader({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari brand atau tawaran..."
               aria-label="Cari brand atau tawaran"
-              className="h-[44px] w-[260px] xl:w-[290px] rounded-full border border-border-default/70 bg-bg-subtle pl-10 pr-4 text-[14px] text-fg-primary placeholder:text-fg-muted outline-none transition-all focus:bg-bg-surface focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+              className="h-11 w-[260px] xl:w-[290px] rounded-full border border-border-default/70 bg-bg-subtle pl-10 pr-4 text-[14px] text-fg-primary placeholder:text-fg-muted outline-none transition-all focus:bg-bg-surface focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
             />
           </label>
 
@@ -83,10 +83,25 @@ export function DashboardHeader({
             <Button
               variant="primary"
               leftIcon={Plus}
-              className="min-h-[44px] py-2 px-5 text-[14px]"
+              className="min-h-11 py-2 px-5 text-[14px]"
             >
               Tambah Tawaran
             </Button>
+          </Link>
+
+          <Link
+            to="/creator/approvals"
+            title="Notifikasi & Pengingat"
+            aria-label="Notifikasi dan pengingat"
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
+          >
+            <Bell className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
+            {pendingApprovalsCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand-primary ring-2 ring-bg-surface"
+              />
+            )}
           </Link>
         </div>
       </div>

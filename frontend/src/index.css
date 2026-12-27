@@ -38,9 +38,26 @@
   --radius-bento-lg: 28px;
   --radius-full: 999px;
 
-  /* Shadows */
-  --shadow-bento: 0 12px 30px rgba(11, 18, 32, 0.08), 0 2px 8px rgba(11, 18, 32, 0.04);
-  --shadow-blue-cta: 0 10px 24px rgba(37, 99, 235, 0.28);
+  /* Shadows — 6-Layer Smooth Card Elevation */
+  --shadow-bento:
+    0 0 0 1px rgba(37, 99, 235, 0.06), 0 1px 1px -0.5px rgba(37, 99, 235, 0.06),
+    0 3px 3px -1.5px rgba(37, 99, 235, 0.06),
+    0 6px 6px -3px rgba(37, 99, 235, 0.06),
+    0 12px 12px -6px rgba(37, 99, 235, 0.06),
+    0 24px 24px -12px rgba(37, 99, 235, 0.06);
+  /* Shadows — 6-Layer Smooth Button Elevation (#000000 @ 6%) */
+  --shadow-btn:
+    0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 1px -0.5px rgba(0, 0, 0, 0.06),
+    0 3px 3px -1.5px rgba(0, 0, 0, 0.06),
+    0 6px 6px -3px rgba(0, 0, 0, 0.06),
+    0 12px 12px -6px rgba(0, 0, 0, 0.06),
+    0 24px 24px -12px rgba(0, 0, 0, 0.06);
+  --shadow-blue-cta:
+    0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 1px -0.5px rgba(0, 0, 0, 0.06),
+    0 3px 3px -1.5px rgba(0, 0, 0, 0.06),
+    0 6px 6px -3px rgba(0, 0, 0, 0.06),
+    0 12px 12px -6px rgba(0, 0, 0, 0.06),
+    0 24px 24px -12px rgba(0, 0, 0, 0.06);
   --shadow-obsidian: 0 14px 32px rgba(11, 18, 32, 0.16);
 }
 
@@ -48,10 +65,42 @@ html,
 body {
   min-height: 100%;
   background: linear-gradient(
-    180deg,
-    #f8fafc 0%,
-    #e8f1fd 32%,
-    #d5e6fc 70%,
-    #c6ddfb 100%
-  ) fixed;
+      180deg,
+      #f8fafc 0%,
+      #e8f1fd 32%,
+      #d5e6fc 70%,
+      #c6ddfb 100%
+    )
+    fixed;
+}
+
+/* Lock 1-viewport dashboard height only on tall/wide desktops; allow natural page scroll on smaller laptops */
+@media (min-width: 1280px) and (min-height: 860px) {
+  .workspace-lock-shell {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .workspace-lock-inner {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .workspace-lock-main {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .workspace-lock-row1 {
+    flex: 47 1 0%;
+    min-height: 305px;
+  }
+
+  .workspace-lock-row2 {
+    flex: 53 1 0%;
+  }
+
+  .workspace-lock-scroll-list {
+    max-height: none;
+  }
 }

@@ -14,7 +14,7 @@ export function RiskSummaryBannerCard({ riskSummary }) {
   return (
     <section
       aria-label="Ringkasan Indikasi Risiko"
-      className="rounded-[24px] bg-[linear-gradient(180deg,#2563EB_0%,#5492FF_100%)] p-5 text-white shadow-blue-cta space-y-2.5"
+      className="rounded-[24px] bg-[linear-gradient(180deg,#2563EB_0%,#5492FF_100%)] p-5 text-white shadow-bento space-y-2.5"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[18px] font-bold tracking-[-0.015em]">

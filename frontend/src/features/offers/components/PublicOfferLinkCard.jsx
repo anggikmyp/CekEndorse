@@ -57,30 +57,30 @@ export function PublicOfferLinkCard() {
   return (
     <section
       aria-label="Tautan Publik Penerima Tawaran"
-      className="rounded-[24px] border border-white/85 bg-[linear-gradient(135deg,#E6EEF9_0%,#EFF5FD_55%,#F7FAFF_100%)] p-6 shadow-bento space-y-4"
+      className="rounded-[24px] bg-[linear-gradient(135deg,#E6EEF9_0%,#EFF5FD_55%,#F7FAFF_100%)] p-4 lg:p-5 shadow-bento flex flex-col justify-between gap-2.5"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[18px] font-bold tracking-[-0.015em] text-brand-primary leading-snug">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[16px] font-bold tracking-[-0.015em] text-brand-primary leading-snug">
           Tautan Publik Penerima Tawaran
         </h2>
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-primary text-white shadow-blue-cta"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-primary text-white shadow-blue-cta"
         >
           <Link2 className="h-4 w-4" />
         </span>
       </div>
 
-      <p className="text-[13px] text-fg-secondary leading-5">
-        Brand dapat mengirim tawaran terstruktur lewat tautan ini tanpa pernah
-        melihat rate card atau harga minimum Anda.
+      <p className="text-[12px] text-fg-secondary leading-4">
+        Brand dapat mengirim tawaran terstruktur tanpa melihat rate card atau
+        harga minimum Anda.
       </p>
 
       {isLoading ? (
-        <div className="h-10 w-full animate-pulse rounded-full bg-white/80" />
+        <div className="h-9 w-full animate-pulse rounded-full bg-white/80" />
       ) : offerLink ? (
-        <>
-          <div className="rounded-full bg-bg-surface px-4 py-2.5 font-mono text-[12.5px] text-brand-primary truncate shadow-sm">
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 rounded-full bg-bg-surface px-3.5 py-2 font-mono text-[12px] text-brand-primary truncate shadow-sm">
             {offerLink.displayUrl}
           </div>
 
@@ -90,11 +90,11 @@ export function PublicOfferLinkCard() {
             size="sm"
             leftIcon={copied ? Check : undefined}
             onClick={handleCopy}
-            className="px-5 py-2.5 min-h-[40px]"
+            className="shrink-0 px-4 py-2 min-h-[36px] text-[12px]"
           >
-            {copied ? "Tautan Tersalin" : "Salin Tautan Publik"}
+            {copied ? "Tersalin" : "Salin"}
           </Button>
-        </>
+        </div>
       ) : (
         <Button
           type="button"
@@ -102,9 +102,9 @@ export function PublicOfferLinkCard() {
           size="sm"
           leftIcon={Plus}
           isLoading={isCreating}
-          loadingText="Membuat Tautan..."
+          loadingText="Membuat..."
           onClick={handleCreateLink}
-          className="px-5 py-2.5 min-h-[40px]"
+          className="px-4 py-2 min-h-[36px] text-[12px]"
         >
           Buat Tautan Publik
         </Button>

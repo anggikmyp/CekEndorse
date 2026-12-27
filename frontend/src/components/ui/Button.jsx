@@ -2,17 +2,17 @@ import { Loader2 } from "lucide-react";
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-brand-primary text-white shadow-blue-cta hover:bg-blue-700 active:bg-blue-800 focus-visible:ring-2 focus-visible:ring-brand-primary/40",
+    "bg-brand-primary text-white shadow-btn hover:bg-blue-700 active:bg-blue-800 focus-visible:ring-2 focus-visible:ring-brand-primary/40",
   obsidian:
-    "bg-bg-obsidian text-white shadow-obsidian hover:bg-slate-800 active:bg-slate-900 focus-visible:ring-2 focus-visible:ring-bg-obsidian/40",
+    "bg-bg-obsidian text-white shadow-btn hover:bg-slate-800 active:bg-slate-900 focus-visible:ring-2 focus-visible:ring-bg-obsidian/40",
   white:
-    "bg-bg-surface text-fg-primary border border-border-default hover:bg-slate-50 active:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-primary/30",
+    "bg-bg-surface text-fg-primary border border-border-default shadow-btn hover:bg-slate-50 active:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-primary/30",
   subtle:
-    "bg-bg-subtle text-fg-secondary hover:bg-slate-200/70 active:bg-slate-200 focus-visible:ring-2 focus-visible:ring-slate-300",
+    "bg-bg-subtle text-fg-secondary shadow-btn hover:bg-slate-200/70 active:bg-slate-200 focus-visible:ring-2 focus-visible:ring-slate-300",
   destructive:
-    "bg-status-destructive text-white hover:bg-red-700 active:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-400",
+    "bg-status-destructive text-white shadow-btn hover:bg-red-700 active:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-400",
   strokePrimary:
-    "bg-bg-surface text-brand-primary border border-brand-primary hover:bg-brand-primary/10 active:bg-brand-primary/20 focus-visible:ring-2 focus-visible:ring-brand-primary/30",
+    "bg-bg-surface text-brand-primary border border-brand-primary shadow-btn hover:bg-brand-primary/10 active:bg-brand-primary/20 focus-visible:ring-2 focus-visible:ring-brand-primary/30",
 };
 
 /**

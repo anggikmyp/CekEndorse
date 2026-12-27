@@ -41,7 +41,7 @@ export function AnalysisHeader({
         : { tone: statusBadge.tone, label: statusBadge.label };
 
   return (
-    <header className="mb-4 lg:mb-5 rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface px-4 py-3.5 sm:px-5 lg:px-6 lg:py-4 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+    <header className="mb-4 lg:mb-5 rounded-[24px] lg:rounded-[28px] bg-bg-surface px-4 py-3.5 sm:px-5 lg:px-6 lg:py-4 shadow-bento">
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <h1 className="truncate text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">

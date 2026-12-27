@@ -14,7 +14,7 @@ export function OfferInspectionInfoCard() {
   return (
     <section
       aria-label="Yang Diperiksa CekEndorse"
-      className="rounded-[24px] bg-[linear-gradient(180deg,#2563EB_0%,#5492FF_100%)] p-6 text-white shadow-blue-cta space-y-5"
+      className="rounded-[24px] bg-[linear-gradient(180deg,#2563EB_0%,#5492FF_100%)] p-6 text-white shadow-bento space-y-5"
     >
       <div className="space-y-2">
         <h2 className="text-[19px] font-bold tracking-[-0.015em]">

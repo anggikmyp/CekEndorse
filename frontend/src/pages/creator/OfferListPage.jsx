@@ -171,7 +171,7 @@ export function OfferListPage() {
         />
 
         {/* Main Full-Height White Bento Body Card (KPI Cards + Filters + List) */}
-        <div className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+        <div className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
           <OfferListSummaryCards
             totalCount={counts.all}
             analyzedCount={counts.analyzed}

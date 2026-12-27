@@ -29,7 +29,7 @@ export function OfferListSummaryCards({
       {/* Right: Butuh Perhatian Segera (Primary Blue Gradient Card) */}
       <section
         aria-label="Butuh Perhatian Segera"
-        className="col-span-6 rounded-[24px] bg-[linear-gradient(180deg,#2563EB_0%,#5492FF_100%)] px-6 py-5 text-white shadow-blue-cta"
+        className="col-span-6 rounded-[24px] bg-[linear-gradient(180deg,#2563EB_0%,#5492FF_100%)] px-6 py-5 text-white shadow-bento"
       >
         <p className="text-[12.5px] font-medium text-white/85">
           Butuh Perhatian Segera

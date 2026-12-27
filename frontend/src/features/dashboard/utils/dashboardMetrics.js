@@ -128,6 +128,32 @@ export function buildDashboardFromLiveData({ offers = [], approvals = [], events
 
   const maxSlots = 8;
   const activeSlots = Math.min(maxSlots, events.length);
+  const now = new Date();
+  const monthLabel = new Intl.DateTimeFormat("id-ID", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(now);
+  const dealProjects = offers
+    .filter((o) => Number(o.budgetAmount ?? o.budget ?? 0) > 0)
+    .slice(0, 8)
+    .map((o, idx) => {
+      const d = o.createdAt ? new Date(o.createdAt) : now;
+      const dateLabel = !Number.isNaN(d.getTime())
+        ? new Intl.DateTimeFormat("id-ID", {
+            day: "2-digit",
+            month: "short",
+            timeZone: "Asia/Jakarta",
+          }).format(d)
+        : `P${idx + 1}`;
+      return {
+        id: o.id || `proj-${idx}`,
+        brand: o.brandName || o.title || `Proyek ${idx + 1}`,
+        deliverable: o.deliverablesSummary || o.source || "Endorse",
+        dateLabel,
+        amount: Number(o.budgetAmount ?? o.budget ?? 0),
+      };
+    });
 
   return {
     summary: {
@@ -140,6 +166,9 @@ export function buildDashboardFromLiveData({ offers = [], approvals = [], events
       evaluatedTarget: Math.max(totalOffers, 1),
       activeSlots,
       maxSlots,
+      monthLabel,
+      dateRangeLabel: `Bulan ${monthLabel}`,
+      dealProjects,
     },
     calendar: buildDefaultCalendarFromEvents(events),
     queueItems,
@@ -149,13 +178,14 @@ export function buildDashboardFromLiveData({ offers = [], approvals = [], events
 function buildDefaultCalendarFromEvents(events) {
   const now = new Date();
   const monthLabel = new Intl.DateTimeFormat("id-ID", {
-    month: "short",
+    month: "long",
     year: "numeric",
     timeZone: "Asia/Jakarta",
   }).format(now);
 
   const todayDay = now.getDate();
   const eventCounts = {};
+  const overdueDays = new Set();
   for (const ev of events) {
     const rawDate = ev.eventDate || ev.scheduledAt || ev.date;
     if (!rawDate) continue;
@@ -163,6 +193,14 @@ function buildDefaultCalendarFromEvents(events) {
     if (!Number.isNaN(d.getTime()) && d.getMonth() === now.getMonth()) {
       const day = d.getDate();
       eventCounts[day] = (eventCounts[day] || 0) + 1;
+      const statusLower = String(ev.status || "").toLowerCase();
+      const isCompleted =
+        statusLower === "done" ||
+        statusLower === "completed" ||
+        statusLower === "selesai";
+      if (day < todayDay && !isCompleted) {
+        overdueDays.add(day);
+      }
     }
   }
 
@@ -177,6 +215,7 @@ function buildDefaultCalendarFromEvents(events) {
     let type = "normal";
     if (dayNum === todayDay) type = "today";
     else if (conflictDays.includes(dayNum)) type = "conflict";
+    else if (overdueDays.has(dayNum)) type = "overdue";
     else if (eventCounts[dayNum]) type = dayNum < todayDay ? "done" : "scheduled";
 
     days.push({
@@ -195,8 +234,49 @@ function buildDefaultCalendarFromEvents(events) {
     return { day: dayNum, type };
   });
 
+  const agendaItems = events.map((ev, idx) => {
+    const rawDate = ev.eventDate || ev.scheduledAt || ev.date;
+    const d = rawDate ? new Date(rawDate) : null;
+    const day = d && !Number.isNaN(d.getTime()) ? d.getDate() : todayDay;
+    const dateLabel =
+      d && !Number.isNaN(d.getTime())
+        ? new Intl.DateTimeFormat("id-ID", {
+            day: "2-digit",
+            month: "short",
+            timeZone: "Asia/Jakarta",
+          }).format(d)
+        : "Jadwal";
+    const isConflict = conflictDays.includes(day);
+    const statusLower = String(ev.status || "").toLowerCase();
+    const isCompleted =
+      statusLower === "done" ||
+      statusLower === "completed" ||
+      statusLower === "selesai";
+    const isOverdue = !isConflict && day < todayDay && !isCompleted;
+    return {
+      id: ev.id || `ev-${idx}`,
+      day,
+      dateLabel,
+      title: ev.title || ev.brandName || "Jadwal Tayang",
+      detail: isConflict
+        ? "Bentrok Jadwal"
+        : isOverdue
+          ? "Terlewat"
+          : isCompleted
+            ? "Selesai"
+            : ev.status || "Terjadwal",
+      type: isConflict
+        ? "conflict"
+        : isOverdue
+          ? "overdue"
+          : isCompleted || day < todayDay
+            ? "done"
+            : "scheduled",
+    };
+  });
+
   return {
-    monthLabel: `${monthLabel} · WIB`,
+    monthLabel,
     conflictSummary:
       conflictDays.length > 0
         ? `${conflictDays.length} Bentrok · ${conflictDays[0]} ${monthLabel.split(" ")[0]}`
@@ -207,5 +287,6 @@ function buildDefaultCalendarFromEvents(events) {
         : "Bentrok (0)",
     days,
     mobileStrip,
+    agendaItems,
   };
 }

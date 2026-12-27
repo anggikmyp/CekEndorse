@@ -11,7 +11,7 @@ export function OfferIntakeHeader({ charCount = 0 }) {
   const isOverLimit = charCount > OFFER_RAW_TEXT_MAX_LENGTH;
 
   return (
-    <header className="mb-4 lg:mb-5 rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface px-4 py-3.5 sm:px-5 lg:px-6 lg:py-4 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+    <header className="mb-4 lg:mb-5 rounded-[24px] lg:rounded-[28px] bg-bg-surface px-4 py-3.5 sm:px-5 lg:px-6 lg:py-4 shadow-bento">
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <h1 className="text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
@@ -42,7 +42,7 @@ export function OfferIntakeHeader({ charCount = 0 }) {
 
         <Link
           to="/creator/offers"
-          className="inline-flex shrink-0 items-center justify-center rounded-full border border-border-default bg-bg-surface px-5 py-2.5 text-[13.5px] font-semibold text-fg-primary transition-colors hover:bg-bg-subtle"
+          className="inline-flex shrink-0 items-center justify-center rounded-full border border-border-default bg-bg-surface px-5 py-2.5 text-[13.5px] font-semibold text-fg-primary shadow-btn transition-colors hover:bg-bg-subtle"
         >
           Lihat Daftar Tawaran
         </Link>

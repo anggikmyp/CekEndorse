@@ -47,7 +47,7 @@ export function CreatorDesktopRail() {
       className="hidden lg:flex py-5 pl-5 pr-1 shrink-0 sticky top-0 h-screen"
     >
       {/* Outer Sidebar Bento Wrapper with Shadow */}
-      <div className="flex h-full flex-col items-center justify-between rounded-[28px] border border-white/90 bg-white/85 backdrop-blur-md px-2.5 py-5 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+      <div className="flex h-full flex-col items-center justify-between rounded-[28px] bg-white/85 backdrop-blur-md px-2.5 py-5 shadow-bento">
         {/* Top Brand Logo + Wordmark */}
         <NavLink
           to="/creator/dashboard"

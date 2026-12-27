@@ -81,7 +81,7 @@ export function OfferListItemRow({
             {item.isAnalyzed ? (
               <Link
                 to={`/creator/offers/${item.id}`}
-                className="inline-flex w-full items-center justify-center rounded-full border border-border-default bg-bg-surface px-4 py-2 text-[12.5px] font-semibold text-fg-primary transition-colors hover:bg-slate-50 hover:border-slate-300"
+                className="inline-flex w-full items-center justify-center rounded-full border border-border-default bg-bg-surface px-4 py-2 text-[12.5px] font-semibold text-fg-primary shadow-btn transition-colors hover:bg-slate-50 hover:border-slate-300"
               >
                 Tinjau Detail
               </Link>
@@ -109,7 +109,7 @@ export function OfferListItemRow({
             onClick={() => onRequestDelete(item)}
             title={`Hapus ${item.brandName}`}
             aria-label={`Hapus tawaran ${item.brandName}`}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-default/70 bg-bg-surface text-fg-muted transition-colors hover:border-red-200 hover:bg-red-50 hover:text-status-destructive cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-default/70 bg-bg-surface text-fg-muted shadow-btn transition-colors hover:border-red-200 hover:bg-red-50 hover:text-status-destructive cursor-pointer"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
