@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  Copy,
-  Link2,
-  Plus,
-} from "lucide-react";
+import { ArrowRight, Check, Copy, Link2, Plus } from "lucide-react";
 import {
   createPublicOfferLink,
   fetchActivePublicOfferLink,
@@ -76,17 +70,6 @@ export function QuickActionsPanelCard({ pendingCount = 0, pendingItems = [] }) {
         <h2 className="text-[17px] lg:text-[18.5px] font-bold tracking-[-0.015em] text-fg-primary">
           Tautan &amp; Approval
         </h2>
-
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary/7 px-3 py-1 text-[11.5px] font-semibold text-fg-secondary tabular-nums">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              pendingCount > 0 ? "bg-brand-primary" : "bg-status-success"
-            }`}
-          />
-          <span>
-            {pendingCount > 0 ? `${pendingCount} Gate Aktif` : "Semua Aman"}
-          </span>
-        </span>
       </div>
 
       {/* Stacked Sub-Cards: Compact Public Link + Scrollable Approval Gate List */}
@@ -104,8 +87,8 @@ export function QuickActionsPanelCard({ pendingCount = 0, pendingItems = [] }) {
             </div>
 
             <p className="mt-1 text-[11.5px] text-fg-secondary leading-[1.4] line-clamp-2">
-              Brand dapat mengirim tawaran terstruktur tanpa melihat rate card
-              atau harga minimum Anda.
+              Brand dapat mengajukan kerja sama tanpa harus mengetahui rate card
+              yang Anda tetapkan .
             </p>
           </div>
 

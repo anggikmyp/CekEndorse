@@ -18,7 +18,7 @@ function RailLink({ item }) {
       className={({ isActive }) =>
         `flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 ${
           isActive
-            ? "bg-brand-primary text-white shadow-blue-cta"
+            ? "bg-brand-primary text-white shadow-btn"
             : "text-fg-secondary hover:bg-bg-subtle hover:text-fg-primary"
         }`
       }

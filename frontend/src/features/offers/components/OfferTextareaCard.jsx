@@ -108,10 +108,10 @@ export function OfferTextareaCard({
                   disabled={isSubmitting}
                   aria-pressed={isSelected}
                   onClick={() => handlePlatformClick(platform)}
-                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold shadow-btn transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                     isSelected
-                      ? "bg-brand-primary text-white shadow-blue-cta"
-                      : "bg-bg-subtle text-fg-secondary hover:bg-slate-200/70 hover:text-fg-primary"
+                      ? "bg-brand-primary text-white"
+                      : "bg-bg-surface text-fg-secondary hover:bg-bg-subtle hover:text-fg-primary"
                   }`}
                 >
                   {platform}
@@ -121,7 +121,7 @@ export function OfferTextareaCard({
           </div>
 
           {/* Desktop Safety Banner (inside card) */}
-          <div className="hidden lg:flex items-center gap-3.5 rounded-2xl bg-bg-subtle px-4 py-3.5 shadow-sm">
+          <div className="hidden lg:flex items-center gap-3.5 rounded-2xl bg-bg-subtle px-4 py-3.5 shadow-bento">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg-bento-tint text-brand-primary">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>

@@ -10,7 +10,7 @@ export function CreatorMobileBottomNav() {
       aria-label="Navigasi Mobile Creator"
       className="fixed bottom-4 inset-x-4 z-40 mx-auto max-w-[400px] lg:hidden"
     >
-      <div className="flex items-center justify-between rounded-full border border-border-default/70 bg-bg-surface/95 backdrop-blur-md px-3 py-2 shadow-obsidian">
+      <div className="flex items-center justify-between rounded-full border border-border-default/70 bg-bg-surface/95 backdrop-blur-md px-3 py-2 shadow-bento">
         {CREATOR_PRIMARY_NAV.map((item) => {
           const Icon = item.icon;
           return (
@@ -22,7 +22,7 @@ export function CreatorMobileBottomNav() {
               className={({ isActive }) =>
                 `flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 ${
                   isActive
-                    ? "bg-brand-primary text-white shadow-blue-cta"
+                    ? "bg-brand-primary text-white shadow-btn"
                     : "text-fg-secondary hover:bg-bg-subtle hover:text-fg-primary"
                 }`
               }

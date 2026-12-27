@@ -158,7 +158,7 @@ export function ExtractionEditorCard({
           <button
             type="button"
             onClick={() => setMobileEditorOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-full bg-bg-bento-tint px-3 py-1 text-[12px] font-semibold text-brand-primary cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full bg-bg-bento-tint px-3 py-1 text-[12px] font-semibold text-brand-primary shadow-btn cursor-pointer"
           >
             <Pencil className="h-3 w-3" aria-hidden="true" />
             <span>{mobileEditorOpen ? "Tutup Edit" : "Koreksi"}</span>

@@ -52,10 +52,10 @@ export function OfferListFilterBar({
               role="tab"
               aria-selected={isActive}
               onClick={() => onFilterChange(tab.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold transition-all cursor-pointer tabular-nums ${
+              className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold shadow-btn transition-all cursor-pointer tabular-nums ${
                 isActive
-                  ? "bg-brand-primary text-white shadow-blue-cta"
-                  : "bg-bg-surface text-fg-secondary hover:text-fg-primary shadow-sm"
+                  ? "bg-brand-primary text-white"
+                  : "bg-bg-surface text-fg-secondary hover:text-fg-primary"
               }`}
             >
               {tab.mobileLabel}
@@ -82,10 +82,10 @@ export function OfferListFilterBar({
               role="tab"
               aria-selected={isActive}
               onClick={() => onFilterChange(tab.id)}
-              className={`rounded-full px-4 py-2 text-[13px] font-semibold transition-all cursor-pointer tabular-nums ${
+              className={`rounded-full px-4 py-2 text-[13px] font-semibold shadow-btn transition-all cursor-pointer tabular-nums ${
                 isActive
-                  ? "bg-brand-primary text-white shadow-blue-cta"
-                  : "bg-bg-subtle text-fg-secondary hover:bg-slate-200/70 hover:text-fg-primary"
+                  ? "bg-brand-primary text-white"
+                  : "bg-bg-surface text-fg-secondary hover:bg-bg-subtle hover:text-fg-primary"
               }`}
             >
               {tab.label}
@@ -97,7 +97,7 @@ export function OfferListFilterBar({
       <button
         type="button"
         onClick={onToggleSort}
-        className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-fg-muted hover:text-fg-primary transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 rounded-full bg-bg-surface px-3.5 py-1.5 text-[12.5px] font-medium text-fg-secondary shadow-btn hover:text-fg-primary transition-colors cursor-pointer"
       >
         <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
         <span>

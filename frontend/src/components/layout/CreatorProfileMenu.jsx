@@ -46,7 +46,7 @@ export function CreatorProfileMenu({ isOpen, onClose }) {
       ref={panelRef}
       role="dialog"
       aria-label="Menu Akun Creator"
-      className="absolute right-0 top-12 z-50 w-64 rounded-[20px] border border-border-default bg-bg-surface p-2 shadow-obsidian lg:hidden"
+      className="absolute right-0 top-12 z-50 w-64 rounded-[20px] border border-border-default bg-bg-surface p-2 shadow-bento lg:hidden"
     >
       <div className="flex items-center justify-between px-3 py-2 border-b border-border-default/70 mb-1">
         <div className="min-w-0">

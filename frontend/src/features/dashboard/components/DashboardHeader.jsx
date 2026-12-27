@@ -41,7 +41,7 @@ export function DashboardHeader({
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Buka menu akun"
             aria-expanded={menuOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-bg-bento-tint text-[13px] font-bold text-brand-primary hover:bg-blue-200/70 transition-colors cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-bg-bento-tint text-[13px] font-bold text-brand-primary shadow-btn hover:bg-blue-200/70 transition-colors cursor-pointer"
           >
             {initials}
           </button>
@@ -59,7 +59,8 @@ export function DashboardHeader({
             Halo, {firstName}!
           </h1>
           <p className="mt-0.5 text-[13.5px] text-fg-muted">
-            Pantau tawaran endorse, indikasi risiko, dan persetujuan hari ini
+            Lihat tawaran endorse, perhatikan hal yang perlu diwaspadai, dan cek
+            persetujuan hari ini.
           </p>
         </div>
 
@@ -95,7 +96,11 @@ export function DashboardHeader({
             aria-label="Notifikasi dan pengingat"
             className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
           >
-            <Bell className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
+            <Bell
+              className="h-[19px] w-[19px]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
             {pendingApprovalsCount > 0 && (
               <span
                 aria-hidden="true"

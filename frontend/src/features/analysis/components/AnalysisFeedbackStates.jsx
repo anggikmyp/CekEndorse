@@ -124,7 +124,7 @@ export function AnalysisStatusActionBanner({
 
 export function OfferNotFoundState() {
   return (
-    <section className="rounded-[24px] bg-bg-obsidian p-8 sm:p-10 text-white shadow-obsidian max-w-xl mx-auto mt-8 space-y-4">
+    <section className="rounded-3xl bg-bg-obsidian p-8 sm:p-10 text-white shadow-bento max-w-xl mx-auto mt-8 space-y-4">
       <h1 className="text-[22px] font-bold tracking-[-0.02em]">
         Tawaran Tidak Ditemukan
       </h1>

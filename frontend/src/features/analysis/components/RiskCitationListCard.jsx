@@ -90,7 +90,7 @@ export function RiskCitationListCard({ offerId, riskFlags = [] }) {
           </h2>
 
           {riskFlags.length === 0 ? (
-            <div className="rounded-2xl bg-gradient-to-r from-emerald-100/70 via-emerald-50/50 to-white p-4 shadow-sm">
+            <div className="rounded-2xl bg-linear-to-r from-emerald-100/70 via-emerald-50/50 to-white p-4 shadow-bento">
               <p className="text-[14px] font-bold text-fg-primary">
                 Belum ada indikasi risiko mencolok
               </p>
