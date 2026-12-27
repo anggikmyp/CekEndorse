@@ -2,74 +2,111 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
-function getSeverityStyles(severity) {
+/**
+ * Translucent ring-inset indicator cards on white Bento surface:
+ * - Default: soft red / amber / emerald tint with crisp inset ring (Agenda Bulan Ini model)
+ * - Selected (clicked to highlight quote): intensifies in the same indicator hue
+ */
+function getSeverityStyles(severity, isSelected = false) {
   if (severity === "high") {
     return {
       Icon: AlertTriangle,
-      card: "bg-red-100/70 shadow-bento",
-      well: "bg-red-200/80 text-status-destructive",
-      quoteBox: "bg-white/95 text-status-destructive shadow-sm",
+      card: isSelected
+        ? "bg-red-200/85 ring-2 ring-inset ring-red-500"
+        : "bg-red-100/70 ring-1 ring-inset ring-red-300/80 hover:bg-red-100",
+      well: isSelected
+        ? "bg-red-300/80 text-red-900"
+        : "bg-red-200/80 text-status-destructive",
+      quoteText: isSelected ? "text-red-900" : "text-status-destructive",
+      divider: isSelected ? "border-red-400/50" : "border-red-300/50",
     };
   }
+
   if (severity === "medium") {
     return {
       Icon: AlertTriangle,
-      card: "bg-amber-100/75 shadow-bento",
-      well: "bg-amber-200/80 text-status-warning",
-      quoteBox: "bg-white/95 text-status-warning shadow-sm",
+      card: isSelected
+        ? "bg-amber-200/85 ring-2 ring-inset ring-amber-500"
+        : "bg-amber-100/75 ring-1 ring-inset ring-amber-300/80 hover:bg-amber-100",
+      well: isSelected
+        ? "bg-amber-300/80 text-amber-900"
+        : "bg-amber-200/80 text-status-warning",
+      quoteText: isSelected ? "text-amber-900" : "text-status-warning",
+      divider: isSelected ? "border-amber-400/50" : "border-amber-300/50",
     };
   }
+
   return {
     Icon: CheckCircle2,
-    card: "bg-emerald-100/70 shadow-bento",
-    well: "bg-emerald-200/80 text-status-success",
-    quoteBox: "bg-white/95 text-status-success shadow-sm",
+    card: isSelected
+      ? "bg-emerald-200/85 ring-2 ring-inset ring-emerald-500"
+      : "bg-emerald-100/70 ring-1 ring-inset ring-emerald-300/80 hover:bg-emerald-100",
+    well: isSelected
+      ? "bg-emerald-300/80 text-emerald-900"
+      : "bg-emerald-200/80 text-status-success",
+    quoteText: isSelected ? "text-emerald-900" : "text-status-success",
+    divider: isSelected ? "border-emerald-400/50" : "border-emerald-300/50",
   };
 }
 
 /**
  * Risk Flags & Verbatim Trigger Quotes Card (F3.3):
- * - Desktop: White Bento Card containing Left-Wash Risk Citation Cards + CTA "Hitung Harga & Susun Draf Balasan ->".
- * - Mobile: Standalone Left-Wash Risk Citation Cards + CTA "Lanjut Kalkulator Harga ->".
+ * - White Bento card matching ExtractionEditorCard beside it
+ * - Ring-inset red/amber indicator cards; quote rendered cleanly as inline text without box wrapper
+ * - Clicking intensifies the card's own indicator hue and highlights the quote in Pesan Asli
  */
-export function RiskCitationListCard({ offerId, riskFlags = [] }) {
+export function RiskCitationListCard({
+  offerId,
+  riskFlags = [],
+  selectedQuote = null,
+  onSelectQuote,
+}) {
   const pricingPath = `/creator/pricing?offerId=${encodeURIComponent(offerId)}`;
 
   return (
     <>
       {/* Mobile View */}
-      <div className="lg:hidden space-y-4">
+      <section
+        aria-label="Tanda Bahaya dan Kutipan Pemicu"
+        className="lg:hidden rounded-3xl bg-bg-surface p-4 sm:p-5 shadow-bento space-y-4"
+      >
+        <h2 className="text-[16px] font-bold tracking-[-0.015em] text-fg-primary">
+          Poin Penting dalam Tawaran
+        </h2>
+
         {riskFlags.length === 0 ? (
-          <div className="rounded-[24px] bg-gradient-to-r from-emerald-100/70 via-white to-white p-4 shadow-bento">
-            <p className="text-[14.5px] font-bold text-fg-primary">
+          <div className="rounded-2xl bg-emerald-100/70 ring-1 ring-inset ring-emerald-300/80 p-4">
+            <p className="text-[14px] font-bold text-fg-primary">
               Tidak ada indikasi risiko tinggi terdeteksi
             </p>
             <p className="mt-1 text-[12.5px] text-fg-secondary">
-              Alat bantu penilaian, tetap tinjau syarat kerja sama secara manual.
+              Alat bantu penilaian, tetap tinjau syarat kerja sama secara
+              manual.
             </p>
           </div>
         ) : (
-          riskFlags.map((flag) => {
-            const style = getSeverityStyles(flag.severity);
-            return (
-              <section
-                key={flag.id}
-                className={`rounded-[24px] p-4 space-y-2 ${style.card}`}
-              >
-                <h3 className="text-[15px] font-bold text-fg-primary">
-                  {flag.mobileTitle || flag.title}
-                </h3>
-                {flag.quote && (
-                  <p className="text-[13px] font-medium text-status-destructive leading-5">
-                    Kutipan: &quot;{flag.quote}&quot;
-                  </p>
-                )}
-                <p className="text-[12px] text-fg-muted">
-                  Alat bantu penilaian, bukan vonis penipu.
-                </p>
-              </section>
-            );
-          })
+          <div className="space-y-3">
+            {riskFlags.map((flag) => {
+              const style = getSeverityStyles(flag.severity, false);
+              return (
+                <article
+                  key={flag.id}
+                  className={`rounded-2xl p-4 space-y-2 ${style.card}`}
+                >
+                  <h3 className="text-[14.5px] font-bold text-fg-primary">
+                    {flag.mobileTitle || flag.title}
+                  </h3>
+                  {flag.quote && (
+                    <p
+                      className={`text-[12.5px] font-medium leading-5 ${style.quoteText}`}
+                    >
+                      Pesan yang Perlu Diperhatikan: &quot;{flag.quote}&quot;
+                    </p>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         )}
 
         <Link to={pricingPath} className="block pt-1">
@@ -77,20 +114,27 @@ export function RiskCitationListCard({ offerId, riskFlags = [] }) {
             Lanjut Kalkulator Harga
           </Button>
         </Link>
-      </div>
+      </section>
 
       {/* Desktop View */}
       <section
         aria-label="Tanda Bahaya dan Kutipan Pemicu Utuh"
-        className="hidden lg:flex flex-1 flex-col justify-between rounded-[24px] bg-bg-surface p-6 shadow-bento space-y-5"
+        className="hidden lg:flex flex-1 flex-col justify-between rounded-3xl bg-bg-surface p-6 shadow-bento space-y-5"
       >
         <div className="space-y-4">
-          <h2 className="text-[17px] font-bold tracking-[-0.015em] text-fg-primary">
-            Tanda Bahaya &amp; Kutipan Pemicu Utuh
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[18px] font-bold tracking-[-0.015em] text-fg-primary">
+              Poin Penting dalam Tawaran
+            </h2>
+            {riskFlags.length > 0 && (
+              <span className="text-[11.5px] font-medium text-fg-muted">
+                Klik setiap poin untuk melihat detail pesannya.
+              </span>
+            )}
+          </div>
 
           {riskFlags.length === 0 ? (
-            <div className="rounded-2xl bg-linear-to-r from-emerald-100/70 via-emerald-50/50 to-white p-4 shadow-bento">
+            <div className="rounded-2xl bg-emerald-100/70 ring-1 ring-inset ring-emerald-300/80 p-4">
               <p className="text-[14px] font-bold text-fg-primary">
                 Belum ada indikasi risiko mencolok
               </p>
@@ -100,19 +144,31 @@ export function RiskCitationListCard({ offerId, riskFlags = [] }) {
               </p>
             </div>
           ) : (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               {riskFlags.map((flag) => {
-                const style = getSeverityStyles(flag.severity);
+                const isSelected = Boolean(
+                  selectedQuote && flag.quote && selectedQuote === flag.quote,
+                );
+                const style = getSeverityStyles(flag.severity, isSelected);
                 const { Icon } = style;
 
                 return (
-                  <article
+                  <button
                     key={flag.id}
-                    className={`rounded-2xl p-4 space-y-3 ${style.card}`}
+                    type="button"
+                    disabled={!flag.quote}
+                    aria-pressed={flag.quote ? isSelected : undefined}
+                    onClick={() =>
+                      flag.quote &&
+                      onSelectQuote?.(isSelected ? null : flag.quote)
+                    }
+                    className={`w-full text-left rounded-2xl p-4 space-y-2.5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${style.card} ${
+                      flag.quote ? "cursor-pointer" : "cursor-default"
+                    }`}
                   >
                     <div className="flex items-start gap-3">
                       <span
-                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${style.well}`}
+                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${style.well}`}
                       >
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
@@ -127,13 +183,13 @@ export function RiskCitationListCard({ offerId, riskFlags = [] }) {
                     </div>
 
                     {flag.quote && (
-                      <div
-                        className={`rounded-xl px-3.5 py-2.5 text-[12.5px] font-medium leading-5 ${style.quoteBox}`}
+                      <p
+                        className={`pt-2 border-t text-[12.5px] font-semibold leading-5 ${style.divider} ${style.quoteText}`}
                       >
-                        Kutipan pemicu: &quot;{flag.quote}&quot;
-                      </div>
+                        Pesan yang Perlu Diperhatikan: &quot;{flag.quote}&quot;
+                      </p>
                     )}
-                  </article>
+                  </button>
                 );
               })}
             </div>

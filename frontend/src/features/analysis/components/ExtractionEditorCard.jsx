@@ -3,6 +3,26 @@ import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatSafeRawText } from "../utils/safeTextFormat";
 
+function renderHighlightedRawText(text, highlightQuote) {
+  if (!highlightQuote || !text) return text;
+  const idx = text.toLowerCase().indexOf(highlightQuote.toLowerCase());
+  if (idx === -1) return text;
+
+  const before = text.slice(0, idx);
+  const match = text.slice(idx, idx + highlightQuote.length);
+  const after = text.slice(idx + highlightQuote.length);
+
+  return (
+    <>
+      {before}
+      <mark className="rounded bg-amber-200/90 px-1 py-0.5 font-semibold text-fg-primary">
+        {match}
+      </mark>
+      {after}
+    </>
+  );
+}
+
 function ExtractionInputTile({
   label,
   name,
@@ -16,12 +36,12 @@ function ExtractionInputTile({
 
   const tileClasses =
     tone === "warning"
-      ? "bg-amber-100/75 hover:bg-amber-100 shadow-sm"
+      ? "bg-amber-100/75 hover:bg-amber-100"
       : tone === "danger"
-        ? "bg-red-100/70 hover:bg-red-100/90 shadow-sm"
+        ? "bg-red-100/70 hover:bg-red-100/90"
         : isFocused
-          ? "bg-bg-surface ring-2 ring-brand-primary/20 shadow-sm"
-          : "bg-bg-subtle hover:bg-[#EAEFF6]";
+          ? "bg-bg-surface ring-2 ring-brand-primary/25 shadow-bento"
+          : "bg-brand-primary/6 hover:bg-brand-primary/10";
 
   const labelClasses =
     tone === "warning"
@@ -89,6 +109,7 @@ function ExtractionInputTile({
 export function ExtractionEditorCard({
   extracted,
   rawText,
+  highlightedQuote = null,
   onFieldChange,
   isDirty,
   isSaving,
@@ -147,7 +168,7 @@ export function ExtractionEditorCard({
   return (
     <section
       aria-label="Editor Ekstraksi Terstruktur 8 Field Wajib"
-      className="rounded-[24px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento flex flex-col justify-between h-full"
+      className="rounded-3xl bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento flex flex-col h-full"
     >
       {/* Mobile Compact Summary + Expandable Editor */}
       <div className="lg:hidden space-y-3">
@@ -166,7 +187,7 @@ export function ExtractionEditorCard({
         </div>
 
         {!mobileEditorOpen ? (
-          <div className="rounded-2xl bg-bg-subtle px-4 py-3.5 space-y-1 text-[13px] tabular-nums">
+          <div className="rounded-2xl bg-brand-primary/6 px-4 py-3.5 space-y-1 text-[13px] tabular-nums">
             <p className="text-fg-secondary">
               Anggaran:{" "}
               <span className="font-semibold text-fg-primary">
@@ -174,7 +195,9 @@ export function ExtractionEditorCard({
               </span>{" "}
               ·{" "}
               <span className="font-semibold text-fg-primary">
-                {extracted?.contentQuantity || extracted?.contentType || "Tidak ditemukan"}
+                {extracted?.contentQuantity ||
+                  extracted?.contentType ||
+                  "Tidak ditemukan"}
               </span>
             </p>
             <p className="text-fg-primary font-medium">
@@ -228,15 +251,15 @@ export function ExtractionEditorCard({
       </div>
 
       {/* Desktop Full 8-Field Editor + Safe Raw Text */}
-      <div className="hidden lg:flex lg:flex-col lg:h-full justify-between space-y-5">
+      <div className="hidden lg:flex lg:flex-col space-y-6">
         <div className="space-y-4">
           <div>
             <h2 className="text-[18px] font-bold tracking-[-0.015em] text-fg-primary">
-              Editor Ekstraksi Terstruktur (8 Field Wajib)
+              Detail Tawaran Kerja Sama
             </h2>
             <p className="mt-0.5 text-[12.5px] text-fg-muted">
-              Field yang tidak disebutkan dalam pesan asli otomatis diberi label
-              &quot;Tidak ditemukan&quot; tanpa menebak.
+              Ringkasan informasi kerja sama untuk membantu Anda meninjau
+              tawaran sebelum mengambil keputusan.
             </p>
           </div>
 
@@ -255,14 +278,24 @@ export function ExtractionEditorCard({
           </div>
         </div>
 
-        {/* Safe Raw Offer Text Box (Non-clickable URLs) */}
-        <div className="rounded-2xl bg-bg-subtle p-4 space-y-1.5 shadow-sm">
-          <p className="text-[12px] font-semibold text-fg-primary">
-            Pesan Asli (URL ditandai non-klik / aman):
-          </p>
-          <p className="font-mono text-[12.5px] text-brand-primary/90 leading-relaxed whitespace-pre-wrap break-words select-text">
-            &quot;{safeRawText}&quot;
-          </p>
+        {/* Safe Raw Offer Text Section (Heading outside box matching Editor heading) */}
+        <div className="space-y-3">
+          <div>
+            <h2 className="text-[18px] font-bold tracking-[-0.015em] text-fg-primary">
+              Detail Pesan Brand
+            </h2>
+            <p className="mt-0.5 text-[12.5px] text-fg-muted">
+              Tinjau kembali isi pesan untuk memastikan semua detail tawaran
+              sudah sesuai sebelum memberikan balasan.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-brand-primary/6 p-4">
+            <p className="text-[13px] text-fg-primary leading-relaxed whitespace-pre-wrap wrap-break-word select-text">
+              &quot;{renderHighlightedRawText(safeRawText, highlightedQuote)}
+              &quot;
+            </p>
+          </div>
         </div>
       </div>
     </section>

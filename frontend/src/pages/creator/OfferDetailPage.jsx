@@ -8,9 +8,9 @@ import {
   OfferNotFoundState,
 } from "@/features/analysis/components/AnalysisFeedbackStates";
 import { AnalysisHeader } from "@/features/analysis/components/AnalysisHeader";
+import { AnalysisOverviewStrip } from "@/features/analysis/components/AnalysisOverviewStrip";
 import { ExtractionEditorCard } from "@/features/analysis/components/ExtractionEditorCard";
 import { RiskCitationListCard } from "@/features/analysis/components/RiskCitationListCard";
-import { RiskSummaryBannerCard } from "@/features/analysis/components/RiskSummaryBannerCard";
 import {
   fetchOfferAnalysisDetail,
   runOfferAnalysis,
@@ -30,6 +30,7 @@ export function OfferDetailPage() {
   const [isNotFound, setIsNotFound] = useState(false);
   const [isRunningAnalysis, setIsRunningAnalysis] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [highlightedQuote, setHighlightedQuote] = useState(null);
   const [bannerAlert, setBannerAlert] = useState(() => {
     if (location.state?.analysisRetryNeeded) {
       return {
@@ -187,7 +188,7 @@ export function OfferDetailPage() {
           />
 
           {/* Main Full-Height White Bento Body Card */}
-          <div className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
+          <div className="flex-1 flex flex-col rounded-3xl lg:rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
             <AnalysisStatusActionBanner
               status={detail.analysisStatus}
               isRunning={isRunningAnalysis}
@@ -204,12 +205,19 @@ export function OfferDetailPage() {
               </div>
             )}
 
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
-              {/* Left Column (7 cols): 8-Field Extraction Editor + Safe Raw Text */}
+            {/* Row 1: Top Overview Strip (Indikasi Risiko + Anggaran, Deliverable, Jadwal Tayang) */}
+            <AnalysisOverviewStrip
+              extracted={draftExtracted}
+              riskSummary={detail.riskSummary}
+            />
+
+            {/* Row 2: Split Bento (7:5) — 8-Field Editor + Risk Citation Cards */}
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
               <div className="lg:col-span-7 flex flex-col">
                 <ExtractionEditorCard
                   extracted={draftExtracted}
                   rawText={detail.rawText}
+                  highlightedQuote={highlightedQuote}
                   onFieldChange={handleFieldChange}
                   isDirty={isDirty}
                   isSaving={isSaving}
@@ -218,18 +226,13 @@ export function OfferDetailPage() {
                 />
               </div>
 
-              {/* Right Column (5 cols): Risk Summary Banner + Risk Citation Cards */}
-              <div className="lg:col-span-5 flex flex-col gap-4 lg:gap-5">
-                <div className="hidden lg:block">
-                  <RiskSummaryBannerCard riskSummary={detail.riskSummary} />
-                </div>
-
-                <div className="flex-1 flex flex-col">
-                  <RiskCitationListCard
-                    offerId={detail.id}
-                    riskFlags={detail.riskFlags}
-                  />
-                </div>
+              <div className="lg:col-span-5 flex flex-col">
+                <RiskCitationListCard
+                  offerId={detail.id}
+                  riskFlags={detail.riskFlags}
+                  selectedQuote={highlightedQuote}
+                  onSelectQuote={setHighlightedQuote}
+                />
               </div>
             </div>
           </div>
