@@ -271,11 +271,12 @@ paths:
     get:
       tags: [AI Analysis & Pricing]
       summary: Mengambil riwayat hasil ekstraksi dan analisis tervalidasi untuk satu tawaran (FR-03)
+      description: Mengembalikan `latest`, `history`, serta alias `extraction` dan `riskAssessment` dari analisis terbaru.
       x-allowed-roles: [creator]
       x-ownership-rule: offer.creator_id === actor.id
       responses:
         "200":
-          description: Hasil analisis terbaru dan riwayat analisis
+          description: Hasil analisis terbaru, alias extraction/riskAssessment, dan riwayat analisis
           content:
             application/json:
               schema:
@@ -289,12 +290,13 @@ paths:
     post:
       tags: [AI Analysis & Pricing]
       summary: Menjalankan ekstraksi (dengan penyamaran PII), deteksi tanda bahaya, dan rencana agen (FR-03, FR-04, FR-08, FR-15)
+      description: Mengembalikan hasil analisis agen beserta alias `extraction` dan `scheduleConflict` untuk kompatibilitas frontend.
       x-allowed-roles: [creator]
       x-ownership-rule: offer.creator_id === actor.id
       x-rate-limit: "10 requests / 10 minutes per creator"
       responses:
         "200":
-          description: Hasil analisis tervalidasi dan usulan aksi
+          description: Hasil analisis tervalidasi, alias extraction/scheduleConflict, dan usulan aksi
           content:
             application/json:
               schema:
@@ -309,6 +311,70 @@ paths:
           $ref: "#/components/responses/RateLimitedError"
         "503":
           $ref: "#/components/responses/ServiceUnavailableError"
+    patch:
+      tags: [AI Analysis & Pricing]
+      summary: Memperbarui koreksi manual kreator atas hasil ekstraksi tawaran (FR-03)
+      description: Menyimpan koreksi `brandName`, `contentItems`, `budget`, `budgetAmount`, `deadline`, `usageRights`, `revisions`, dan `paymentTerms`, menghitung ulang `missingFields` secara deterministik, serta menyinkronkan ringkasan `offers`.
+      x-allowed-roles: [creator]
+      x-ownership-rule: offer.creator_id === actor.id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                brandName:
+                  type: [string, "null"]
+                contentItems:
+                  type: array
+                  items:
+                    type: object
+                    required: [type, quantity]
+                    properties:
+                      type:
+                        type: string
+                        enum: [reels, story, feed, video, other]
+                      quantity:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                budget:
+                  type: object
+                  properties:
+                    amount:
+                      type: [number, "null"]
+                      minimum: 0
+                    currency:
+                      type: string
+                budgetAmount:
+                  type: [integer, "null"]
+                  minimum: 0
+                deadline:
+                  type: [string, "null"]
+                usageRights:
+                  type: [string, "null"]
+                revisions:
+                  type: [integer, "null"]
+                  minimum: 0
+                  maximum: 50
+                paymentTerms:
+                  type: [string, "null"]
+      responses:
+        "200":
+          description: Koreksi ekstraksi tersimpan beserta extraction dan riskAssessment terbaru
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
 
   /api/pricing/calculate:
     post:
@@ -818,6 +884,129 @@ paths:
         "412":
           $ref: "#/components/responses/PreconditionFailedError"
 
+  /api/deals:
+    get:
+      tags: [Deals & Schedule]
+      summary: Daftar deal milik kreator atau brand dengan pagination dan filter status (FR-11)
+      x-allowed-roles: [creator, brand]
+      x-ownership-rule: deals.creator_id === actor.id || deals.brand_id === actor.id
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/SortOrderParam"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/DealStatus"
+      responses:
+        "200":
+          description: Daftar deal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/deals/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    get:
+      tags: [Deals & Schedule]
+      summary: Detail deal beserta riwayat perubahan status (FR-11)
+      x-allowed-roles: [creator, brand]
+      x-ownership-rule: deal.creator_id === actor.id || deal.brand_id === actor.id
+      responses:
+        "200":
+          description: Detail deal dan riwayat status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Deals & Schedule]
+      summary: Memperbarui status atau metadata deal oleh kreator pemilik sesuai aturan transisi (FR-11)
+      x-allowed-roles: [creator]
+      x-ownership-rule: deal.creator_id === actor.id
+      x-status-transitions:
+        negotiating: [accepted, rejected, cancelled]
+        accepted: [deal_active, completed, cancelled]
+        deal_active: [completed, cancelled]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDealRequest"
+      responses:
+        "200":
+          description: Deal diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/notifications:
+    get:
+      tags: [Deals & Schedule]
+      summary: Daftar notifikasi pengingat milik kreator atau brand (FR-12)
+      x-allowed-roles: [creator, brand]
+      x-ownership-rule: notifications.user_id === actor.id
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+      responses:
+        "200":
+          description: Daftar notifikasi pengguna dan jumlah belum dibaca
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+
+  /api/notifications/{id}/read:
+    parameters:
+      - $ref: "#/components/parameters/ResourceIdParam"
+    patch:
+      tags: [Deals & Schedule]
+      summary: Menandai notifikasi milik sendiri telah dibaca secara idempotent (FR-12)
+      x-allowed-roles: [creator, brand]
+      x-ownership-rule: notification.user_id === actor.id
+      responses:
+        "200":
+          description: Notifikasi ditandai sudah dibaca
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
   /api/agent-logs:
     get:
       tags: [Privacy & Logs]
@@ -935,6 +1124,24 @@ paths:
           $ref: "#/components/responses/ForbiddenError"
 
   /api/cron/process-jobs:
+    get:
+      tags: [Cron]
+      summary: Endpoint Vercel Cron terjadwal untuk memproses scheduled jobs secara atomik (FR-12)
+      security:
+        - cronSecret: []
+      x-allowed-roles: [system]
+      x-ownership-rule: protected by CRON_SECRET header
+      responses:
+        "200":
+          description: Batch job diproses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiSuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableError"
     post:
       tags: [Cron]
       summary: Memproses scheduled jobs secara atomik dan idempotent (FR-12)
@@ -951,6 +1158,8 @@ paths:
                 $ref: "#/components/schemas/ApiSuccessEnvelope"
         "401":
           $ref: "#/components/responses/UnauthorizedError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableError"
 
 components:
   securitySchemes:
@@ -1067,6 +1276,38 @@ components:
         - cancelled
         - deal_active
         - completed
+    DealStatus:
+      type: string
+      enum:
+        - negotiating
+        - accepted
+        - deal_active
+        - completed
+        - rejected
+        - cancelled
+    UpdateDealRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          $ref: "#/components/schemas/DealStatus"
+        publishDate:
+          type: string
+          format: date-time
+          nullable: true
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+        usageRights:
+          type: string
+          minLength: 1
+          maxLength: 500
+          nullable: true
+        revisions:
+          type: integer
+          minimum: 0
+          maximum: 50
     CreateApprovalRequest:
       type: object
       additionalProperties: false

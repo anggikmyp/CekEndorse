@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getAllowedTestRecipients,
+  getGeminiFallbackModels,
   getOpenRouterFallbackModels,
   parsePublicEnv,
   parseServerEnv,
@@ -50,5 +51,21 @@ describe("env validation", () => {
           " google/gemini-2.5-flash , openrouter/free , ",
       }),
     ).toEqual(["google/gemini-2.5-flash", "openrouter/free"]);
+  });
+
+  it("parses AI_PROVIDER and GEMINI_FALLBACK_MODELS and rejects unsupported providers", () => {
+    expect(parseServerEnv({}).AI_PROVIDER).toBe("openrouter");
+    expect(parseServerEnv({ AI_PROVIDER: "gemini" }).AI_PROVIDER).toBe(
+      "gemini",
+    );
+    expect(() => parseServerEnv({ AI_PROVIDER: "anthropic" })).toThrow(
+      /Invalid server environment variables/,
+    );
+
+    expect(
+      getGeminiFallbackModels({
+        GEMINI_FALLBACK_MODELS: " gemini-2.5-flash-lite , gemini-2.0-flash , ",
+      }),
+    ).toEqual(["gemini-2.5-flash-lite", "gemini-2.0-flash"]);
   });
 });
