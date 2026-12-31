@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { BentoField } from "@/components/ui/BentoField";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -14,6 +14,8 @@ import { ApiClientError } from "@/lib/apiClient";
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  // Halaman tawaran yang mau dibuka sebelum diminta login
+  const from = useLocation().state?.from;
   const { profile, isAuthenticated, login } = useAuth();
 
   const [values, setValues] = useState({ email: "", password: "" });
@@ -32,9 +34,10 @@ export function LoginPage() {
 
   useEffect(() => {
     if (isAuthenticated && profile?.role) {
-      navigate(getRoleHomePath(profile.role), { replace: true });
+      const backToOffer = profile.role === "brand" && from?.startsWith("/offer/");
+      navigate(backToOffer ? from : getRoleHomePath(profile.role), { replace: true });
     }
-  }, [isAuthenticated, profile, navigate]);
+  }, [isAuthenticated, profile, navigate, from]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -58,10 +61,8 @@ export function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const result = await login(values);
-      if (result.profile?.role) {
-        navigate(getRoleHomePath(result.profile.role), { replace: true });
-      }
+      // Pengalihan halaman ditangani useEffect di atas
+      await login(values);
     } catch (error) {
       if (error instanceof ApiClientError) {
         if (error.status === 403) {

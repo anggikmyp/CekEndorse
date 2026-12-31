@@ -8,11 +8,15 @@ import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
+import { BrandDashboardPage } from "@/pages/brand/BrandDashboardPage";
+import { BrandOfferDetailPage } from "@/pages/brand/BrandOfferDetailPage";
+import { BrandOffersPage } from "@/pages/brand/BrandOffersPage";
 import { CreatorDashboardPage } from "@/pages/creator/CreatorDashboardPage";
 import { CreatorModulePlaceholderPage } from "@/pages/creator/CreatorModulePlaceholderPage";
 import { OfferDetailPage } from "@/pages/creator/OfferDetailPage";
 import { OfferIntakePage } from "@/pages/creator/OfferIntakePage";
 import { OfferListPage } from "@/pages/creator/OfferListPage";
+import { OfferLinkGate } from "@/pages/public/OfferLinkGate";
 import { WorkspacePlaceholderPage } from "@/pages/WorkspacePlaceholderPage";
 
 export function AppRouter() {
@@ -140,10 +144,24 @@ export function AppRouter() {
             path="/brand/dashboard"
             element={
               <ProtectedRoute allowedRoles={["brand"]}>
-                <WorkspacePlaceholderPage
-                  title="Portal Brand"
-                  subtitle="Pantau tawaran sendiri & respons balasan resmi yang disetujui"
-                />
+                <BrandDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/brand/offers"
+            element={
+              <ProtectedRoute allowedRoles={["brand"]}>
+                <BrandOffersPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/brand/offers/:id"
+            element={
+              <ProtectedRoute allowedRoles={["brand"]}>
+                <BrandOfferDetailPage />
               </ProtectedRoute>
             }
           />
@@ -156,6 +174,16 @@ export function AppRouter() {
                   title="Admin Console (Metadata-Only)"
                   subtitle="Pengelolaan akun, tautan tawaran & log metadata"
                 />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Public Routes */}
+          <Route
+            path="/offer/:token"
+            element={
+              <ProtectedRoute allowedRoles={["brand"]}>
+                <OfferLinkGate />
               </ProtectedRoute>
             }
           />
