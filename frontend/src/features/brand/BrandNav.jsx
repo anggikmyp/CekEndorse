@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Inbox, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
+import { Inbox, LayoutDashboard, LogOut } from "lucide-react";
 import { useAuth } from "@/features/auth/context/AuthContext";
 
 const linkClass = ({ isActive }) => `rounded-full p-3 ${isActive ? "bg-blue-600 text-white" : "text-slate-500"}`;
@@ -11,7 +11,7 @@ export function BrandNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-10 flex justify-center gap-6 bg-white p-3 lg:inset-y-0 lg:right-auto lg:w-28 lg:flex-col lg:items-center lg:justify-between lg:bg-transparent lg:py-8">
       <div className="hidden flex-col items-center gap-1 lg:flex">
-        <span className="rounded-xl bg-blue-600 p-2 text-white"><ShieldCheck size={22} /></span>
+        <img src="/icons/Logo_Mark.png" alt="" width={40} height={40} />
         <strong className="text-xs">CekEndorse</strong>
         <span className="rounded-full bg-amber-100 px-2 text-[10px] font-bold text-amber-700">BRAND</span>
       </div>

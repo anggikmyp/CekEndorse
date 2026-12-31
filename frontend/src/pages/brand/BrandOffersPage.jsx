@@ -54,7 +54,7 @@ export function BrandOffersPage() {
 
         <ul className="space-y-3">
           {shown.map((offer) => {
-            const [label, color] = statuses[offer.status] || [offer.status, "bg-slate-100"];
+            const [label, color, Icon] = statuses[offer.status] || [offer.status, "bg-slate-100"];
             const needsReply = ["replied", "negotiating"].includes(offer.status);
             return (
               <li key={offer.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-100 p-4">
@@ -65,7 +65,10 @@ export function BrandOffersPage() {
                     Dikirim {new Date(offer.createdAt).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium" })} WIB
                   </p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{label}</span>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${color}`}>
+                  {Icon && <Icon size={14} aria-hidden="true" />}
+                  {label}
+                </span>
                 <Link to={`/brand/offers/${offer.id}`} className={`rounded-full px-5 py-2 text-xs font-semibold ${needsReply ? "bg-blue-600 text-white" : "bg-white text-slate-900"}`}>
                   {actions[offer.status] || "Lihat Detail"}
                 </Link>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Ban, CircleX, Clock, ShieldCheck } from "lucide-react";
+import { Ban, CircleX, Clock } from "lucide-react";
 import { resolveOfferLink } from "@/features/offers/services/publicOfferApi";
 import { PublicOfferPage } from "./PublicOfferPage";
 
@@ -38,7 +38,7 @@ export function OfferLinkGate() {
     <main className="min-h-screen p-4 lg:p-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="rounded-xl bg-blue-600 p-2 text-white"><ShieldCheck size={20} /></span>
+          <img src="/icons/Logo_Mark.png" alt="" width={40} height={40} />
           <strong className="text-slate-900">CekEndorse · Status Tautan Publik</strong>
         </div>
         <Link to="/" className="text-sm font-semibold text-slate-900">Kembali ke Beranda</Link>

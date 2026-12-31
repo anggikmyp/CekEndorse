@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
 import { submitBrandOffer } from "@/features/offers/services/publicOfferApi";
 import { OfferSuccess } from "./OfferSuccess";
 
@@ -68,7 +67,7 @@ export function PublicOfferPage({ creatorName }) {
     <main className="min-h-screen p-4 lg:p-8">
       <header className="mb-6 flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-xl bg-blue-600 p-2 text-white"><ShieldCheck size={20} /></span>
+          <img src="/icons/Logo_Mark.png" alt="" width={40} height={40} />
           <strong className="text-slate-900">CekEndorse</strong>
           <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Tautan Publik Penerima Tawaran</span>
         </div>

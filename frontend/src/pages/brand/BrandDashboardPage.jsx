@@ -78,7 +78,7 @@ export function BrandDashboardPage() {
         {offers && shown.length === 0 && <p className="text-sm text-slate-500">Belum ada tawaran.</p>}
         <ul className="space-y-3">
           {shown.map((offer) => {
-            const [label, color] = statuses[offer.status] || [offer.status, "bg-slate-100"];
+            const [label, color, Icon] = statuses[offer.status] || [offer.status, "bg-slate-100"];
             return (
               <li key={offer.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-slate-100 p-4">
                 <div className="min-w-0 flex-1">
@@ -88,7 +88,10 @@ export function BrandDashboardPage() {
                     {offer.budgetAmount != null && ` · Rp ${offer.budgetAmount.toLocaleString("id-ID")}`}
                   </p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${color}`}>{label}</span>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${color}`}>
+                  {Icon && <Icon size={14} aria-hidden="true" />}
+                  {label}
+                </span>
                 <Link to={`/brand/offers/${offer.id}`} className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-slate-900">Lihat Detail</Link>
               </li>
             );

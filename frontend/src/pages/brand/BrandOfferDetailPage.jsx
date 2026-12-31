@@ -82,7 +82,10 @@ export function BrandOfferDetailPage() {
           <ul className="mt-4 space-y-3">
             {messages.map((item) => (
               <li key={item.id} className={`rounded-2xl border p-4 ${item.senderRole === "creator" ? "border-emerald-200 bg-emerald-50" : "border-slate-200"}`}>
-                <p className="text-sm font-bold text-slate-900">{item.senderRole === "creator" ? "Balasan Resmi Kreator (Disetujui)" : "Respons Anda"}</p>
+                <p className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  {item.senderRole === "creator" && <img src="/icons/WBR3.png" alt="" width={18} height={18} />}
+                  {item.senderRole === "creator" ? "Balasan Resmi Kreator (Disetujui)" : "Respons Anda"}
+                </p>
                 <p className="text-xs text-slate-500">{wib(item.createdAt)}</p>
                 <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-slate-800">{item.body}</p>
               </li>

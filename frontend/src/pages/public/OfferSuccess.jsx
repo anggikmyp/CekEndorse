@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CircleCheck, ShieldCheck } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 
 const wib = (value) =>
   `${new Date(value).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })} WIB`;
@@ -15,7 +15,7 @@ export function OfferSuccess({ creatorName, offer, sent, onReset }) {
     <main className="flex min-h-screen flex-col p-4 lg:p-8">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="rounded-xl bg-blue-600 p-2 text-white"><ShieldCheck size={20} /></span>
+          <img src="/icons/Logo_Mark.png" alt="" width={40} height={40} />
           <strong className="text-slate-900">CekEndorse</strong>
         </div>
         <Link to="/brand/dashboard" className="text-sm font-semibold text-slate-900">Masuk Portal Brand</Link>
