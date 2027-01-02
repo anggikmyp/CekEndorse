@@ -1,7 +1,5 @@
 import { ApiClientError } from "@/lib/apiClient";
 
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 const MOCK_DASHBOARD_DATA = {
   summary: {
     totalOffers: 10,
@@ -13,12 +11,66 @@ const MOCK_DASHBOARD_DATA = {
     evaluatedTarget: 10,
     activeSlots: 6,
     maxSlots: 8,
+    monthLabel: "Desember 2026",
+    dateRangeLabel: "1 Des 2026 – 31 Des 2026",
+    dealProjects: [
+      {
+        id: "proj-1",
+        brand: "Sora Beauty",
+        deliverable: "1 IG Story",
+        dateLabel: "04 Des",
+        amount: 1_800_000,
+      },
+      {
+        id: "proj-2",
+        brand: "Kopi Nalar",
+        deliverable: "1 IG Reels",
+        dateLabel: "09 Des",
+        amount: 3_100_000,
+      },
+      {
+        id: "proj-3",
+        brand: "Velo Drink",
+        deliverable: "1 TikTok Video",
+        dateLabel: "14 Des",
+        amount: 2_200_000,
+      },
+      {
+        id: "proj-4",
+        brand: "Loka Coffee",
+        deliverable: "1 IG Reels Review",
+        dateLabel: "19 Des",
+        amount: 3_200_000,
+      },
+      {
+        id: "proj-5",
+        brand: "Kopi Senja",
+        deliverable: "2 IG Reels + 3 Story",
+        dateLabel: "24 Des",
+        amount: 4_800_000,
+      },
+      {
+        id: "proj-6",
+        brand: "NusaWear Studio",
+        deliverable: "1 TikTok + Whitelisting",
+        dateLabel: "29 Des",
+        amount: 3_300_000,
+      },
+    ],
   },
   calendar: {
-    monthLabel: "Des 2026 · WIB",
+    monthLabel: "Desember 2026",
     conflictSummary: "1 Bentrok · 26 Des",
     conflictLegend: "Bentrok (26 Des)",
     days: [
+      { day: 29, type: "normal", muted: true },
+      { day: 30, type: "normal", muted: true },
+      { day: 1, type: "normal" },
+      { day: 2, type: "normal" },
+      { day: 3, type: "normal" },
+      { day: 4, type: "normal" },
+      { day: 5, type: "normal" },
+      { day: 6, type: "normal" },
       { day: 7, type: "normal" },
       { day: 8, type: "normal" },
       { day: 9, type: "done" },
@@ -29,7 +81,7 @@ const MOCK_DASHBOARD_DATA = {
       { day: 14, type: "done" },
       { day: 15, type: "normal" },
       { day: 16, type: "normal" },
-      { day: 17, type: "scheduled" },
+      { day: 17, type: "overdue" },
       { day: 18, type: "normal" },
       { day: 19, type: "normal" },
       { day: 20, type: "normal" },
@@ -46,7 +98,6 @@ const MOCK_DASHBOARD_DATA = {
       { day: 31, type: "normal" },
       { day: 1, type: "normal", muted: true },
       { day: 2, type: "normal", muted: true },
-      { day: 3, type: "normal", muted: true },
     ],
     mobileStrip: [
       { day: 22, type: "today" },
@@ -55,7 +106,115 @@ const MOCK_DASHBOARD_DATA = {
       { day: 29, type: "scheduled" },
       { day: 30, type: "normal" },
     ],
+    agendaItems: [
+      {
+        id: "ag-1",
+        day: 9,
+        dateLabel: "09 Des",
+        title: "Sora Beauty",
+        detail: "1 IG Story · Selesai",
+        type: "done",
+      },
+      {
+        id: "ag-2",
+        day: 14,
+        dateLabel: "14 Des",
+        title: "Kopi Nalar",
+        detail: "1 IG Reels · Selesai",
+        type: "done",
+      },
+      {
+        id: "ag-3",
+        day: 17,
+        dateLabel: "17 Des",
+        title: "Velo Drink",
+        detail: "1 TikTok · Terlewat",
+        type: "overdue",
+      },
+      {
+        id: "ag-4",
+        day: 24,
+        dateLabel: "24 Des",
+        title: "Loka Coffee",
+        detail: "1 IG Reels · Deal Aktif",
+        type: "scheduled",
+      },
+      {
+        id: "ag-5",
+        day: 26,
+        dateLabel: "26 Des",
+        title: "GlowNusa Skincare",
+        detail: "3 TikTok · Bentrok",
+        type: "conflict",
+      },
+      {
+        id: "ag-6",
+        day: 26,
+        dateLabel: "26 Des",
+        title: "Kopi Senja",
+        detail: "2 IG Reels · Bentrok",
+        type: "conflict",
+      },
+      {
+        id: "ag-7",
+        day: 29,
+        dateLabel: "29 Des",
+        title: "NusaWear Studio",
+        detail: "1 TikTok · Terjadwal",
+        type: "scheduled",
+      },
+    ],
   },
+  pendingApprovals: [
+    {
+      id: "apr-1",
+      offerId: "offer-glownusa",
+      brand: "GlowNusa Skincare",
+      actionLabel: "Revisi Klausul",
+      summary: "Minta batasi hak pakai iklan berbayar maks. 30 hari",
+      timeLabel: "Urgent",
+    },
+    {
+      id: "apr-2",
+      offerId: "offer-kopi-senja",
+      brand: "Kopi Senja",
+      actionLabel: "Draf Balasan",
+      summary: "Ajukan tarif Rp 4.800.000 untuk 2 IG Reels + 3 Story",
+      timeLabel: "Baru saja",
+    },
+    {
+      id: "apr-3",
+      offerId: "offer-nusawear",
+      brand: "NusaWear Studio",
+      actionLabel: "Jadwal Tayang",
+      summary: "Konfirmasi slot tayang 29 Des agar tidak bentrok",
+      timeLabel: "2 jam lalu",
+    },
+    {
+      id: "apr-4",
+      offerId: "offer-loka-coffee",
+      brand: "Loka Coffee",
+      actionLabel: "Konfirmasi Deal",
+      summary: "Kirim ringkasan kesepakatan & termin DP 50%",
+      timeLabel: "Kemarin",
+    },
+    {
+      id: "apr-5",
+      offerId: "offer-velo-drink",
+      brand: "Velo Drink",
+      actionLabel: "Perpanjang Tenggat",
+      summary: "Ajukan jadwal ulang konten TikTok yang terlewat",
+      timeLabel: "2 hari lalu",
+    },
+    {
+      id: "apr-6",
+      offerId: "offer-sora-beauty",
+      brand: "Sora Beauty",
+      actionLabel: "Kirim Invoice",
+      summary: "Kirim tagihan pelunasan setelah IG Story tayang",
+      timeLabel: "3 hari lalu",
+    },
+  ],
   queueItems: [
     {
       id: "offer-kopi-senja",
@@ -121,8 +280,6 @@ const MOCK_DASHBOARD_DATA = {
 };
 
 export async function fetchMockCreatorDashboard({ simulateState } = {}) {
-  await delay(350);
-
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",

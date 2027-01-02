@@ -4,6 +4,7 @@ import { USE_MOCK_AUTH } from "@/features/auth/services/authApi";
 import { formatRupiah } from "@/features/dashboard/utils/dashboardMetrics";
 import {
   mockGetOfferAnalysisDetail,
+  mockPreviewOfferAnalysis,
   mockRunOfferAnalysisDetail,
   mockSaveOfferCorrections,
 } from "./analysisMock";
@@ -36,6 +37,13 @@ function saveExtractionOverride(offerId, fields) {
   } catch {
     // ignore storage errors
   }
+}
+
+export async function previewOfferAnalysis({ rawText, sourcePlatform }) {
+  return mockPreviewOfferAnalysis({
+    rawText: rawText.trim(),
+    sourcePlatform: sourcePlatform?.trim() || "",
+  });
 }
 
 async function getAccessToken() {

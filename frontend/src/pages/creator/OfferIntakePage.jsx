@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { previewOfferAnalysis } from "@/features/analysis/services/analysisApi";
 import { OfferInspectionInfoCard } from "@/features/offers/components/OfferInspectionInfoCard";
 import { OfferIntakeHeader } from "@/features/offers/components/OfferIntakeHeader";
 import { OfferTextareaCard } from "@/features/offers/components/OfferTextareaCard";
-import { PublicOfferLinkCard } from "@/features/offers/components/PublicOfferLinkCard";
 import {
   createCreatorOffer,
   triggerOfferAnalysis,
@@ -39,6 +39,17 @@ export function OfferIntakePage() {
     setSubmittingMode(mode);
 
     try {
+      if (mode === "analyzeOnly") {
+        const previewDetail = await previewOfferAnalysis({
+          rawText,
+          sourcePlatform,
+        });
+        navigate("/creator/offers/preview", {
+          state: { previewDetail, isPreviewOnly: true },
+        });
+        return;
+      }
+
       const created = await createCreatorOffer({ rawText, sourcePlatform });
 
       if (mode === "analyze" && created?.id) {
@@ -94,7 +105,7 @@ export function OfferIntakePage() {
       <div className="flex-1 flex flex-col">
         <OfferIntakeHeader charCount={rawText.length} />
 
-        <div className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+        <div className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
             <div className="lg:col-span-8 flex flex-col">
               <OfferTextareaCard
@@ -105,17 +116,14 @@ export function OfferIntakePage() {
                 error={fieldError}
                 formAlert={formAlert}
                 submittingMode={submittingMode}
-                onSaveOnly={() => submitOffer("saveOnly")}
+                onAnalyzeOnly={() => submitOffer("analyzeOnly")}
                 onSaveAndAnalyze={() => submitOffer("analyze")}
               />
             </div>
 
-            <div className="hidden lg:flex lg:col-span-4 flex-col gap-6">
+            <div className="hidden lg:flex lg:col-span-4 flex-col">
               <div className="flex-1 flex flex-col [&>section]:flex-1">
                 <OfferInspectionInfoCard />
-              </div>
-              <div className="shrink-0">
-                <PublicOfferLinkCard />
               </div>
             </div>
           </div>

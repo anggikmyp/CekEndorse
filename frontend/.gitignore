@@ -27,3 +27,6 @@ dist-ssr
 docs/
 DESIGN.md
 CekEndorse_Frontend_Workflow.md
+
+# Local AI agent skills (Impeccable, etc.)
+.agents/

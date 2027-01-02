@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
-import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import {
   AnalysisSkeleton,
@@ -8,28 +14,42 @@ import {
   OfferNotFoundState,
 } from "@/features/analysis/components/AnalysisFeedbackStates";
 import { AnalysisHeader } from "@/features/analysis/components/AnalysisHeader";
+import { AnalysisOverviewStrip } from "@/features/analysis/components/AnalysisOverviewStrip";
 import { ExtractionEditorCard } from "@/features/analysis/components/ExtractionEditorCard";
 import { RiskCitationListCard } from "@/features/analysis/components/RiskCitationListCard";
-import { RiskSummaryBannerCard } from "@/features/analysis/components/RiskSummaryBannerCard";
 import {
   fetchOfferAnalysisDetail,
   runOfferAnalysis,
   saveOfferExtractionCorrections,
 } from "@/features/analysis/services/analysisApi";
+import {
+  createCreatorOffer,
+  triggerOfferAnalysis,
+} from "@/features/offers/services/offerApi";
 import { ApiClientError } from "@/lib/apiClient";
 
 export function OfferDetailPage() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const simulateState = searchParams.get("state") || undefined;
 
-  const [detail, setDetail] = useState(null);
-  const [draftExtracted, setDraftExtracted] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isNotFound, setIsNotFound] = useState(false);
+  const isPreviewRoute = id === "preview";
+  const initialPreview = isPreviewRoute ? location.state?.previewDetail || null : null;
+
+  const [detail, setDetail] = useState(initialPreview);
+  const [draftExtracted, setDraftExtracted] = useState(
+    initialPreview?.extracted || null,
+  );
+  const [isLoading, setIsLoading] = useState(!isPreviewRoute);
+  const [isNotFound, setIsNotFound] = useState(
+    isPreviewRoute && !initialPreview,
+  );
   const [isRunningAnalysis, setIsRunningAnalysis] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavingPreview, setIsSavingPreview] = useState(false);
+  const [highlightedQuote, setHighlightedQuote] = useState(null);
   const [bannerAlert, setBannerAlert] = useState(() => {
     if (location.state?.analysisRetryNeeded) {
       return {
@@ -43,6 +63,8 @@ export function OfferDetailPage() {
   });
 
   useEffect(() => {
+    if (isPreviewRoute) return;
+
     const controller = new AbortController();
     let active = true;
 
@@ -79,7 +101,7 @@ export function OfferDetailPage() {
       active = false;
       controller.abort();
     };
-  }, [id, simulateState]);
+  }, [id, isPreviewRoute, simulateState]);
 
   const isDirty = Boolean(
     detail &&
@@ -166,6 +188,37 @@ export function OfferDetailPage() {
     }
   }
 
+  async function handleSavePreviewToList() {
+    if (!detail?.rawText || isSavingPreview) return;
+    setIsSavingPreview(true);
+    setBannerAlert(null);
+    try {
+      const created = await createCreatorOffer({
+        rawText: detail.rawText,
+        sourcePlatform: detail.sourcePlatform || "",
+      });
+      if (created?.id) {
+        try {
+          await triggerOfferAnalysis(created.id);
+        } catch {
+          // Offer is saved; user can retry analysis on its persisted page
+        }
+        navigate(`/creator/offers/${created.id}`, { replace: true });
+      }
+    } catch (error) {
+      setBannerAlert({
+        tone: "error",
+        title: "Gagal menyimpan ke Daftar Tawaran",
+        message:
+          error instanceof ApiClientError
+            ? error.message
+            : "Silakan coba lagi beberapa saat.",
+      });
+    } finally {
+      setIsSavingPreview(false);
+    }
+  }
+
   return (
     <CreatorWorkspaceLayout>
       {isLoading ? (
@@ -180,14 +233,37 @@ export function OfferDetailPage() {
               isRunningAnalysis ? "running" : detail.analysisStatus
             }
             riskSummary={detail.riskSummary}
-            isDirty={isDirty}
+            isDirty={isPreviewRoute ? false : isDirty}
             isSaving={isSaving}
             onCancel={handleCancelCorrections}
             onSave={handleSaveCorrections}
           />
 
+          {isPreviewRoute && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-brand-primary/8 px-5 py-3.5 shadow-bento">
+              <div className="min-w-0">
+                <p className="text-[13.5px] font-bold text-brand-primary">
+                  Mode Analisis Saja (Belum Tersimpan)
+                </p>
+                <p className="text-[12.5px] text-fg-secondary">
+                  Hasil ini hanya pratinjau sementara dan tidak masuk ke Daftar
+                  Tawaran Anda.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="primary"
+                isLoading={isSavingPreview}
+                loadingText="Menyimpan..."
+                onClick={handleSavePreviewToList}
+              >
+                Simpan ke Daftar Tawaran
+              </Button>
+            </div>
+          )}
+
           {/* Main Full-Height White Bento Body Card */}
-          <div className="flex-1 flex flex-col rounded-[24px] lg:rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+          <div className="flex-1 flex flex-col rounded-3xl lg:rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
             <AnalysisStatusActionBanner
               status={detail.analysisStatus}
               isRunning={isRunningAnalysis}
@@ -204,12 +280,19 @@ export function OfferDetailPage() {
               </div>
             )}
 
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
-              {/* Left Column (7 cols): 8-Field Extraction Editor + Safe Raw Text */}
+            {/* Row 1: Top Overview Strip (Indikasi Risiko + Anggaran, Deliverable, Jadwal Tayang) */}
+            <AnalysisOverviewStrip
+              extracted={draftExtracted}
+              riskSummary={detail.riskSummary}
+            />
+
+            {/* Row 2: Split Bento (7:5) — 8-Field Editor + Risk Citation Cards */}
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
               <div className="lg:col-span-7 flex flex-col">
                 <ExtractionEditorCard
                   extracted={draftExtracted}
                   rawText={detail.rawText}
+                  highlightedQuote={highlightedQuote}
                   onFieldChange={handleFieldChange}
                   isDirty={isDirty}
                   isSaving={isSaving}
@@ -218,18 +301,13 @@ export function OfferDetailPage() {
                 />
               </div>
 
-              {/* Right Column (5 cols): Risk Summary Banner + Risk Citation Cards */}
-              <div className="lg:col-span-5 flex flex-col gap-4 lg:gap-5">
-                <div className="hidden lg:block">
-                  <RiskSummaryBannerCard riskSummary={detail.riskSummary} />
-                </div>
-
-                <div className="flex-1 flex flex-col">
-                  <RiskCitationListCard
-                    offerId={detail.id}
-                    riskFlags={detail.riskFlags}
-                  />
-                </div>
+              <div className="lg:col-span-5 flex flex-col">
+                <RiskCitationListCard
+                  offerId={detail.id}
+                  riskFlags={detail.riskFlags}
+                  selectedQuote={highlightedQuote}
+                  onSelectQuote={setHighlightedQuote}
+                />
               </div>
             </div>
           </div>

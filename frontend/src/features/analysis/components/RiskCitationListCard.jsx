@@ -2,149 +2,220 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
-function getSeverityStyles(severity) {
+function getSeverityStyles(severity, isSelected = false) {
   if (severity === "high") {
     return {
       Icon: AlertTriangle,
-      card: "bg-red-100/70 shadow-bento",
-      well: "bg-red-200/80 text-status-destructive",
-      quoteBox: "bg-white/95 text-status-destructive shadow-sm",
+      levelLabel: "Tinggi",
+      card: isSelected
+        ? "bg-red-200/85 ring-2 ring-inset ring-red-500"
+        : "bg-red-100/70 ring-1 ring-inset ring-red-300/80 hover:bg-red-100",
+      accentText: isSelected ? "text-red-900" : "text-status-destructive",
+      divider: isSelected ? "border-red-400/50" : "border-red-300/50",
     };
   }
+
   if (severity === "medium") {
     return {
       Icon: AlertTriangle,
-      card: "bg-amber-100/75 shadow-bento",
-      well: "bg-amber-200/80 text-status-warning",
-      quoteBox: "bg-white/95 text-status-warning shadow-sm",
+      levelLabel: "Sedang",
+      card: isSelected
+        ? "bg-amber-200/85 ring-2 ring-inset ring-amber-500"
+        : "bg-amber-100/75 ring-1 ring-inset ring-amber-300/80 hover:bg-amber-100",
+      accentText: isSelected ? "text-amber-900" : "text-status-warning",
+      divider: isSelected ? "border-amber-400/50" : "border-amber-300/50",
     };
   }
+
   return {
     Icon: CheckCircle2,
-    card: "bg-emerald-100/70 shadow-bento",
-    well: "bg-emerald-200/80 text-status-success",
-    quoteBox: "bg-white/95 text-status-success shadow-sm",
+    levelLabel: "Aman",
+    card: isSelected
+      ? "bg-emerald-200/85 ring-2 ring-inset ring-emerald-500"
+      : "bg-emerald-100/70 ring-1 ring-inset ring-emerald-300/80 hover:bg-emerald-100",
+    accentText: isSelected ? "text-emerald-900" : "text-status-success",
+    divider: isSelected ? "border-emerald-400/50" : "border-emerald-300/50",
   };
+}
+
+function stripSeverityPrefix(title) {
+  if (!title) return "";
+  return String(title)
+    .replace(/^Indikasi\s+(?:Tinggi|Sedang|Rendah)\s*·\s*/i, "")
+    .replace(/^Perlu\s+(?:Diwaspadai|Diklarifikasi)\s*·\s*/i, "")
+    .replace(/^Catatan\s*·\s*/i, "")
+    .trim();
 }
 
 /**
  * Risk Flags & Verbatim Trigger Quotes Card (F3.3):
- * - Desktop: White Bento Card containing Left-Wash Risk Citation Cards + CTA "Hitung Harga & Susun Draf Balasan ->".
- * - Mobile: Standalone Left-Wash Risk Citation Cards + CTA "Lanjut Kalkulator Harga ->".
+ * - Clean editorial white Bento card aligned with ExtractionEditorCard
+ * - Ring-inset red/amber indicator cards intensifying on click
+ * - Concise title + right-aligned severity cue + inline verbatim quote without inner box
  */
-export function RiskCitationListCard({ offerId, riskFlags = [] }) {
+export function RiskCitationListCard({
+  offerId,
+  riskFlags = [],
+  selectedQuote = null,
+  onSelectQuote,
+}) {
   const pricingPath = `/creator/pricing?offerId=${encodeURIComponent(offerId)}`;
 
   return (
     <>
       {/* Mobile View */}
-      <div className="lg:hidden space-y-4">
+      <section
+        aria-label="Poin Penting dalam Tawaran"
+        className="lg:hidden rounded-3xl bg-bg-surface p-4 sm:p-5 shadow-bento space-y-4"
+      >
+        <h2 className="text-[16px] font-bold tracking-[-0.015em] text-fg-primary">
+          Poin Penting dalam Tawaran
+        </h2>
+
         {riskFlags.length === 0 ? (
-          <div className="rounded-[24px] bg-gradient-to-r from-emerald-100/70 via-white to-white p-4 shadow-bento">
-            <p className="text-[14.5px] font-bold text-fg-primary">
-              Tidak ada indikasi risiko tinggi terdeteksi
+          <div className="rounded-2xl bg-emerald-100/70 ring-1 ring-inset ring-emerald-300/80 p-4">
+            <p className="text-[14px] font-bold text-fg-primary">
+              Tidak ada tanda bahaya menonjol
             </p>
             <p className="mt-1 text-[12.5px] text-fg-secondary">
-              Alat bantu penilaian, tetap tinjau syarat kerja sama secara manual.
+              Tetap tinjau syarat kerja sama secara manual sebelum membalas.
             </p>
           </div>
         ) : (
-          riskFlags.map((flag) => {
-            const style = getSeverityStyles(flag.severity);
-            return (
-              <section
-                key={flag.id}
-                className={`rounded-[24px] p-4 space-y-2 ${style.card}`}
-              >
-                <h3 className="text-[15px] font-bold text-fg-primary">
-                  {flag.mobileTitle || flag.title}
-                </h3>
-                {flag.quote && (
-                  <p className="text-[13px] font-medium text-status-destructive leading-5">
-                    Kutipan: &quot;{flag.quote}&quot;
-                  </p>
-                )}
-                <p className="text-[12px] text-fg-muted">
-                  Alat bantu penilaian, bukan vonis penipu.
-                </p>
-              </section>
-            );
-          })
+          <div className="space-y-3">
+            {riskFlags.map((flag) => {
+              const style = getSeverityStyles(flag.severity, false);
+              return (
+                <article
+                  key={flag.id}
+                  className={`rounded-2xl p-4 space-y-2 ${style.card}`}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-[14px] font-bold text-fg-primary leading-snug">
+                      {stripSeverityPrefix(flag.mobileTitle || flag.title)}
+                    </h3>
+                    <span
+                      className={`shrink-0 text-[11.5px] font-bold ${style.accentText}`}
+                    >
+                      {style.levelLabel}
+                    </span>
+                  </div>
+                  {flag.quote && (
+                    <p
+                      className={`pt-2 border-t text-[12.5px] font-medium leading-relaxed ${style.divider} ${style.accentText}`}
+                    >
+                      &ldquo;{flag.quote}&rdquo;
+                    </p>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         )}
 
         <Link to={pricingPath} className="block pt-1">
           <Button variant="primary" fullWidth rightIcon={ArrowRight}>
-            Lanjut Kalkulator Harga
+            Hitung Harga &amp; Buat Balasan
           </Button>
         </Link>
-      </div>
+      </section>
 
       {/* Desktop View */}
       <section
-        aria-label="Tanda Bahaya dan Kutipan Pemicu Utuh"
-        className="hidden lg:flex flex-1 flex-col justify-between rounded-[24px] bg-bg-surface p-6 shadow-bento space-y-5"
+        aria-label="Poin Penting dalam Tawaran"
+        className="hidden lg:flex flex-1 flex-col justify-between rounded-3xl bg-bg-surface p-6 shadow-bento gap-5"
       >
         <div className="space-y-4">
-          <h2 className="text-[17px] font-bold tracking-[-0.015em] text-fg-primary">
-            Tanda Bahaya &amp; Kutipan Pemicu Utuh
-          </h2>
+          <div className="border-b border-border-default/60 pb-3.5">
+            <h2 className="text-[17px] font-bold tracking-[-0.015em] text-fg-primary">
+              Poin Penting dalam Tawaran
+            </h2>
+            <p className="mt-0.5 text-[12.5px] text-fg-muted">
+              {riskFlags.length > 0
+                ? "Klik salah satu poin untuk menyorot bagian pesannya di sebelah kiri."
+                : "Tetap pastikan seluruh rincian kerja sama sesuai sebelum membalas."}
+            </p>
+          </div>
 
           {riskFlags.length === 0 ? (
-            <div className="rounded-2xl bg-gradient-to-r from-emerald-100/70 via-emerald-50/50 to-white p-4 shadow-sm">
+            <div className="rounded-2xl bg-emerald-100/70 ring-1 ring-inset ring-emerald-300/80 p-4">
               <p className="text-[14px] font-bold text-fg-primary">
-                Belum ada indikasi risiko mencolok
+                Tidak ada tanda bahaya menonjol
               </p>
-              <p className="mt-1 text-[12.5px] text-fg-secondary">
-                Hasil ini adalah alat bantu peninjauan. Pastikan seluruh detail
-                kerja sama tetap diverifikasi sebelum disetujui.
+              <p className="mt-1 text-[12.5px] text-fg-secondary leading-relaxed">
+                Tetap periksa kembali harga, jadwal tayang, dan syarat kerja
+                sama sebelum menyetujui.
               </p>
             </div>
           ) : (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               {riskFlags.map((flag) => {
-                const style = getSeverityStyles(flag.severity);
+                const isSelected = Boolean(
+                  selectedQuote && flag.quote && selectedQuote === flag.quote,
+                );
+                const style = getSeverityStyles(flag.severity, isSelected);
                 const { Icon } = style;
+                const cleanTitle = stripSeverityPrefix(flag.title);
 
                 return (
-                  <article
+                  <button
                     key={flag.id}
-                    className={`rounded-2xl p-4 space-y-3 ${style.card}`}
+                    type="button"
+                    disabled={!flag.quote}
+                    aria-pressed={flag.quote ? isSelected : undefined}
+                    onClick={() =>
+                      flag.quote &&
+                      onSelectQuote?.(isSelected ? null : flag.quote)
+                    }
+                    className={`w-full text-left rounded-2xl p-4 space-y-2.5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-brand-primary ${style.card} ${
+                      flag.quote ? "cursor-pointer" : "cursor-default"
+                    }`}
                   >
-                    <div className="flex items-start gap-3">
-                      <span
-                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${style.well}`}
-                      >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
+                    {/* Header Row: Icon + Crisp Title | Right-Aligned Level Label */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <Icon
+                          className={`mt-0.5 h-4 w-4 shrink-0 ${style.accentText}`}
+                          aria-hidden="true"
+                        />
                         <h3 className="text-[14px] font-bold text-fg-primary leading-snug">
-                          {flag.title}
+                          {cleanTitle}
                         </h3>
-                        <p className="mt-1 text-[12.5px] text-fg-secondary leading-5">
-                          {flag.reason}
-                        </p>
                       </div>
+                      <span
+                        className={`shrink-0 text-[11.5px] font-bold ${style.accentText}`}
+                      >
+                        {isSelected ? "Tersorot" : style.levelLabel}
+                      </span>
                     </div>
 
+                    {/* Concise Explanation */}
+                    <p className="pl-6 text-[12.5px] text-fg-secondary leading-relaxed">
+                      {flag.reason}
+                    </p>
+
+                    {/* Clean Inline Quote (No Inner Box) */}
                     {flag.quote && (
-                      <div
-                        className={`rounded-xl px-3.5 py-2.5 text-[12.5px] font-medium leading-5 ${style.quoteBox}`}
+                      <p
+                        className={`ml-6 pt-2.5 border-t text-[12.5px] font-semibold leading-relaxed ${style.divider} ${style.accentText}`}
                       >
-                        Kutipan pemicu: &quot;{flag.quote}&quot;
-                      </div>
+                        &ldquo;{flag.quote}&rdquo;
+                      </p>
                     )}
-                  </article>
+                  </button>
                 );
               })}
             </div>
           )}
         </div>
 
-        <Link to={pricingPath} className="block pt-2">
-          <Button variant="primary" fullWidth rightIcon={ArrowRight}>
-            Hitung Harga &amp; Susun Draf Balasan
-          </Button>
-        </Link>
+        <div className="border-t border-border-default/60 pt-4">
+          <Link to={pricingPath} className="block">
+            <Button variant="primary" fullWidth rightIcon={ArrowRight}>
+              Hitung Harga &amp; Buat Balasan
+            </Button>
+          </Link>
+        </div>
       </section>
     </>
   );

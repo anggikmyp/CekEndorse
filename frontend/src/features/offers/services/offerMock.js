@@ -1,7 +1,7 @@
 import { ApiClientError } from "@/lib/apiClient";
 import { getInitials } from "@/features/dashboard/utils/dashboardMetrics";
 
-const MOCK_OFFERS_KEY = "cekendorse_mock_offers_v2";
+const MOCK_OFFERS_KEY = "cekendorse_mock_offers_v3";
 const MOCK_OFFER_LINK_KEY = "cekendorse_mock_offer_link";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -63,6 +63,48 @@ const SEED_MOCK_OFFERS = [
     isAnalyzed: false,
     createdAt: "2026-12-22T08:00:00.000Z",
   },
+  {
+    id: "offer-velo-drink",
+    brandName: "Velo Drink",
+    title: "Velo Drink · 1 TikTok Review + Link Bio",
+    mobileTitle: "Velo Drink",
+    summary: "18 Des 2026 · Rp 2.200.000 · Revisi tak terbatas (indikasi risiko)",
+    mobileSummary: "1 TikTok · Rp 2.200.000 · Indikasi risiko",
+    category: "risk",
+    statusLabel: "Risiko Tinggi",
+    mobileStatusLabel: "Risiko Tinggi",
+    statusTone: "destructive",
+    isAnalyzed: true,
+    createdAt: "2026-12-18T10:20:00.000Z",
+  },
+  {
+    id: "offer-kopi-nalar",
+    brandName: "Kopi Nalar",
+    title: "Kopi Nalar · 1 IG Reels + 2 Story",
+    mobileTitle: "Kopi Nalar",
+    summary: "17 Des 2026 · Rp 3.100.000 · Draf konfirmasi jadwal menunggu approval",
+    mobileSummary: "1 IG Reels · Rp 3.100.000 · Pending Gate",
+    category: "approval",
+    statusLabel: "Menunggu Approval",
+    mobileStatusLabel: "Pending Gate",
+    statusTone: "warning",
+    isAnalyzed: true,
+    createdAt: "2026-12-17T15:40:00.000Z",
+  },
+  {
+    id: "offer-sora-beauty",
+    brandName: "Sora Beauty",
+    title: "Sora Beauty · 3 IG Story Review",
+    mobileTitle: "Sora Beauty",
+    summary: "15 Des 2026 · Rp 1.800.000 · Konten sudah tayang & disetujui",
+    mobileSummary: "3 IG Story · Rp 1.800.000 · Selesai",
+    category: "deal",
+    statusLabel: "Deal Disepakati",
+    mobileStatusLabel: "Deal",
+    statusTone: "success",
+    isAnalyzed: true,
+    createdAt: "2026-12-15T12:00:00.000Z",
+  },
 ];
 
 function loadStoredOffers() {
@@ -84,8 +126,6 @@ function saveStoredOffers(items) {
 }
 
 export async function mockListOffers({ sortOrder = "desc", simulateState } = {}) {
-  await delay(300);
-
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",
@@ -188,7 +228,6 @@ export async function mockDeleteOffer(offerId) {
 }
 
 export async function mockGetActiveOfferLink() {
-  await delay(150);
   const stored = localStorage.getItem(MOCK_OFFER_LINK_KEY);
   if (stored) {
     try {

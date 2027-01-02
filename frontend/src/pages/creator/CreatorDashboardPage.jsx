@@ -8,11 +8,10 @@ import {
   ErrorDashboardState,
 } from "@/features/dashboard/components/DashboardFeedbackStates";
 import { DashboardHeader } from "@/features/dashboard/components/DashboardHeader";
-import { EvaluationProgressCard } from "@/features/dashboard/components/EvaluationProgressCard";
 import { MonthlySummaryHeroCard } from "@/features/dashboard/components/MonthlySummaryHeroCard";
+import { QuickActionsPanelCard } from "@/features/dashboard/components/QuickActionsPanelCard";
 import { RecentOffersQueueCard } from "@/features/dashboard/components/RecentOffersQueueCard";
 import { ScheduleCalendarCard } from "@/features/dashboard/components/ScheduleCalendarCard";
-import { SlotCapacityCard } from "@/features/dashboard/components/SlotCapacityCard";
 import { fetchCreatorDashboard } from "@/features/dashboard/services/dashboardApi";
 import { ApiClientError } from "@/lib/apiClient";
 
@@ -81,7 +80,7 @@ export function CreatorDashboardPage() {
     dashboardData.summary?.totalOffers === 0;
 
   return (
-    <CreatorWorkspaceLayout>
+    <CreatorWorkspaceLayout lockViewportHeight>
       <DashboardHeader
         displayName={profile?.displayName}
         pendingApprovalsCount={dashboardData?.summary?.pendingApprovalsCount ?? 0}
@@ -90,56 +89,64 @@ export function CreatorDashboardPage() {
       />
 
       {isLoading ? (
-        <div className="flex-1 rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+        <div className="flex-1 rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
           <BentoSkeletonDashboard />
         </div>
       ) : errorMessage ? (
-        <div className="flex-1 flex flex-col justify-center rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+        <div className="flex-1 flex flex-col justify-center rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
           <ErrorDashboardState message={errorMessage} onRetry={handleRetry} />
         </div>
       ) : isEmpty ? (
-        <div className="flex-1 flex flex-col justify-center rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
+        <div className="flex-1 flex flex-col justify-center rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
           <EmptyDashboardState />
         </div>
       ) : (
-        <div className="flex-1 flex flex-col rounded-[28px] border border-white/90 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-[0_14px_34px_rgba(11,18,32,0.08),0_2px_8px_rgba(11,18,32,0.04)]">
-          <div className="flex-1 flex flex-col justify-between gap-4 lg:gap-6">
-            {/* Row 1: Monthly Summary Hero (8 cols) + Calendar Card WIB (4 cols) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
-              <div className="lg:col-span-8 flex flex-col">
-                <div className="flex-1 flex flex-col [&>section]:flex-1">
+        <div className="flex-1 min-h-0 flex flex-col rounded-[28px] bg-bg-surface p-4 sm:p-5 shadow-bento">
+          <div className="flex-1 min-h-0 flex flex-col gap-4">
+            {/* Row 1: Monthly Summary Hero (7 cols) + Split Calendar & Agenda (5 cols) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch shrink-0 workspace-lock-row1">
+              <div className="lg:col-span-7 min-h-0 flex flex-col">
+                <div className="flex-1 min-h-0 flex flex-col [&>section]:flex-1 [&>section]:h-full">
                   <MonthlySummaryHeroCard summary={dashboardData?.summary} />
                 </div>
               </div>
-              <div className="lg:col-span-4 flex flex-col">
-                <div className="flex-1 flex flex-col [&>section]:flex-1">
+              <div className="lg:col-span-5 min-h-0 flex flex-col">
+                <div className="flex-1 min-h-0 flex flex-col [&>section]:flex-1 [&>section]:h-full">
                   <ScheduleCalendarCard calendar={dashboardData?.calendar} />
                 </div>
               </div>
             </div>
 
-            {/* Row 2: Recent Offers & Approvals Queue (8 cols) + Stacked Evaluation & Slot Cards (4 cols) */}
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
-              <div className="lg:col-span-8 flex flex-col [&>section]:flex-1">
+            {/* Row 2: Recent Offers & Approvals Queue (8 cols) + Quick Actions Panel (4 cols) */}
+            <div className="flex-1 workspace-lock-row2 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+              <div className="lg:col-span-8 min-h-0 flex flex-col [&>section]:flex-1">
                 <RecentOffersQueueCard
                   items={filteredQueueItems}
                   searchQuery={searchQuery}
                 />
               </div>
 
-              <div className="hidden lg:flex lg:col-span-4 flex-col gap-6">
-                <div className="flex-1 flex flex-col [&>section]:flex-1">
-                  <EvaluationProgressCard
-                    evaluatedCount={dashboardData?.summary?.evaluatedCount ?? 0}
-                    target={dashboardData?.summary?.evaluatedTarget ?? 10}
-                  />
-                </div>
-                <div className="flex-1 flex flex-col [&>section]:flex-1">
-                  <SlotCapacityCard
-                    activeSlots={dashboardData?.summary?.activeSlots ?? 0}
-                    maxSlots={dashboardData?.summary?.maxSlots ?? 8}
-                  />
-                </div>
+              <div className="hidden lg:flex lg:col-span-4 min-h-0 flex-col [&>section]:flex-1">
+                <QuickActionsPanelCard
+                  pendingCount={
+                    dashboardData?.pendingApprovals?.length ??
+                    dashboardData?.summary?.pendingApprovalsCount ??
+                    0
+                  }
+                  pendingItems={
+                    dashboardData?.pendingApprovals ||
+                    (dashboardData?.queueItems || [])
+                      .filter((item) => item.statusTone === "warning")
+                      .map((item) => ({
+                        id: item.id,
+                        offerId: item.id,
+                        brand: item.mobileTitle || item.title,
+                        actionLabel: "Menunggu",
+                        summary: item.subtitle,
+                        timeLabel: "Hari ini",
+                      }))
+                  }
+                />
               </div>
             </div>
           </div>
