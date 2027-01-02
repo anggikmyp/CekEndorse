@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Bell, Save, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Save, ShieldCheck } from "lucide-react";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { createApprovalFromDraft } from "@/features/approvals/services/approvalsApi";
@@ -114,18 +115,7 @@ export function AgentPlanDraftPage() {
               <span className="inline-flex h-11 items-center rounded-full bg-brand-primary/10 px-4 text-[13px] font-semibold text-brand-primary">
                 Belum Dikirim
               </span>
-              <Link
-                to="/creator/approvals"
-                title="Daftar Persetujuan"
-                aria-label="Buka Daftar Persetujuan"
-                className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
-              >
-                <Bell
-                  className="h-[19px] w-[19px]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              </Link>
+              <NotificationBell />
             </div>
           </div>
         </header>

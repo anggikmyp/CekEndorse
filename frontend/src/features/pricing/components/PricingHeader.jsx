@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import { Bell } from "lucide-react";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 
 /**
  * Consistent Header for Kalkulator Harga — aligned 1:1 with all Creator pages.
@@ -66,18 +65,7 @@ export function PricingHeader({ useSavedRateCard, onToggleMode }) {
             </button>
           </div>
 
-          <Link
-            to="/creator/approvals"
-            title="Daftar Persetujuan"
-            aria-label="Daftar Persetujuan"
-            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
-          >
-            <Bell
-              className="h-[19px] w-[19px]"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          </Link>
+          <NotificationBell />
         </div>
       </div>
     </header>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Bell, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/Button";
 
 /**
@@ -9,7 +10,6 @@ import { Button } from "@/components/ui/Button";
  */
 export function OfferListHeader({
   totalCount = 0,
-  pendingApprovalsCount = 0,
   searchQuery,
   onSearchChange,
 }) {
@@ -67,24 +67,7 @@ export function OfferListHeader({
             </Button>
           </Link>
 
-          <Link
-            to="/creator/approvals"
-            title="Notifikasi & Pengingat"
-            aria-label="Notifikasi dan pengingat"
-            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
-          >
-            <Bell
-              className="h-[19px] w-[19px]"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-            {pendingApprovalsCount > 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand-primary ring-2 ring-bg-surface"
-              />
-            )}
-          </Link>
+          <NotificationBell />
         </div>
       </div>
     </header>

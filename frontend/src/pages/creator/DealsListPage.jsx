@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Bell, Plus, RefreshCw, Search } from "lucide-react";
+import { ArrowUpRight, Plus, RefreshCw, Search } from "lucide-react";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { AnimatedRupiah } from "@/components/ui/AnimatedRupiah";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
@@ -148,18 +149,7 @@ export function DealsListPage() {
                 </Button>
               </Link>
 
-              <Link
-                to="/creator/approvals"
-                title="Daftar Persetujuan"
-                aria-label="Daftar Persetujuan"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
-              >
-                <Bell
-                  className="h-[19px] w-[19px]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              </Link>
+              <NotificationBell />
             </div>
           </div>
         </header>

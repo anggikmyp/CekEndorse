@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
-  Bell,
   Check,
   Database,
   RefreshCw,
@@ -10,6 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { DeleteAccountModals } from "@/features/privacy/components/DeleteAccountModals";
 import {
@@ -143,14 +143,7 @@ export function PrivacyPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => navigate("/creator/approvals")}
-            aria-label="Lihat daftar persetujuan"
-            className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition hover:bg-blue-50/70 sm:flex"
-          >
-            <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
+          <NotificationBell className="hidden sm:block" buttonClassName="h-10 w-10" />
         </header>
 
         {/* Error State */}
