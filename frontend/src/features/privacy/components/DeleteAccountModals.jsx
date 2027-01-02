@@ -91,18 +91,18 @@ export function DeleteAccountModals({
                 id="delete-account-modal-title"
                 className="text-lg font-bold tracking-tight text-fg-primary"
               >
-                Konfirmasi Hapus Akun Permanen
+                Konfirmasi Hapus Akun
               </h2>
               <p className="mt-0.5 text-xs text-fg-secondary">
-                Tindakan ini tidak dapat dibatalkan setelah diproses.
+                Tindakan ini permanen dan tidak dapat dibatalkan.
               </p>
             </div>
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-fg-secondary">
-            Seluruh tawaran, ekstraksi, rate card, jadwal, draf, dan log akun
-            aktif akan dihapus. Salinan backup sistem mengikuti kebijakan
-            retensi infrastruktur penyedia.
+            Seluruh tawaran, daftar harga, jadwal tayang, draf balasan, dan
+            riwayat akun Anda akan dihapus dari aplikasi. Salinan cadangan
+            sistem mengikuti jadwal pembersihan penyedia server.
           </p>
 
           <div className="mt-4 rounded-2xl bg-red-50/45 p-3.5 ring-1 ring-inset ring-red-200/80">
@@ -110,7 +110,7 @@ export function DeleteAccountModals({
               htmlFor="delete-account-confirm"
               className="block text-xs font-medium text-fg-secondary"
             >
-              Ketik &ldquo;{REQUIRED_PHRASE}&rdquo; untuk konfirmasi eksplisit:
+              Ketik &ldquo;{REQUIRED_PHRASE}&rdquo; untuk memastikan Anda yakin:
             </label>
             <input
               id="delete-account-confirm"
@@ -162,22 +162,21 @@ export function DeleteAccountModals({
                 id="delete-account-modal-title"
                 className="text-lg font-bold tracking-tight text-white"
               >
-                Status Penghapusan Asynchronous
+                Sedang Menghapus Akun Anda
               </h2>
             </div>
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-white/90">
-            Permintaan penghapusan akun Anda sedang diproses secara asynchronous
-            di backend. Sesi akan keluar otomatis segera setelah seluruh data
-            aktif selesai dihapus.
+            Permintaan penghapusan akun Anda sedang diproses. Anda akan keluar
+            otomatis begitu seluruh data selesai dibersihkan.
           </p>
 
           <ul className="mt-5 space-y-2.5 rounded-2xl bg-white/14 p-4 text-xs">
             <li className="flex items-center gap-2.5 font-medium text-emerald-200">
               <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                Tautan publik &amp; sesi login lain dinonaktifkan ({startedAtWib})
+                Tautan terima tawaran &amp; sesi login dinonaktifkan ({startedAtWib})
               </span>
             </li>
 
@@ -198,7 +197,7 @@ export function DeleteAccountModals({
                   aria-hidden="true"
                 />
               )}
-              <span>Menghapus tawaran, rate card, jadwal &amp; log aktif...</span>
+              <span>Menghapus seluruh tawaran, jadwal &amp; daftar harga...</span>
             </li>
 
             <li
@@ -213,7 +212,7 @@ export function DeleteAccountModals({
               ) : (
                 <Circle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               )}
-              <span>Menutup akun dan konfirmasi akhir backend</span>
+              <span>Menyelesaikan penutupan akun Anda</span>
             </li>
           </ul>
         </div>

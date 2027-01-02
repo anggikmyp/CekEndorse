@@ -4,9 +4,12 @@ import {
   AlertTriangle,
   ArrowLeft,
   Bell,
+  CheckCircle2,
   Pencil,
   RefreshCw,
   Save,
+  Send,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
@@ -21,7 +24,21 @@ import {
   updateApprovalPayload,
 } from "@/features/approvals/services/approvalsApi";
 import { APPROVAL_STATUS_META } from "@/features/approvals/services/approvalsMock";
+import { formatRupiah } from "@/features/dashboard/utils/dashboardMetrics";
 import { ApiClientError } from "@/lib/apiClient";
+
+const FRIENDLY_STATUS_LABELS = {
+  pending: "Menunggu",
+  approved: "Disetujui",
+  executing: "Diproses",
+  succeeded: "Berhasil",
+  rejected: "Ditolak",
+  failed: "Gagal",
+  expired: "Kedaluwarsa",
+};
+
+const INPUT_BASE =
+  "h-10 w-full rounded-xl bg-brand-primary/6 px-3.5 text-[13.5px] text-fg-primary placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/25 transition";
 
 export function ApprovalDetailPage() {
   const { id } = useParams();
@@ -58,7 +75,7 @@ export function ApprovalDetailPage() {
         setLoadError(
           error instanceof ApiClientError
             ? error.message
-            : "Gagal memuat detail approval.",
+            : "Gagal memuat detail persetujuan.",
         );
       })
       .finally(() => {
@@ -87,18 +104,18 @@ export function ApprovalDetailPage() {
       setIsEditingPayload(false);
       setActionAlert({
         tone: "warning",
-        title: `Payload Diperbarui (Revisi #${updated.revision})`,
+        title: `Isi Balasan Diperbarui (Revisi ke-${updated.revision})`,
         message:
-          "Persetujuan lama otomatis tidak berlaku. Tinjau ulang payload terbaru sebelum menyetujui eksekusi.",
+          "Persetujuan sebelumnya otomatis dibatalkan. Periksa kembali isi terbaru sebelum menyetujui pengiriman.",
       });
     } catch (error) {
       setActionAlert({
         tone: "error",
-        title: "Gagal menyimpan perubahan payload",
+        title: "Gagal menyimpan perubahan",
         message:
           error instanceof ApiClientError
             ? error.message
-            : "Tidak dapat memperbarui payload saat ini.",
+            : "Tidak dapat menyimpan perubahan saat ini.",
       });
     } finally {
       setIsSavingPayload(false);
@@ -109,7 +126,6 @@ export function ApprovalDetailPage() {
     if (!approval || isExecuting) return;
     setActionAlert(null);
     setIsExecuting(true);
-    // Explicitly show non-optimistic Executing state while backend confirms
     setApproval((prev) => (prev ? { ...prev, status: "executing" } : prev));
     try {
       const result = await approveAndExecuteApproval(approval.id, {
@@ -120,27 +136,27 @@ export function ApprovalDetailPage() {
       if (result.status === "succeeded") {
         setActionAlert({
           tone: "success",
-          title: "Eksekusi Terkonfirmasi Backend (Succeeded)",
+          title: "Balasan Berhasil Terkirim",
           message:
-            "Balasan resmi berhasil dikirim ke Portal Brand dan tercatat aman di riwayat eksekusi.",
+            "Balasan resmi Anda sudah terkirim ke brand dan tercatat di riwayat.",
         });
       } else {
         setActionAlert({
           tone: "error",
-          title: "Eksekusi Gagal (Failed)",
+          title: "Pengiriman Gagal",
           message:
-            "Backend melaporkan kegagalan saat mengirim aksi. Tidak ada pesan yang terkirim ke Brand.",
+            "Terjadi kendala saat mengirim balasan. Tidak ada pesan yang terkirim ke brand.",
         });
       }
     } catch (error) {
       setConfirmModalOpen(false);
       setActionAlert({
         tone: "error",
-        title: "Gagal menjalankan approval",
+        title: "Gagal mengirim balasan",
         message:
           error instanceof ApiClientError
             ? error.message
-            : "Terjadi konflik status atau kendala jaringan.",
+            : "Terjadi kendala jaringan. Silakan coba lagi.",
       });
       setReloadTick((prev) => prev + 1);
     } finally {
@@ -157,18 +173,18 @@ export function ApprovalDetailPage() {
       setApproval(updated);
       setActionAlert({
         tone: "info",
-        title: "Aksi Ditolak (Rejected)",
+        title: "Balasan Dibatalkan",
         message:
-          "Permintaan aksi eksternal dibatalkan. Tidak ada pesan yang dikirim ke Brand.",
+          "Permintaan pengiriman ini ditolak. Tidak ada pesan yang dikirim ke brand.",
       });
     } catch (error) {
       setActionAlert({
         tone: "error",
-        title: "Gagal menolak aksi",
+        title: "Gagal membatalkan balasan",
         message:
           error instanceof ApiClientError
             ? error.message
-            : "Tidak dapat menolak aksi saat ini.",
+            : "Tidak dapat membatalkan saat ini.",
       });
     } finally {
       setIsRejecting(false);
@@ -177,30 +193,33 @@ export function ApprovalDetailPage() {
 
   const statusMeta =
     APPROVAL_STATUS_META[approval?.status] || APPROVAL_STATUS_META.pending;
+  const friendlyStatusLabel =
+    FRIENDLY_STATUS_LABELS[approval?.status] || statusMeta.label;
+  const payload = approval?.payload || {};
 
   return (
     <CreatorWorkspaceLayout>
       <div className="flex-1 flex flex-col">
-        {/* Header aligned with Dashboard & Offer Detail */}
-        <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-4 py-3 sm:px-5 lg:px-6 shadow-bento shrink-0">
+        {/* Consistent CekEndorse Bento Header */}
+        <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-4.5 shadow-bento shrink-0">
           {/* Mobile Header */}
           <div className="flex items-center justify-between gap-2 lg:hidden">
             <div className="flex items-center gap-2.5 min-w-0">
               <Link
                 to="/creator/approvals"
-                aria-label="Kembali ke Approval Queue"
+                aria-label="Kembali ke Daftar Persetujuan"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <h1 className="truncate text-[18px] font-bold tracking-[-0.02em] text-fg-primary">
-                {approval?.id || "Detail Approval"}
+              <h1 className="truncate text-[19px] sm:text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+                Tinjau Balasan
               </h1>
             </div>
             {approval && (
               <StatusBadge
                 tone={statusMeta.tone}
-                label={statusMeta.mobileLabel}
+                label={friendlyStatusLabel}
                 className="shrink-0"
               />
             )}
@@ -211,28 +230,27 @@ export function ApprovalDetailPage() {
             <div className="flex items-center gap-3.5 min-w-0">
               <Link
                 to="/creator/approvals"
-                title="Kembali ke Approval Queue"
-                aria-label="Kembali ke Approval Queue"
+                title="Kembali ke Daftar Persetujuan"
+                aria-label="Kembali ke Daftar Persetujuan"
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
               >
                 <ArrowLeft className="h-[19px] w-[19px]" aria-hidden="true" />
               </Link>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="truncate text-[22px] xl:text-[25px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-                    Detail Approval &amp; Pratinjau Payload (
-                    {approval?.id || id})
+                  <h1 className="truncate text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+                    Tinjau &amp; Setujui Balasan
                   </h1>
                   {approval && (
                     <StatusBadge
                       tone={statusMeta.tone}
-                      label={statusMeta.label}
+                      label={friendlyStatusLabel}
                     />
                   )}
                 </div>
-                <p className="mt-0.5 text-[13.5px] text-fg-muted">
-                  Periksa isi payload utuh sebelum eksekusi eksternal. Mengubah
-                  payload membatalkan persetujuan lama otomatis.
+                <p className="mt-1 text-[13px] xl:text-[13.5px] text-fg-muted leading-snug">
+                  Periksa kembali rincian dan isi pesan sebelum dikirim ke
+                  brand. Jika diubah, Anda perlu menyetujuinya ulang.
                 </p>
               </div>
             </div>
@@ -248,7 +266,7 @@ export function ApprovalDetailPage() {
                 onClick={handleReject}
                 className="min-h-11 px-5 border-0 text-status-destructive hover:bg-red-50"
               >
-                Tolak Aksi
+                Tolak
               </Button>
               <Button
                 type="button"
@@ -258,15 +276,19 @@ export function ApprovalDetailPage() {
                 onClick={() => setConfirmModalOpen(true)}
                 className="min-h-11 px-5"
               >
-                Setujui &amp; Kirim ke Backend
+                Setujui &amp; Kirim
               </Button>
               <Link
                 to="/creator/approvals"
-                title="Approval Queue"
-                aria-label="Approval Queue"
+                title="Daftar Persetujuan"
+                aria-label="Daftar Persetujuan"
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
               >
-                <Bell className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
+                <Bell
+                  className="h-[19px] w-[19px]"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>
@@ -276,7 +298,7 @@ export function ApprovalDetailPage() {
           <div className="rounded-3xl bg-bg-surface p-6 shadow-bento flex flex-wrap items-center justify-between gap-4">
             <InlineAlert
               tone="error"
-              title="Gagal memuat detail approval"
+              title="Detail persetujuan belum dapat dimuat"
               message={loadError}
             />
             <Button
@@ -309,252 +331,341 @@ export function ApprovalDetailPage() {
               />
             )}
 
-            {/* Amber Invalidation Banner when payload was revised */}
+            {/* Amber Invalidation Banner when draft was revised */}
             {approval.payloadInvalidated && approval.invalidationNote && (
               <div
                 role="alert"
                 className="rounded-2xl bg-amber-100/80 ring-1 ring-inset ring-amber-300/80 px-5 py-3.5 shadow-bento flex items-start gap-3"
               >
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-200/85 text-status-warning">
-                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                </span>
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-status-warning"
+                  aria-hidden="true"
+                />
                 <div className="min-w-0">
                   <p className="text-[13.5px] font-bold text-fg-primary">
-                    Payload Diubah: Persetujuan Lama Otomatis Tidak Berlaku
+                    Isi Balasan Berubah — Perlu Persetujuan Ulang
                   </p>
                   <p className="mt-0.5 text-[12.5px] text-fg-secondary leading-5">
-                    {approval.invalidationNote}
+                    Karena rincian balasan baru saja diubah, persetujuan
+                    sebelumnya otomatis dibatalkan agar Anda bisa meninjau ulang
+                    sebelum mengirim.
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Split Bento (7 cols Payload Preview + 5 cols Impact & Security Blue Card) */}
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-              {/* Left Column (7 cols): Pratinjau Payload Lengkap */}
-              <section
-                aria-label="Pratinjau Payload Lengkap"
-                className="lg:col-span-7 rounded-3xl bg-bg-surface p-5 lg:p-6 shadow-bento flex flex-col gap-4"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-[17px] lg:text-[18px] font-bold tracking-[-0.015em] text-fg-primary">
-                    Pratinjau Payload Lengkap (Revisi #{approval.revision || 1})
-                  </h2>
-
-                  {canAct && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPayloadDraft(approval.payload);
-                        setIsEditingPayload((prev) => !prev);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary/8 px-3.5 py-1.5 text-[12px] font-semibold text-brand-primary shadow-btn hover:bg-brand-primary/14 transition-colors cursor-pointer"
-                    >
-                      {isEditingPayload ? (
-                        <>
-                          <X className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Batal Ubah</span>
-                        </>
-                      ) : (
-                        <>
-                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Ubah Payload</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-                </div>
-
-                {isEditingPayload && payloadDraft ? (
-                  <form
-                    onSubmit={handleSavePayloadEdit}
-                    className="flex-1 flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label className="block rounded-2xl bg-brand-primary/6 px-4 py-3">
-                          <span className="block text-[11.5px] font-medium text-fg-muted mb-1">
-                            Tarif Diajukan (IDR)
-                          </span>
-                          <input
-                            id="payload-price"
-                            name="tarif_diajukan_idr"
-                            type="number"
-                            min={0}
-                            max={1_000_000_000}
-                            value={payloadDraft.tarif_diajukan_idr ?? 0}
-                            onChange={(e) =>
-                              setPayloadDraft((prev) => ({
-                                ...prev,
-                                tarif_diajukan_idr: Number(e.target.value) || 0,
-                              }))
-                            }
-                            className="w-full bg-transparent text-[14px] font-bold text-fg-primary tabular-nums focus:outline-none"
-                          />
-                        </label>
-
-                        <label className="block rounded-2xl bg-brand-primary/6 px-4 py-3">
-                          <span className="block text-[11.5px] font-medium text-fg-muted mb-1">
-                            Usulan Jadwal (WIB)
-                          </span>
-                          <input
-                            id="payload-schedule"
-                            name="usulan_jadwal_wib"
-                            type="text"
-                            value={payloadDraft.usulan_jadwal_wib ?? ""}
-                            onChange={(e) =>
-                              setPayloadDraft((prev) => ({
-                                ...prev,
-                                usulan_jadwal_wib: e.target.value,
-                              }))
-                            }
-                            className="w-full bg-transparent text-[14px] font-semibold text-fg-primary focus:outline-none"
-                          />
-                        </label>
+            {/* Main White Bento Wrapper matching Creator Workspace */}
+            <div className="flex-1 flex flex-col rounded-3xl lg:rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                {/* Left Column (7 cols): Human-Readable Message & Terms Preview */}
+                <section
+                  aria-label="Pratinjau Balasan"
+                  className="lg:col-span-7 rounded-3xl bg-white p-5 lg:p-6 shadow-bento flex flex-col justify-between gap-5"
+                >
+                  <div className="flex flex-col gap-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-default/60 pb-4">
+                      <div>
+                        <h2 className="text-[16.5px] font-bold tracking-[-0.015em] text-fg-primary">
+                          Pratinjau Balasan
+                        </h2>
+                        <p className="mt-0.5 text-[12.5px] text-fg-muted">
+                          Revisi ke-{approval.revision || 1} · Pastikan semua
+                          rincian sudah sesuai keinginan Anda.
+                        </p>
                       </div>
 
-                      <label className="block rounded-2xl bg-brand-primary/6 px-4 py-3">
-                        <span className="block text-[11.5px] font-medium text-fg-muted mb-1">
-                          Lisensi Iklan
-                        </span>
-                        <input
-                          id="payload-license"
-                          name="lisensi_iklan"
-                          type="text"
-                          value={payloadDraft.lisensi_iklan ?? ""}
-                          onChange={(e) =>
-                            setPayloadDraft((prev) => ({
-                              ...prev,
-                              lisensi_iklan: e.target.value,
-                            }))
-                          }
-                          className="w-full bg-transparent text-[14px] font-semibold text-fg-primary focus:outline-none"
-                        />
-                      </label>
-
-                      <label className="block rounded-2xl bg-brand-primary/6 px-4 py-3">
-                        <span className="block text-[11.5px] font-medium text-fg-muted mb-1">
-                          Pesan Balasan
-                        </span>
-                        <textarea
-                          id="payload-message"
-                          name="pesan_balasan"
-                          rows={5}
-                          value={payloadDraft.pesan_balasan ?? ""}
-                          onChange={(e) =>
-                            setPayloadDraft((prev) => ({
-                              ...prev,
-                              pesan_balasan: e.target.value,
-                            }))
-                          }
-                          className="w-full bg-transparent text-[13.5px] text-fg-primary leading-relaxed focus:outline-none resize-y"
-                        />
-                      </label>
+                      {canAct && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPayloadDraft(approval.payload);
+                            setIsEditingPayload((prev) => !prev);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-brand-primary bg-white px-3.5 py-1.5 text-[12px] font-semibold text-brand-primary shadow-btn transition-colors duration-200 hover:bg-brand-primary/8"
+                        >
+                          {isEditingPayload ? (
+                            <>
+                              <X className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Batal Ubah</span>
+                            </>
+                          ) : (
+                            <>
+                              <Pencil
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              <span>Ubah Isi Balasan</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
 
-                    <div className="flex justify-end gap-2.5">
+                    {isEditingPayload && payloadDraft ? (
+                      <form
+                        onSubmit={handleSavePayloadEdit}
+                        className="flex flex-col gap-4"
+                      >
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label
+                              htmlFor="payload-price"
+                              className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+                            >
+                              Harga yang Diajukan (Rp)
+                            </label>
+                            <input
+                              id="payload-price"
+                              name="tarif_diajukan_idr"
+                              type="number"
+                              min={0}
+                              max={1_000_000_000}
+                              value={payloadDraft.tarif_diajukan_idr ?? 0}
+                              onChange={(e) =>
+                                setPayloadDraft((prev) => ({
+                                  ...prev,
+                                  tarif_diajukan_idr:
+                                    Number(e.target.value) || 0,
+                                }))
+                              }
+                              className={`${INPUT_BASE} font-semibold tabular-nums`}
+                            />
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="payload-schedule"
+                              className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+                            >
+                              Usulan Jadwal Tayang
+                            </label>
+                            <input
+                              id="payload-schedule"
+                              name="usulan_jadwal_wib"
+                              type="text"
+                              value={payloadDraft.usulan_jadwal_wib ?? ""}
+                              onChange={(e) =>
+                                setPayloadDraft((prev) => ({
+                                  ...prev,
+                                  usulan_jadwal_wib: e.target.value,
+                                }))
+                              }
+                              className={INPUT_BASE}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="payload-license"
+                            className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+                          >
+                            Hak Pakai Konten
+                          </label>
+                          <input
+                            id="payload-license"
+                            name="lisensi_iklan"
+                            type="text"
+                            value={payloadDraft.lisensi_iklan ?? ""}
+                            onChange={(e) =>
+                              setPayloadDraft((prev) => ({
+                                ...prev,
+                                lisensi_iklan: e.target.value,
+                              }))
+                            }
+                            className={INPUT_BASE}
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="payload-message"
+                            className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+                          >
+                            Isi Pesan ke Brand
+                          </label>
+                          <textarea
+                            id="payload-message"
+                            name="pesan_balasan"
+                            rows={5}
+                            value={payloadDraft.pesan_balasan ?? ""}
+                            onChange={(e) =>
+                              setPayloadDraft((prev) => ({
+                                ...prev,
+                                pesan_balasan: e.target.value,
+                              }))
+                            }
+                            className="w-full resize-y rounded-xl bg-brand-primary/6 px-3.5 py-2.5 text-[13.5px] leading-relaxed text-fg-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/25 transition"
+                          />
+                        </div>
+
+                        <div className="flex justify-end gap-2.5 pt-1">
+                          <Button
+                            type="button"
+                            variant="white"
+                            size="sm"
+                            onClick={() => setIsEditingPayload(false)}
+                            className="border-0"
+                          >
+                            Batal
+                          </Button>
+                          <Button
+                            type="submit"
+                            variant="primary"
+                            size="sm"
+                            leftIcon={Save}
+                            isLoading={isSavingPayload}
+                            loadingText="Menyimpan..."
+                          >
+                            Simpan Perubahan
+                          </Button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        {/* Clean 3-Column Summary Strip (Zero Raw JSON) */}
+                        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 border-b border-border-default/60 pb-4">
+                          <div>
+                            <dt className="text-[12px] text-fg-muted">
+                              Harga yang Diajukan
+                            </dt>
+                            <dd className="mt-1 text-[16px] font-bold text-brand-primary tabular-nums">
+                              {payload.tarif_diajukan_idr
+                                ? formatRupiah(payload.tarif_diajukan_idr)
+                                : "Sesuai kesepakatan"}
+                            </dd>
+                          </div>
+
+                          <div>
+                            <dt className="text-[12px] text-fg-muted">
+                              Usulan Jadwal Tayang
+                            </dt>
+                            <dd className="mt-1 text-[14px] font-bold text-fg-primary">
+                              {payload.usulan_jadwal_wib || "Belum ditentukan"}
+                            </dd>
+                          </div>
+
+                          <div>
+                            <dt className="text-[12px] text-fg-muted">
+                              Hak Pakai Konten
+                            </dt>
+                            <dd className="mt-1 text-[14px] font-bold text-fg-primary">
+                              {payload.lisensi_iklan || "Sesuai pesan"}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        {/* Readable Message Preview */}
+                        <div>
+                          <p className="text-[12.5px] font-semibold text-fg-secondary mb-2">
+                            Isi Pesan yang Akan Dikirim ke Brand
+                          </p>
+                          <div className="rounded-2xl bg-brand-primary/6 p-4.5 text-[14px] leading-relaxed text-fg-primary whitespace-pre-wrap">
+                            {payload.pesan_balasan ||
+                              "Tidak ada teks pesan tambahan."}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </section>
+
+                {/* Right Column (5 cols): Clean Hairlined Blue Security Summary */}
+                <section
+                  aria-label="Ringkasan Pengiriman dan Keamanan"
+                  className="lg:col-span-5 rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] p-6 text-white shadow-bento flex flex-col justify-between gap-5"
+                >
+                  <div>
+                    <h2 className="text-[17px] font-bold tracking-[-0.015em] text-white">
+                      Yang Perlu Anda Ketahui
+                    </h2>
+                    <p className="mt-1 text-[12.5px] text-white/85">
+                      CekEndorse hanya mengirim pesan setelah Anda menekan
+                      tombol setuju.
+                    </p>
+
+                    <ul className="mt-5 divide-y divide-white/15 border-t border-white/15">
+                      <li className="flex items-start gap-3 py-4">
+                        <Send
+                          className="mt-0.5 h-4 w-4 shrink-0 text-white/90"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-[12px] font-medium text-white/80">
+                            Penerima Balasan
+                          </p>
+                          <p className="mt-0.5 text-[14.5px] font-bold text-white">
+                            {approval.targetLabel}
+                          </p>
+                        </div>
+                      </li>
+
+                      <li className="flex items-start gap-3 py-4">
+                        <ShieldCheck
+                          className="mt-0.5 h-4 w-4 shrink-0 text-emerald-200"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold text-white">
+                            Data Pribadi Tetap Aman
+                          </p>
+                          <p className="mt-0.5 text-[12.5px] leading-relaxed text-white/88">
+                            Daftar harga pribadi, batas harga terendah, dan
+                            riwayat internal Anda tidak ikut dikirim ke brand.
+                          </p>
+                        </div>
+                      </li>
+
+                      <li className="flex items-start gap-3 py-4 pb-0">
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-white/90"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-bold text-white">
+                            Status Pengiriman Nyata
+                          </p>
+                          <p className="mt-0.5 text-[12.5px] leading-relaxed text-white/88">
+                            Setelah Anda klik Setujui &amp; Kirim, status akan
+                            menjadi <strong className="text-white">Diproses</strong>{" "}
+                            sampai sistem memastikan pesan benar-benar{" "}
+                            <strong className="text-white">Berhasil</strong> atau{" "}
+                            <strong className="text-white">Gagal</strong>.
+                          </p>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Mobile Action Buttons */}
+                  {canAct && (
+                    <div className="flex lg:hidden flex-col gap-2.5 pt-2">
                       <Button
                         type="button"
                         variant="white"
-                        size="sm"
-                        onClick={() => setIsEditingPayload(false)}
-                        className="border-0"
+                        fullWidth
+                        disabled={isExecuting || isEditingPayload}
+                        onClick={() => setConfirmModalOpen(true)}
+                        className="border-0 text-brand-primary hover:bg-blue-50"
                       >
-                        Batal
+                        Setujui &amp; Kirim
                       </Button>
                       <Button
-                        type="submit"
-                        variant="primary"
-                        size="sm"
-                        leftIcon={Save}
-                        isLoading={isSavingPayload}
-                        loadingText="Menyimpan..."
+                        type="button"
+                        variant="subtle"
+                        fullWidth
+                        disabled={isRejecting || isExecuting}
+                        isLoading={isRejecting}
+                        loadingText="Menolak..."
+                        onClick={handleReject}
+                        className="bg-white/15 text-white hover:bg-white/25"
                       >
-                        Simpan Revisi Payload
+                        Tolak
                       </Button>
                     </div>
-                  </form>
-                ) : (
-                  <pre className="flex-1 overflow-x-auto rounded-2xl bg-brand-primary/6 p-5 font-mono text-[13px] text-fg-primary leading-relaxed whitespace-pre-wrap wrap-break-word">
-                    {JSON.stringify(approval.payload, null, 2)}
-                  </pre>
-                )}
-              </section>
-
-              {/* Right Column (5 cols): Blue Gradient Ringkasan Dampak & Keamanan */}
-              <section
-                aria-label="Ringkasan Dampak dan Keamanan"
-                className="lg:col-span-5 rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] p-6 text-white shadow-bento flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-4">
-                  <h2 className="text-[19px] font-bold tracking-[-0.015em] text-white">
-                    Ringkasan Dampak &amp; Keamanan
-                  </h2>
-
-                  {/* Target Eksternal */}
-                  <div className="rounded-2xl bg-white/12 p-4 space-y-1">
-                    <p className="text-[11.5px] font-medium text-white/75">
-                      Target Eksternal
-                    </p>
-                    <p className="text-[14.5px] font-bold text-white">
-                      {approval.targetLabel}
-                    </p>
-                  </div>
-
-                  {/* Isolasi Privasi Terverifikasi (Emerald Frosted) */}
-                  <div className="rounded-2xl bg-emerald-400/20 ring-1 ring-inset ring-emerald-300/75 p-4 space-y-1">
-                    <p className="text-[12px] font-bold text-emerald-100">
-                      Isolasi Privasi Terverifikasi
-                    </p>
-                    <p className="text-[12.5px] text-emerald-50/95 leading-relaxed">
-                      0 rate card pribadi, 0 harga minimum, dan 0 agent log
-                      internal disertakan dalam payload ini.
-                    </p>
-                  </div>
-
-                  {/* Status Non-Optimistik */}
-                  <div className="rounded-2xl bg-white/12 p-4 space-y-1">
-                    <p className="text-[12px] font-bold text-white">
-                      Status Non-Optimistik
-                    </p>
-                    <p className="text-[12.5px] text-white/85 leading-relaxed">
-                      Setelah Anda klik Setujui, status berubah ke{" "}
-                      <span className="font-bold text-white">Executing</span>{" "}
-                      hingga backend mengonfirmasi{" "}
-                      <span className="font-bold text-white">Succeeded</span>{" "}
-                      atau <span className="font-bold text-white">Failed</span>.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Mobile Action Buttons inside bottom of flow */}
-                {canAct && (
-                  <div className="flex lg:hidden flex-col gap-2.5 pt-2">
-                    <Button
-                      type="button"
-                      variant="white"
-                      fullWidth
-                      disabled={isExecuting || isEditingPayload}
-                      onClick={() => setConfirmModalOpen(true)}
-                      className="border-0 text-brand-primary hover:bg-blue-50"
-                    >
-                      Setujui &amp; Kirim ke Backend
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="subtle"
-                      fullWidth
-                      disabled={isRejecting || isExecuting}
-                      isLoading={isRejecting}
-                      loadingText="Menolak..."
-                      onClick={handleReject}
-                      className="bg-white/15 text-white hover:bg-white/25"
-                    >
-                      Tolak Aksi
-                    </Button>
-                  </div>
-                )}
-              </section>
+                  )}
+                </section>
+              </div>
             </div>
           </div>
         )}

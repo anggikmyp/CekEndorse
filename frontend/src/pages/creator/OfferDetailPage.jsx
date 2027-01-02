@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
-import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import {
   AnalysisSkeleton,
@@ -16,20 +22,33 @@ import {
   runOfferAnalysis,
   saveOfferExtractionCorrections,
 } from "@/features/analysis/services/analysisApi";
+import {
+  createCreatorOffer,
+  triggerOfferAnalysis,
+} from "@/features/offers/services/offerApi";
 import { ApiClientError } from "@/lib/apiClient";
 
 export function OfferDetailPage() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const simulateState = searchParams.get("state") || undefined;
 
-  const [detail, setDetail] = useState(null);
-  const [draftExtracted, setDraftExtracted] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isNotFound, setIsNotFound] = useState(false);
+  const isPreviewRoute = id === "preview";
+  const initialPreview = isPreviewRoute ? location.state?.previewDetail || null : null;
+
+  const [detail, setDetail] = useState(initialPreview);
+  const [draftExtracted, setDraftExtracted] = useState(
+    initialPreview?.extracted || null,
+  );
+  const [isLoading, setIsLoading] = useState(!isPreviewRoute);
+  const [isNotFound, setIsNotFound] = useState(
+    isPreviewRoute && !initialPreview,
+  );
   const [isRunningAnalysis, setIsRunningAnalysis] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavingPreview, setIsSavingPreview] = useState(false);
   const [highlightedQuote, setHighlightedQuote] = useState(null);
   const [bannerAlert, setBannerAlert] = useState(() => {
     if (location.state?.analysisRetryNeeded) {
@@ -44,6 +63,8 @@ export function OfferDetailPage() {
   });
 
   useEffect(() => {
+    if (isPreviewRoute) return;
+
     const controller = new AbortController();
     let active = true;
 
@@ -80,7 +101,7 @@ export function OfferDetailPage() {
       active = false;
       controller.abort();
     };
-  }, [id, simulateState]);
+  }, [id, isPreviewRoute, simulateState]);
 
   const isDirty = Boolean(
     detail &&
@@ -167,6 +188,37 @@ export function OfferDetailPage() {
     }
   }
 
+  async function handleSavePreviewToList() {
+    if (!detail?.rawText || isSavingPreview) return;
+    setIsSavingPreview(true);
+    setBannerAlert(null);
+    try {
+      const created = await createCreatorOffer({
+        rawText: detail.rawText,
+        sourcePlatform: detail.sourcePlatform || "",
+      });
+      if (created?.id) {
+        try {
+          await triggerOfferAnalysis(created.id);
+        } catch {
+          // Offer is saved; user can retry analysis on its persisted page
+        }
+        navigate(`/creator/offers/${created.id}`, { replace: true });
+      }
+    } catch (error) {
+      setBannerAlert({
+        tone: "error",
+        title: "Gagal menyimpan ke Daftar Tawaran",
+        message:
+          error instanceof ApiClientError
+            ? error.message
+            : "Silakan coba lagi beberapa saat.",
+      });
+    } finally {
+      setIsSavingPreview(false);
+    }
+  }
+
   return (
     <CreatorWorkspaceLayout>
       {isLoading ? (
@@ -181,11 +233,34 @@ export function OfferDetailPage() {
               isRunningAnalysis ? "running" : detail.analysisStatus
             }
             riskSummary={detail.riskSummary}
-            isDirty={isDirty}
+            isDirty={isPreviewRoute ? false : isDirty}
             isSaving={isSaving}
             onCancel={handleCancelCorrections}
             onSave={handleSaveCorrections}
           />
+
+          {isPreviewRoute && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-brand-primary/8 px-5 py-3.5 shadow-bento">
+              <div className="min-w-0">
+                <p className="text-[13.5px] font-bold text-brand-primary">
+                  Mode Analisis Saja (Belum Tersimpan)
+                </p>
+                <p className="text-[12.5px] text-fg-secondary">
+                  Hasil ini hanya pratinjau sementara dan tidak masuk ke Daftar
+                  Tawaran Anda.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="primary"
+                isLoading={isSavingPreview}
+                loadingText="Menyimpan..."
+                onClick={handleSavePreviewToList}
+              >
+                Simpan ke Daftar Tawaran
+              </Button>
+            </div>
+          )}
 
           {/* Main Full-Height White Bento Body Card */}
           <div className="flex-1 flex flex-col rounded-3xl lg:rounded-[28px] bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento">

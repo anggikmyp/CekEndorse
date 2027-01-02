@@ -1,30 +1,27 @@
 import { Link } from "react-router-dom";
 import { Bell, CalendarClock, Plus } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 
 /**
- * Header for Jadwal Tayang & Cek Bentrok Tenggat — aligned with Dashboard & Offer List:
- * - Desktop: Title + WIB subtitle on left | "+ Tambah Slot Jadwal" button + circular Bell on right.
- * - Mobile: "Jadwal & Bentrok" on left | "WIB (UTC+7)" on right.
+ * Consistent Header for Jadwal Tayang — aligned 1:1 with all Creator pages.
  */
 export function ScheduleHeader({ onOpenAddSlot, conflictCount = 0 }) {
   return (
-    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-4 py-3 sm:px-5 lg:px-6 shadow-bento shrink-0">
+    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-4.5 shadow-bento shrink-0">
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-2 lg:hidden">
         <div>
-          <h1 className="text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-            Jadwal &amp; Bentrok
+          <h1 className="text-[19px] sm:text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+            Jadwal Tayang
           </h1>
-          <span className="text-[11.5px] font-semibold text-fg-muted tabular-nums">
-            WIB (UTC+7)
+          <span className="text-[11.5px] font-medium text-fg-muted">
+            Waktu Indonesia Barat (WIB)
           </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <Link
             to="/creator/schedule/reminders"
-            className="inline-flex items-center gap-1 rounded-full bg-brand-primary/8 px-3 py-2 text-[12px] font-semibold text-brand-primary shadow-btn hover:bg-brand-primary/14 transition-colors"
+            className="inline-flex items-center gap-1 rounded-full border border-brand-primary bg-white px-3 py-2 text-[12px] font-semibold text-brand-primary shadow-btn transition-colors hover:bg-brand-primary/8"
           >
             <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Pengingat</span>
@@ -33,10 +30,10 @@ export function ScheduleHeader({ onOpenAddSlot, conflictCount = 0 }) {
           <button
             type="button"
             onClick={onOpenAddSlot}
-            className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-3.5 py-2 text-[12px] font-semibold text-white shadow-btn hover:bg-blue-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-3.5 py-2 text-[12px] font-semibold text-white shadow-btn transition-colors hover:bg-brand-primary/90"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Slot</span>
+            <span>Tambah</span>
           </button>
         </div>
       </div>
@@ -44,43 +41,44 @@ export function ScheduleHeader({ onOpenAddSlot, conflictCount = 0 }) {
       {/* Desktop Header */}
       <div className="hidden lg:flex items-center justify-between gap-5">
         <div className="min-w-0">
-          <h1 className="text-[24px] xl:text-[26px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-            Jadwal Tayang &amp; Cek Bentrok Tenggat
+          <h1 className="text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+            Jadwal Tayang
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-fg-muted">
-            Zona waktu konsisten: WIB (Asia/Jakarta, UTC+7). Deteksi otomatis
-            bentrok tanggal &amp; alternatif slot dari backend.
+          <p className="mt-1 text-[13px] xl:text-[13.5px] text-fg-muted leading-snug">
+            Pantau seluruh jadwal konten Anda dalam Waktu Indonesia Barat (WIB)
+            dan cek tanggal yang bentrok secara otomatis.
           </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <Link to="/creator/schedule/reminders">
-            <Button
-              variant="strokePrimary"
-              leftIcon={CalendarClock}
-              className="min-h-11 py-2 px-5 text-[14px]"
-            >
-              Pengingat (Reminders)
-            </Button>
+          <Link
+            to="/creator/schedule/reminders"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full border border-brand-primary bg-white px-4 text-[13px] font-semibold text-brand-primary shadow-btn transition-colors duration-200 hover:bg-brand-primary/8"
+          >
+            <CalendarClock className="h-4 w-4" aria-hidden="true" />
+            <span>Pengingat</span>
           </Link>
 
-          <Button
+          <button
             type="button"
-            variant="primary"
-            leftIcon={Plus}
             onClick={onOpenAddSlot}
-            className="min-h-11 py-2 px-5 text-[14px]"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-primary px-4 text-[13px] font-semibold text-white shadow-btn transition-colors duration-200 hover:bg-brand-primary/90"
           >
-            Tambah Slot Jadwal
-          </Button>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Tambah Jadwal</span>
+          </button>
 
           <Link
             to="/creator/approvals"
-            title="Notifikasi & Pengingat"
-            aria-label="Notifikasi dan pengingat"
+            title="Daftar Persetujuan"
+            aria-label="Daftar Persetujuan"
             className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
           >
-            <Bell className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
+            <Bell
+              className="h-[19px] w-[19px]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
             {conflictCount > 0 && (
               <span
                 aria-hidden="true"

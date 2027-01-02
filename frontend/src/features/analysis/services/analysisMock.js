@@ -186,8 +186,6 @@ function findCreatedMockOffer(offerId) {
 }
 
 export async function mockGetOfferAnalysisDetail(offerId, { simulateState } = {}) {
-  await delay(300);
-
   if (simulateState === "not_found") {
     throw new ApiClientError({
       code: "NOT_FOUND",
@@ -341,4 +339,160 @@ export async function mockSaveOfferCorrections(offerId, extracted) {
   }
 
   return updated;
+}
+
+/**
+ * Stateless client-side preview analysis ("Analisis Saja"):
+ * Does NOT write to localStorage or Daftar Tawaran.
+ */
+export async function mockPreviewOfferAnalysis({
+  rawText = "",
+  sourcePlatform = "",
+}) {
+  await delay(550);
+
+  const text = rawText.trim();
+  const lower = text.toLowerCase();
+
+  // Heuristic brand name extraction
+  const brandMatch =
+    text.match(/(?:dari\s+(?:tim\s+)?|brand\s+)([A-Z][A-Za-z0-9&.\s]{2,28})/i) ||
+    text.match(/^([A-Z][A-Za-z0-9&.\s]{2,24})\b/);
+  const brandName = brandMatch?.[1]?.trim() || "Brand (Pratinjau)";
+
+  // Heuristic budget extraction
+  const budgetMatch = text.match(/Rp\.?\s?([\d.,]+)(?:\s*(juta|jt|ribu|rb))?/i);
+  let budgetAmount = null;
+  let budgetDisplay = null;
+  if (budgetMatch) {
+    const rawNum = Number(budgetMatch[1].replace(/\./g, "").replace(/,/g, "."));
+    const unit = (budgetMatch[2] || "").toLowerCase();
+    if (!Number.isNaN(rawNum) && rawNum > 0) {
+      if (unit === "juta" || unit === "jt") {
+        budgetAmount = Math.round(rawNum * 1_000_000);
+      } else if (unit === "ribu" || unit === "rb") {
+        budgetAmount = Math.round(rawNum * 1_000);
+      } else {
+        budgetAmount = Math.round(rawNum);
+      }
+      budgetDisplay = `Rp ${new Intl.NumberFormat("id-ID").format(budgetAmount)}`;
+    }
+  }
+
+  // Heuristic content type & quantity
+  const contentMatch = text.match(
+    /(\d+\s*(?:x\s*)?(?:video\s+)?(?:tiktok|ig\s*reels|reels|story|stories|youtube\s*shorts|shorts|post|feed)[^.,;\n]{0,24})/i,
+  );
+  const contentType = contentMatch?.[1]?.trim() || (sourcePlatform || null);
+  const qtyMatch = text.match(/(\d+)\s*(?:x\s*)?(?:video|reels|story|post|konten)/i);
+  const contentQuantity = qtyMatch ? `${qtyMatch[1]} konten` : null;
+
+  // Heuristic risk detection with exact verbatim quotes
+  const riskFlags = [];
+  const sentences = text
+    .split(/(?<=[.!?\n])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const findQuote = (regex) =>
+    sentences.find((s) => regex.test(s)) || text.slice(0, 140);
+
+  const hasPerpetualUsage =
+    /selamanya|perpetual|seumur hidup|iklan berbayar|whitelisting|boost/i.test(
+      lower,
+    );
+  if (hasPerpetualUsage) {
+    riskFlags.push({
+      id: "rf-preview-usage",
+      severity: "high",
+      title: "Indikasi Tinggi · Hak Pakai & Iklan Berbayar",
+      mobileTitle: "Indikasi Tinggi · Hak Pakai / Iklan",
+      reason:
+        "Pesan menyebut hak pakai panjang, whitelisting, atau iklan berbayar. Pastikan durasi dan biaya lisensi disepakati terpisah.",
+      quote: findQuote(
+        /selamanya|perpetual|seumur hidup|iklan berbayar|whitelisting|boost/i,
+      ),
+    });
+  }
+
+  const hasPaymentCue = /dp\s*\d+|termin|pelunasan|dibayar|transfer/i.test(lower);
+  const hasUnclearPayment =
+    /setelah\s+(?:video\s+)?tayang|dibahas\s+(?:nanti|setelah)/i.test(lower) ||
+    !hasPaymentCue;
+  if (hasUnclearPayment) {
+    riskFlags.push({
+      id: "rf-preview-payment",
+      severity: /setelah\s+(?:video\s+)?tayang|dibahas/i.test(lower)
+        ? "high"
+        : "medium",
+      title: "Indikasi Risiko · Termin Pembayaran Belum Jelas",
+      mobileTitle: "Termin Pembayaran Belum Jelas",
+      reason:
+        "Belum ada kejelasan DP atau tenggat pelunasan yang tertulis secara eksplisit di pesan.",
+      quote: findQuote(/pembayaran|termin|bayar|budget|rp/i),
+    });
+  }
+
+  const hasRevisionCue = /revisi/i.test(lower);
+  const hasUnlimitedRevision = /revisi\s*(?:tak\s*terbatas|unlimited|bebas|sepuasnya)/i.test(
+    lower,
+  );
+  if (hasUnlimitedRevision || !hasRevisionCue) {
+    riskFlags.push({
+      id: "rf-preview-revision",
+      severity: hasUnlimitedRevision ? "high" : "medium",
+      title: hasUnlimitedRevision
+        ? "Indikasi Tinggi · Revisi Tak Terbatas"
+        : "Indikasi Sedang · Batas Revisi Tidak Disebutkan",
+      mobileTitle: hasUnlimitedRevision
+        ? "Revisi Tak Terbatas"
+        : "Batas Revisi Kosong",
+      reason: hasUnlimitedRevision
+        ? "Permintaan revisi tanpa batas berisiko memakan waktu produksi berlebih."
+        : "Jumlah revisi belum tertulis di pesan; pastikan batas maksimal revisi disepakati sebelum deal.",
+      quote: findQuote(/revisi|budget|all-in|konten/i),
+    });
+  }
+
+  if (riskFlags.length === 0) {
+    riskFlags.push({
+      id: "rf-preview-low",
+      severity: "low",
+      title: "Indikasi Rendah · Tidak Ada Tanda Bahaya Menonjol",
+      mobileTitle: "Indikasi Rendah",
+      reason:
+        "Struktur pesan terlihat cukup jelas, namun tetap tinjau ulang seluruh rincian sebelum menyetujui kerja sama.",
+      quote: text.slice(0, 140),
+    });
+  }
+
+  const highCount = riskFlags.filter((f) => f.severity === "high").length;
+  const mediumCount = riskFlags.filter((f) => f.severity === "medium").length;
+  const lowCount = riskFlags.filter((f) => f.severity === "low").length;
+
+  return {
+    id: "preview",
+    isPreviewOnly: true,
+    sourcePlatform: sourcePlatform || "",
+    analysisStatus: "succeeded",
+    rawText: text,
+    extracted: {
+      brandName,
+      contentType,
+      contentQuantity,
+      budgetDisplay,
+      budgetAmount,
+      deadline: null,
+      hasScheduleConflict: false,
+      usageRights: hasPerpetualUsage ? "Perlu klarifikasi hak pakai" : null,
+      hasUsageRisk: hasPerpetualUsage,
+      revisions: hasUnlimitedRevision ? "Tak terbatas" : null,
+      paymentTerms: null,
+    },
+    riskSummary: {
+      highCount,
+      mediumCount,
+      lowCount,
+    },
+    riskFlags,
+  };
 }

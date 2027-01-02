@@ -126,8 +126,6 @@ function saveStoredOffers(items) {
 }
 
 export async function mockListOffers({ sortOrder = "desc", simulateState } = {}) {
-  await delay(300);
-
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",
@@ -230,7 +228,6 @@ export async function mockDeleteOffer(offerId) {
 }
 
 export async function mockGetActiveOfferLink() {
-  await delay(150);
   const stored = localStorage.getItem(MOCK_OFFER_LINK_KEY);
   if (stored) {
     try {

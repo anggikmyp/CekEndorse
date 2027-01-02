@@ -282,7 +282,6 @@ export function saveInternalDraft(text) {
 }
 
 export async function mockListApprovals({ simulateState } = {}) {
-  await delay(250);
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",
@@ -297,7 +296,6 @@ export async function mockListApprovals({ simulateState } = {}) {
 }
 
 export async function mockGetApprovalDetail(id, { simulateState } = {}) {
-  await delay(220);
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",

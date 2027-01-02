@@ -14,10 +14,10 @@ export function OfferListHeader({
   onSearchChange,
 }) {
   return (
-    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-4 py-3 sm:px-5 lg:px-6 shadow-bento shrink-0">
+    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-4.5 shadow-bento shrink-0">
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-3 lg:hidden">
-        <h1 className="text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight tabular-nums">
+        <h1 className="text-[19px] sm:text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight tabular-nums">
           Daftar Tawaran ({totalCount})
         </h1>
         <Link
@@ -32,10 +32,10 @@ export function OfferListHeader({
       {/* Desktop Header */}
       <div className="hidden lg:flex items-center justify-between gap-6">
         <div className="min-w-0">
-          <h1 className="text-[26px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+          <h1 className="text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
             Daftar Tawaran Endorse
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-fg-muted">
+          <p className="mt-1 text-[13px] xl:text-[13.5px] text-fg-muted leading-snug">
             Atur semua tawaran yang masuk, lihat ringkasan, saring berdasarkan
             status, dan hapus tawaran yang tidak diperlukan.
           </p>

@@ -1,7 +1,5 @@
 import { ApiClientError } from "@/lib/apiClient";
 
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 const MOCK_DASHBOARD_DATA = {
   summary: {
     totalOffers: 10,
@@ -282,8 +280,6 @@ const MOCK_DASHBOARD_DATA = {
 };
 
 export async function fetchMockCreatorDashboard({ simulateState } = {}) {
-  await delay(350);
-
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",

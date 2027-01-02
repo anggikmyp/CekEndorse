@@ -1,7 +1,5 @@
 import { ApiClientError } from "@/lib/apiClient";
 
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 export const DEAL_STATUS_META = {
   baru: {
     label: "Baru",
@@ -310,7 +308,6 @@ const SEED_DEALS = [
 ];
 
 export async function mockListDeals({ simulateState } = {}) {
-  await delay(240);
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",
@@ -325,7 +322,6 @@ export async function mockListDeals({ simulateState } = {}) {
 }
 
 export async function mockGetDealDetail(id, { simulateState } = {}) {
-  await delay(220);
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",

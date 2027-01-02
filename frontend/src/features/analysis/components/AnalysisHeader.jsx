@@ -42,7 +42,7 @@ export function AnalysisHeader({
         : { tone: statusBadge.tone, label: statusBadge.label };
 
   return (
-    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-4 py-3 sm:px-5 lg:px-6 shadow-bento shrink-0">
+    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-4.5 shadow-bento shrink-0">
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -53,7 +53,7 @@ export function AnalysisHeader({
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <h1 className="truncate text-[19px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+          <h1 className="truncate text-[19px] sm:text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
             {displayBrand}
           </h1>
         </div>
@@ -78,7 +78,7 @@ export function AnalysisHeader({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="truncate text-[24px] xl:text-[26px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+              <h1 className="truncate text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
                 {displayBrand}
               </h1>
               <StatusBadge tone={statusBadge.tone} label={statusBadge.label} />
@@ -86,7 +86,7 @@ export function AnalysisHeader({
                 <StatusBadge tone="warning" label="Perubahan belum disimpan" />
               )}
             </div>
-            <p className="mt-0.5 text-[13.5px] text-fg-muted">
+            <p className="mt-1 text-[13px] xl:text-[13.5px] text-fg-muted leading-snug">
               Tinjau detail kerja sama dan potensi risiko sebelum menyusun
               balasan.
             </p>

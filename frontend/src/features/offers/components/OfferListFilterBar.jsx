@@ -1,9 +1,7 @@
 import { ArrowUpDown } from "lucide-react";
 
 /**
- * Filter Pill Tabs & Sort Toggle:
- * - Desktop: Inside White Bento List Card header with right-aligned WIB sort toggle.
- * - Mobile: Standalone horizontal filter pill strip above the list card.
+ * Filter Pill Tabs & Sort Toggle — aligned with Riwayat Bantuan & Daftar Kerja Sama.
  */
 export function OfferListFilterBar({
   activeFilter,
@@ -21,18 +19,18 @@ export function OfferListFilterBar({
     },
     {
       id: "risk",
-      label: `Indikasi Risiko (${counts.risk})`,
-      mobileLabel: `Risiko (${counts.risk})`,
+      label: `Perlu Diwaspadai (${counts.risk})`,
+      mobileLabel: `Waspada (${counts.risk})`,
     },
     {
       id: "approval",
-      label: `Menunggu Approval (${counts.approval})`,
-      mobileLabel: `Approval (${counts.approval})`,
+      label: `Perlu Persetujuan (${counts.approval})`,
+      mobileLabel: `Persetujuan (${counts.approval})`,
     },
     {
       id: "deal",
-      label: `Deal & Selesai (${counts.deal})`,
-      mobileLabel: `Deal (${counts.deal})`,
+      label: `Sepakat & Selesai (${counts.deal})`,
+      mobileLabel: `Sepakat (${counts.deal})`,
     },
   ];
 
@@ -40,7 +38,7 @@ export function OfferListFilterBar({
     return (
       <div
         role="tablist"
-        aria-label="Filter status tawaran"
+        aria-label="Saring status tawaran"
         className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1 mb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab) => {
@@ -52,10 +50,10 @@ export function OfferListFilterBar({
               role="tab"
               aria-selected={isActive}
               onClick={() => onFilterChange(tab.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold shadow-btn transition-all cursor-pointer tabular-nums ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold shadow-btn transition-colors duration-200 tabular-nums ${
                 isActive
                   ? "bg-brand-primary text-white"
-                  : "bg-bg-surface text-fg-secondary hover:text-fg-primary"
+                  : "bg-white text-fg-secondary hover:text-brand-primary"
               }`}
             >
               {tab.mobileLabel}
@@ -67,11 +65,11 @@ export function OfferListFilterBar({
   }
 
   return (
-    <div className="hidden lg:flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div className="hidden lg:flex flex-wrap items-center justify-between gap-3 border-b border-border-default/60 pb-4">
       <div
         role="tablist"
-        aria-label="Filter status tawaran"
-        className="flex flex-wrap items-center gap-2"
+        aria-label="Saring status tawaran"
+        className="flex flex-wrap items-center gap-1.5"
       >
         {tabs.map((tab) => {
           const isActive = activeFilter === tab.id;
@@ -82,10 +80,10 @@ export function OfferListFilterBar({
               role="tab"
               aria-selected={isActive}
               onClick={() => onFilterChange(tab.id)}
-              className={`rounded-full px-4 py-2 text-[13px] font-semibold shadow-btn transition-all cursor-pointer tabular-nums ${
+              className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold shadow-btn transition-colors duration-200 tabular-nums ${
                 isActive
                   ? "bg-brand-primary text-white"
-                  : "bg-bg-surface text-fg-secondary hover:bg-bg-subtle hover:text-fg-primary"
+                  : "bg-white text-fg-secondary hover:text-brand-primary"
               }`}
             >
               {tab.label}
@@ -97,12 +95,11 @@ export function OfferListFilterBar({
       <button
         type="button"
         onClick={onToggleSort}
-        className="inline-flex items-center gap-1.5 rounded-full bg-bg-surface px-3.5 py-1.5 text-[12.5px] font-medium text-fg-secondary shadow-btn hover:text-fg-primary transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-fg-secondary shadow-btn transition-colors hover:text-brand-primary"
       >
         <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
         <span>
-          Diurutkan:{" "}
-          {sortOrder === "desc" ? "Terbaru masuk (WIB)" : "Terlama masuk (WIB)"}
+          Urutkan: {sortOrder === "desc" ? "Terbaru" : "Terlama"}
         </span>
       </button>
     </div>

@@ -24,7 +24,6 @@ function delay(ms = 180) {
 }
 
 export async function getMockPrivacyDataSummary() {
-  await delay(160);
   return {
     ...MOCK_PRIVACY_SUMMARY,
     categories: MOCK_PRIVACY_SUMMARY.categories.map((item) => ({ ...item })),

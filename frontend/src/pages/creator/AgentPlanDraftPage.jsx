@@ -30,9 +30,9 @@ export function AgentPlanDraftPage() {
     saveInternalDraft(draftText);
     setAlert({
       tone: "success",
-      title: "Draf Internal Tersimpan",
+      title: "Draf berhasil disimpan",
       message:
-        "Perubahan draf tersimpan secara privat. Belum ada pesan yang dikirim atau terlihat oleh Brand.",
+        "Perubahan draf sudah tersimpan secara pribadi. Belum ada pesan yang dikirim ke brand.",
     });
   }
 
@@ -40,8 +40,8 @@ export function AgentPlanDraftPage() {
     if (!draftText.trim()) {
       setAlert({
         tone: "warning",
-        title: "Draf balasan tidak boleh kosong",
-        message: "Tulis atau lengkapi isi draf balasan sebelum diajukan ke Approval Gate.",
+        title: "Isi balasan masih kosong",
+        message: "Tulis atau lengkapi isi balasan terlebih dahulu sebelum melanjutkan.",
       });
       return;
     }
@@ -62,11 +62,11 @@ export function AgentPlanDraftPage() {
     } catch (error) {
       setAlert({
         tone: "error",
-        title: "Gagal mengajukan ke Approval Gate",
+        title: "Gagal melanjutkan ke persetujuan",
         message:
           error instanceof ApiClientError
             ? error.message
-            : "Terjadi kendala saat membuat permintaan approval.",
+            : "Terjadi kendala saat menyiapkan halaman persetujuan.",
       });
     } finally {
       setIsSubmitting(false);
@@ -76,14 +76,14 @@ export function AgentPlanDraftPage() {
   return (
     <CreatorWorkspaceLayout>
       <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-4 py-3 sm:px-5 lg:px-6 shadow-bento shrink-0">
+        {/* Consistent CekEndorse Bento Header */}
+        <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-4.5 shadow-bento shrink-0">
           {/* Mobile Header */}
           <div className="flex items-center justify-between gap-2 lg:hidden">
-            <h1 className="text-[19px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-              Rencana &amp; Draf Balasan
+            <h1 className="text-[19px] sm:text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+              Saran &amp; Draf Balasan
             </h1>
-            <span className="shrink-0 rounded-full bg-brand-primary/8 px-3 py-1 text-[11.5px] font-semibold text-fg-secondary">
+            <span className="shrink-0 rounded-full bg-brand-primary/10 px-3 py-1 text-[11.5px] font-semibold text-brand-primary">
               Belum dikirim
             </span>
           </div>
@@ -93,34 +93,38 @@ export function AgentPlanDraftPage() {
             <div className="flex items-center gap-3.5 min-w-0">
               <Link
                 to="/creator/approvals"
-                title="Kembali ke Approval Queue"
-                aria-label="Kembali ke Approval Queue"
+                title="Kembali ke Daftar Persetujuan"
+                aria-label="Kembali ke Daftar Persetujuan"
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
               >
                 <ArrowLeft className="h-[19px] w-[19px]" aria-hidden="true" />
               </Link>
               <div className="min-w-0">
-                <h1 className="text-[24px] xl:text-[26px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-                  Rencana Agen &amp; Draf Balasan
+                <h1 className="text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+                  Saran &amp; Draf Balasan
                 </h1>
-                <p className="mt-0.5 text-[13.5px] text-fg-muted">
-                  Pemisahan tegas antara Rekomendasi Agen dan Aksi Eksternal.
-                  Draf tidak terlihat oleh Brand sebelum disetujui.
+                <p className="mt-1 text-[13px] xl:text-[13.5px] text-fg-muted leading-snug">
+                  Tinjau saran negosiasi dan sesuaikan isi pesan Anda. Brand
+                  tidak bisa melihat draf ini sebelum Anda menyetujuinya.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
-              <span className="rounded-full bg-brand-primary/8 px-4 py-2 text-[12.5px] font-semibold text-fg-primary">
-                Status Draf: Belum dikirim
+              <span className="inline-flex h-11 items-center rounded-full bg-brand-primary/10 px-4 text-[13px] font-semibold text-brand-primary">
+                Belum Dikirim
               </span>
               <Link
                 to="/creator/approvals"
-                title="Approval Queue"
-                aria-label="Buka Approval Queue"
+                title="Daftar Persetujuan"
+                aria-label="Buka Daftar Persetujuan"
                 className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
               >
-                <Bell className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
+                <Bell
+                  className="h-[19px] w-[19px]"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>
@@ -136,31 +140,31 @@ export function AgentPlanDraftPage() {
           </div>
         )}
 
-        {/* Mobile Stack matching reference PNG */}
+        {/* Mobile Stack */}
         <div className="lg:hidden space-y-4 pb-8">
           <section
-            aria-label="Rekomendasi Agen"
+            aria-label="Saran Negosiasi"
             className="rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] p-5 text-white shadow-bento space-y-1.5"
           >
             <h2 className="text-[16px] font-bold text-white">
-              Rekomendasi: {DEFAULT_AGENT_PLAN.shortRecommendation} ·{" "}
-              {DEFAULT_AGENT_PLAN.externalActionsCount} Aksi Keluar
+              Saran: {DEFAULT_AGENT_PLAN.shortRecommendation}
             </h2>
-            <p className="text-[13px] text-white/85 leading-relaxed">
+            <p className="text-[13px] text-white/88 leading-relaxed">
               Ajukan Rp {new Intl.NumberFormat("id-ID").format(proposedPrice)},
-              batasi hak pakai 90 hari, dan usulkan slot 29 Des 2026 (WIB).
+              batasi hak pakai 90 hari, dan usulkan jadwal tayang 29 Des 2026
+              WIB.
             </p>
           </section>
 
           <section
-            aria-label="Draf Internal"
+            aria-label="Tulis Draf Balasan"
             className="rounded-3xl bg-bg-surface p-5 shadow-bento space-y-2.5"
           >
             <label
               htmlFor="mobile-agent-draft"
               className="block text-[15px] font-bold text-fg-primary"
             >
-              Draf Internal (Tidak terlihat Brand)
+              Isi Balasan (Hanya Terlihat oleh Anda)
             </label>
             <textarea
               id="mobile-agent-draft"
@@ -168,7 +172,7 @@ export function AgentPlanDraftPage() {
               rows={6}
               value={draftText}
               onChange={(e) => setDraftText(e.target.value)}
-              className="w-full rounded-2xl bg-brand-primary/6 p-3.5 text-[13.5px] text-fg-primary leading-relaxed focus:bg-bg-surface focus:outline-none focus:ring-2 focus:ring-brand-primary/25 resize-y"
+              className="w-full rounded-2xl bg-brand-primary/6 p-3.5 text-[13.5px] text-fg-primary leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/25 resize-y"
             />
           </section>
 
@@ -178,137 +182,143 @@ export function AgentPlanDraftPage() {
             fullWidth
             rightIcon={ArrowRight}
             isLoading={isSubmitting}
-            loadingText="Mengajukan..."
+            loadingText="Menyiapkan..."
             onClick={handleSubmitToApprovalGate}
           >
-            Ajukan ke Approval Gate
+            Lanjut ke Persetujuan
           </Button>
         </div>
 
-        {/* Desktop Split Bento (5 cols Agent Plan + 7 cols Draft Editor) */}
-        <div className="hidden lg:grid lg:grid-cols-12 gap-5 flex-1 items-stretch">
-          {/* Left Column (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col gap-5">
-            {/* Top Blue Card: Rekomendasi Agen */}
+        {/* Desktop Main White Bento Wrapper */}
+        <div className="hidden lg:flex flex-1 flex-col rounded-[28px] bg-bg-surface p-5 xl:p-6 shadow-bento">
+          <div className="grid grid-cols-12 gap-5 flex-1 items-stretch">
+            {/* Left Column (5 cols): Single Full-Height Blue Card (Saran + Jaminan Belum Terkirim) */}
             <section
-              aria-label="Rekomendasi Agen"
-              className="rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] p-6 text-white shadow-bento space-y-4"
+              aria-label="Saran Negosiasi"
+              className="col-span-5 rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] p-6 xl:p-7 text-white shadow-bento flex flex-col justify-between gap-6"
             >
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[19px] font-bold tracking-[-0.015em] text-white">
-                  Rekomendasi: {DEFAULT_AGENT_PLAN.recommendation}
-                </h2>
-                <span className="shrink-0 rounded-full bg-white/18 px-3 py-1 text-[11px] font-semibold text-white">
-                  Rekomendasi Saja
-                </span>
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[18px] xl:text-[19px] font-bold tracking-[-0.015em] text-white">
+                    Saran: {DEFAULT_AGENT_PLAN.recommendation}
+                  </h2>
+                  <span className="shrink-0 rounded-full bg-white/18 px-3 py-1 text-[11px] font-semibold text-white">
+                    Saran Saja
+                  </span>
+                </div>
+
+                <p className="text-[13px] text-white/90 leading-relaxed">
+                  {DEFAULT_AGENT_PLAN.reason}
+                </p>
+
+                <div className="border-t border-white/15 pt-4">
+                  <p className="text-[12px] font-bold text-white/95">
+                    Langkah yang Disarankan:
+                  </p>
+                  <ol className="mt-2.5 space-y-2.5 text-[13px] leading-relaxed text-white/90">
+                    {DEFAULT_AGENT_PLAN.suggestedSteps.map((step, idx) => (
+                      <li key={step} className="flex items-start gap-2.5">
+                        <span className="mt-0.5 text-[11.5px] font-bold text-white/75 tabular-nums">
+                          0{idx + 1}
+                        </span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
 
-              <p className="text-[13px] text-white/90 leading-relaxed">
-                Alasan: {DEFAULT_AGENT_PLAN.reason}
-              </p>
-
-              <div className="rounded-2xl bg-white/12 ring-1 ring-inset ring-white/25 p-4 space-y-2">
-                <p className="text-[12px] font-bold text-white">
-                  Langkah Disarankan (Belum Dijalankan):
-                </p>
-                <ol className="space-y-1.5 text-[12.5px] text-white/90 list-decimal list-inside">
-                  {DEFAULT_AGENT_PLAN.suggestedSteps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
+              {/* Integrated Human-in-the-Loop Guarantee */}
+              <div className="border-t border-white/15 pt-4 flex items-start gap-2.5">
+                <ShieldCheck
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-200"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold text-white">
+                    Belum Ada Pesan Terkirim
+                  </p>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-white/85">
+                    CekEndorse tidak pernah mengirim pesan atau mengubah jadwal
+                    secara otomatis tanpa persetujuan Anda.
+                  </p>
+                </div>
               </div>
             </section>
 
-            {/* Bottom White Card: 0 Aksi Keluar */}
+            {/* Right Column (7 cols): Editor Draf Balasan */}
             <section
-              aria-label="Aksi Eksternal yang Dijalankan Agen"
-              className="flex-1 rounded-3xl bg-bg-surface p-6 shadow-bento flex flex-col justify-between gap-4"
+              aria-label="Tulis dan Sesuaikan Balasan"
+              className="col-span-7 rounded-3xl bg-white p-6 shadow-bento flex flex-col justify-between gap-5"
             >
-              <h2 className="text-[16px] font-bold text-fg-primary">
-                Aksi Eksternal yang Dijalankan Agen
-              </h2>
+              <div className="flex-1 flex flex-col gap-4">
+                <div className="flex items-start justify-between gap-3 border-b border-border-default/60 pb-4">
+                  <div>
+                    <h2 className="text-[17px] font-bold tracking-[-0.015em] text-fg-primary">
+                      Tulis &amp; Sesuaikan Balasan
+                    </h2>
+                    <p className="mt-0.5 text-[12.5px] text-fg-muted">
+                      Untuk: {DEFAULT_AGENT_PLAN.recipient} · Hanya terlihat
+                      oleh Anda
+                    </p>
+                  </div>
 
-              <div className="rounded-2xl bg-brand-primary/6 p-5 space-y-2">
-                <p className="text-[28px] font-bold tracking-[-0.02em] text-status-success tabular-nums leading-none">
-                  {DEFAULT_AGENT_PLAN.externalActionsCount} Aksi Keluar
-                </p>
-                <p className="text-[13px] text-fg-secondary leading-relaxed">
-                  Agen belum mengirim pesan, mengubah jadwal publik, atau
-                  menghubungi Brand. Semua eksekusi menunggu Approval Gate Anda.
-                </p>
+                  <span className="shrink-0 text-[12px] font-semibold text-brand-primary">
+                    Draf Pribadi
+                  </span>
+                </div>
+
+                <textarea
+                  id="desktop-agent-draft"
+                  name="desktopDraftText"
+                  aria-label="Isi draf balasan ke brand"
+                  value={draftText}
+                  onChange={(e) => setDraftText(e.target.value)}
+                  rows={11}
+                  className="flex-1 w-full min-h-[250px] rounded-2xl bg-brand-primary/6 p-4.5 text-[14px] text-fg-primary leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/25 resize-y transition"
+                />
+              </div>
+
+              {/* Clean Hairlined Footer: Privacy Note + Actions */}
+              <div className="flex flex-col gap-4 border-t border-border-default/60 pt-4">
+                <div className="flex items-start gap-2.5 text-[12.5px] text-fg-secondary">
+                  <ShieldCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Draf ini hanya terlihat oleh Anda. Pesan baru akan dikirim
+                    ke brand setelah Anda meninjau ulang dan menekan setuju.
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-end gap-3">
+                  <Button
+                    type="button"
+                    variant="strokePrimary"
+                    size="sm"
+                    leftIcon={Save}
+                    onClick={handleSaveInternalDraft}
+                    className="min-h-11 px-5"
+                  >
+                    Simpan Draf
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    rightIcon={ArrowRight}
+                    isLoading={isSubmitting}
+                    loadingText="Menyiapkan..."
+                    onClick={handleSubmitToApprovalGate}
+                    className="min-h-11 px-5"
+                  >
+                    Lanjut ke Persetujuan
+                  </Button>
+                </div>
               </div>
             </section>
           </div>
-
-          {/* Right Column (7 cols): Editor Draf Balasan */}
-          <section
-            aria-label="Editor Draf Balasan Bahasa Indonesia"
-            className="lg:col-span-7 rounded-3xl bg-bg-surface p-6 shadow-bento flex flex-col justify-between gap-4"
-          >
-            <div className="flex-1 flex flex-col gap-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-[18px] font-bold tracking-[-0.015em] text-fg-primary">
-                    Editor Draf Balasan (Bahasa Indonesia)
-                  </h2>
-                  <p className="mt-0.5 text-[12.5px] text-fg-muted">
-                    Tujuan: {DEFAULT_AGENT_PLAN.recipient} · Privat, tidak
-                    terlihat Brand
-                  </p>
-                </div>
-
-                <span className="shrink-0 rounded-full bg-brand-primary/8 px-3 py-1 text-[11.5px] font-semibold text-fg-secondary">
-                  Belum dikirim
-                </span>
-              </div>
-
-              <textarea
-                id="desktop-agent-draft"
-                name="desktopDraftText"
-                aria-label="Editor Draf Balasan Bahasa Indonesia"
-                value={draftText}
-                onChange={(e) => setDraftText(e.target.value)}
-                rows={11}
-                className="flex-1 w-full min-h-[260px] rounded-2xl bg-brand-primary/6 p-5 text-[14px] text-fg-primary leading-relaxed focus:bg-bg-surface focus:outline-none focus:ring-2 focus:ring-brand-primary/25 resize-y"
-              />
-
-              <div className="flex items-center gap-2.5 rounded-2xl bg-brand-primary/6 px-4 py-3 text-[12.5px] font-medium text-fg-primary">
-                <ShieldCheck
-                  className="h-4 w-4 shrink-0 text-brand-primary"
-                  aria-hidden="true"
-                />
-                <span>
-                  Draf ini bersifat internal. Balasan baru dikirim ke Brand
-                  setelah Anda meninjau payload dan menyetujui di Approval Gate.
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-1">
-              <Button
-                type="button"
-                variant="strokePrimary"
-                size="sm"
-                leftIcon={Save}
-                onClick={handleSaveInternalDraft}
-                className="min-h-11 px-5"
-              >
-                Simpan Draf Internal
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                rightIcon={ArrowRight}
-                isLoading={isSubmitting}
-                loadingText="Mengajukan..."
-                onClick={handleSubmitToApprovalGate}
-                className="min-h-11 px-5"
-              >
-                Ajukan ke Approval Gate
-              </Button>
-            </div>
-          </section>
         </div>
       </div>
     </CreatorWorkspaceLayout>

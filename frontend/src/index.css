@@ -74,6 +74,136 @@ body {
     fixed;
 }
 
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href] {
+  cursor: pointer;
+}
+
+/* Hide clunky native OS number input spin buttons when custom steppers are used */
+input[type="number"].no-spinner::-webkit-inner-spin-button,
+input[type="number"].no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"].no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Smooth staggered card fade-in on every page navigation */
+@keyframes cek-card-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-fade-enter header:not(.animate-pulse),
+.page-fade-enter section:not(.animate-pulse),
+.page-fade-enter .shadow-bento:not(.animate-pulse) {
+  animation: cek-card-fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-fade-enter header {
+  animation-delay: 0ms;
+}
+
+.page-fade-enter section:nth-of-type(1) {
+  animation-delay: 60ms;
+}
+
+.page-fade-enter section:nth-of-type(2) {
+  animation-delay: 120ms;
+}
+
+.page-fade-enter section:nth-of-type(3) {
+  animation-delay: 180ms;
+}
+
+.page-fade-enter section:nth-of-type(4) {
+  animation-delay: 230ms;
+}
+
+.page-fade-enter section:nth-of-type(5) {
+  animation-delay: 280ms;
+}
+
+/* Smooth glitch-free left-to-right clipPath wipe for all SVG line/area graphs */
+@keyframes cek-graph-reveal {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cek-gauge-arc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cek-sparkline-dot-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.graph-reveal-rect {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: cek-graph-reveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+
+.gauge-arc-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: cek-gauge-arc-draw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+}
+
+.sparkline-draw-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cek-sparkline-dot-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.88s forwards;
+}
+
+/* Avoid double-animating modals/overlays or nested dropdowns */
+.page-fade-enter [role="dialog"],
+.page-fade-enter [role="dialog"] *,
+.page-fade-enter [role="listbox"] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fade-enter header,
+  .page-fade-enter section,
+  .page-fade-enter .shadow-bento,
+  .graph-reveal-rect,
+  .gauge-arc-draw,
+  .sparkline-draw-dot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Lock 1-viewport dashboard height only on tall/wide desktops; allow natural page scroll on smaller laptops */
 @media (min-width: 1280px) and (min-height: 860px) {
   .workspace-lock-shell {

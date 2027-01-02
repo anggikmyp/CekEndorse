@@ -8,12 +8,12 @@ import {
 import { formatCharCount } from "../utils/offerValidation";
 
 /**
- * Main Offer Intake Form Card (Desktop & Mobile):
- * - Live 4.000 character counter (Consolas, tabular-nums)
- * - Soft-filled textarea (non-auto-open URLs)
- * - Optional Sumber Platform pill selector
- * - Safety notice box
- * - "Simpan Saja (Tanpa Analisis)" & "Simpan & Analisis Sekarang" actions
+ * Clean, aligned Offer Intake Form Card (Desktop & Mobile):
+ * - Zero triple-nested shadowed boxes
+ * - Soft blue-tinted textarea matching CekEndorse design tokens
+ * - Optional Asal Pesan pill selector
+ * - Calm hairlined safety note ("Perlindungan Pesan & Tautan")
+ * - "Analisis Saja" & "Simpan & Analisis" actions
  */
 export function OfferTextareaCard({
   rawText,
@@ -23,7 +23,7 @@ export function OfferTextareaCard({
   error,
   formAlert,
   submittingMode,
-  onSaveOnly,
+  onAnalyzeOnly,
   onSaveAndAnalyze,
 }) {
   const charCount = rawText.length;
@@ -39,22 +39,20 @@ export function OfferTextareaCard({
     <div className="flex-1 flex flex-col space-y-4 lg:space-y-0">
       <section
         aria-label="Form Isi Pesan Tawaran"
-        className="flex-1 rounded-[24px] border border-white/85 bg-bg-surface p-4 sm:p-5 lg:p-6 shadow-bento flex flex-col justify-between"
+        className="flex-1 rounded-3xl bg-white p-5 lg:p-6 shadow-bento flex flex-col justify-between gap-5"
       >
-        <div className="flex-1 flex flex-col space-y-4">
-          {/* Desktop Textarea Label & Live Counter Pill */}
-          <div className="hidden lg:flex items-center justify-between gap-3">
+        <div className="flex-1 flex flex-col gap-4">
+          {/* Desktop Textarea Label & Subtle Live Counter */}
+          <div className="hidden lg:flex items-baseline justify-between gap-3">
             <label
               htmlFor="offer-raw-text"
-              className="text-[15px] font-bold text-fg-primary"
+              className="text-[15px] font-bold tracking-[-0.01em] text-fg-primary"
             >
-              Isi Pesan Tawaran (Maks. 4.000 Karakter)
+              Pesan Tawaran dari Brand
             </label>
             <span
-              className={`rounded-full px-3 py-1 font-mono text-[12px] font-semibold tabular-nums ${
-                isOverLimit
-                  ? "bg-red-100 text-status-destructive"
-                  : "bg-bg-bento-tint text-brand-primary"
+              className={`text-[12px] font-medium tabular-nums ${
+                isOverLimit ? "font-semibold text-status-destructive" : "text-fg-muted"
               }`}
             >
               {formatCharCount(charCount)} /{" "}
@@ -70,21 +68,21 @@ export function OfferTextareaCard({
             />
           )}
 
-          {/* Soft-Filled Textarea (stretches to fill vertical space on desktop) */}
-          <div className="flex-1 flex flex-col space-y-1.5">
+          {/* Soft Blue-Tinted Textarea */}
+          <div className="flex-1 flex flex-col gap-1.5">
             <textarea
               id="offer-raw-text"
               name="rawText"
               value={rawText}
               onChange={(e) => onRawTextChange(e.target.value)}
               disabled={isSubmitting}
-              placeholder="Tempel pesan DM, WhatsApp, atau email tawaran endorse di sini (maks. 4.000 karakter)..."
-              aria-label="Isi pesan tawaran endorse"
+              placeholder="Tempel isi pesan dari DM, WhatsApp, atau email tawaran kerja sama di sini..."
+              aria-label="Pesan tawaran dari brand"
               aria-invalid={Boolean(error || isOverLimit)}
-              className={`w-full flex-1 min-h-[210px] lg:min-h-[300px] resize-none lg:resize-y rounded-2xl p-3.5 lg:p-4 text-[14.5px] leading-relaxed text-fg-primary placeholder:text-slate-400 outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
+              className={`w-full flex-1 min-h-[210px] lg:min-h-[280px] resize-none lg:resize-y rounded-2xl p-4 text-[14px] leading-relaxed text-fg-primary placeholder:text-slate-400 outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
                 error || isOverLimit
                   ? "bg-red-50/85 ring-1 ring-red-300"
-                  : "bg-transparent lg:bg-bg-subtle focus:bg-bg-surface focus:ring-2 focus:ring-brand-primary/20"
+                  : "bg-brand-primary/6 focus:bg-white focus:ring-2 focus:ring-brand-primary/25"
               }`}
             />
             {error && (
@@ -95,9 +93,9 @@ export function OfferTextareaCard({
           </div>
 
           {/* Optional Source Platform Pills */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-[12.5px] lg:text-[13px] font-semibold text-fg-primary mr-1">
-              Sumber Platform (Opsional):
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[12.5px] lg:text-[13px] font-semibold text-fg-secondary mr-1">
+              Asal Pesan (Opsional):
             </span>
             {OFFER_SOURCE_PLATFORMS.map((platform) => {
               const isSelected = sourcePlatform === platform;
@@ -108,10 +106,10 @@ export function OfferTextareaCard({
                   disabled={isSubmitting}
                   aria-pressed={isSelected}
                   onClick={() => handlePlatformClick(platform)}
-                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold shadow-btn transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold shadow-btn transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed ${
                     isSelected
                       ? "bg-brand-primary text-white"
-                      : "bg-bg-surface text-fg-secondary hover:bg-bg-subtle hover:text-fg-primary"
+                      : "bg-white text-fg-secondary hover:text-brand-primary"
                   }`}
                 >
                   {platform}
@@ -119,60 +117,70 @@ export function OfferTextareaCard({
               );
             })}
           </div>
+        </div>
 
-          {/* Desktop Safety Banner (inside card) */}
-          <div className="hidden lg:flex items-center gap-3.5 rounded-2xl bg-bg-subtle px-4 py-3.5 shadow-bento">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg-bento-tint text-brand-primary">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <div>
+        {/* Clean Hairlined Footer: Safety Notice + Desktop Actions */}
+        <div className="hidden lg:flex flex-col gap-4 border-t border-border-default/60 pt-4">
+          <div className="flex items-start gap-2.5">
+            <ShieldCheck
+              className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary"
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
               <p className="text-[13px] font-bold text-fg-primary">
-                Perlindungan URL &amp; Prompt Injection Aktif
+                Perlindungan Pesan &amp; Tautan
               </p>
-              <p className="text-[12.5px] text-fg-muted">
-                URL di dalam teks tawaran diperlakukan sebagai teks biasa dan
-                tidak pernah dibuka otomatis oleh sistem.
+              <p className="mt-0.5 text-[12.5px] leading-relaxed text-fg-secondary">
+                Tautan dalam pesan brand tidak akan dibuka secara otomatis.
+                Semua isi pesan hanya digunakan untuk membantu pemeriksaan
+                tawaran, bukan untuk menjalankan perintah di dalamnya.
               </p>
             </div>
           </div>
-        </div>
 
-        {/* Desktop Action Row */}
-        <div className="hidden lg:flex items-center justify-end gap-3 pt-6">
-          <Button
-            type="button"
-            variant="strokePrimary"
-            isLoading={submittingMode === "saveOnly"}
-            loadingText="Menyimpan..."
-            disabled={isSubmitting}
-            onClick={onSaveOnly}
-          >
-            Simpan Saja (Tanpa Analisis)
-          </Button>
+          <div className="flex items-center justify-end gap-3">
+            <Button
+              type="button"
+              variant="strokePrimary"
+              isLoading={submittingMode === "analyzeOnly"}
+              loadingText="Menganalisis..."
+              disabled={isSubmitting}
+              onClick={onAnalyzeOnly}
+            >
+              Analisis Saja
+            </Button>
 
-          <Button
-            type="button"
-            variant="primary"
-            isLoading={submittingMode === "analyze"}
-            loadingText="Menyimpan & Menganalisis..."
-            disabled={isSubmitting}
-            rightIcon={ArrowRight}
-            onClick={onSaveAndAnalyze}
-          >
-            Simpan &amp; Analisis Sekarang
-          </Button>
+            <Button
+              type="button"
+              variant="primary"
+              isLoading={submittingMode === "analyze"}
+              loadingText="Menyimpan & Menganalisis..."
+              disabled={isSubmitting}
+              rightIcon={ArrowRight}
+              onClick={onSaveAndAnalyze}
+            >
+              Simpan &amp; Analisis
+            </Button>
+          </div>
         </div>
       </section>
 
-      {/* Mobile Safety Notice Card (separate card per mobile PDF reference) */}
-      <div className="lg:hidden rounded-[24px] bg-white/95 px-5 py-4 shadow-bento">
-        <p className="text-[14.5px] font-bold text-fg-primary">
-          URL tidak dibuka otomatis
-        </p>
-        <p className="mt-1 text-[13px] text-fg-secondary leading-5">
-          Tautan dalam pesan ditampilkan sebagai teks biasa agar aman dari
-          phishing.
-        </p>
+      {/* Mobile Safety Notice Card */}
+      <div className="lg:hidden rounded-3xl bg-white px-5 py-4 shadow-bento flex items-start gap-3">
+        <ShieldCheck
+          className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary"
+          aria-hidden="true"
+        />
+        <div>
+          <p className="text-[14px] font-bold text-fg-primary">
+            Perlindungan Pesan &amp; Tautan
+          </p>
+          <p className="mt-0.5 text-[12.5px] text-fg-secondary leading-relaxed">
+            Tautan dalam pesan brand tidak akan dibuka secara otomatis. Semua
+            isi pesan hanya digunakan untuk membantu pemeriksaan tawaran, bukan
+            untuk menjalankan perintah di dalamnya.
+          </p>
+        </div>
       </div>
 
       {/* Mobile Action Buttons */}
@@ -186,19 +194,19 @@ export function OfferTextareaCard({
           disabled={isSubmitting}
           onClick={onSaveAndAnalyze}
         >
-          Simpan &amp; Analisis Sekarang
+          Simpan &amp; Analisis
         </Button>
 
         <Button
           type="button"
           variant="strokePrimary"
           fullWidth
-          isLoading={submittingMode === "saveOnly"}
-          loadingText="Menyimpan..."
+          isLoading={submittingMode === "analyzeOnly"}
+          loadingText="Menganalisis..."
           disabled={isSubmitting}
-          onClick={onSaveOnly}
+          onClick={onAnalyzeOnly}
         >
-          Simpan Saja (Tanpa Analisis)
+          Analisis Saja
         </Button>
       </div>
     </div>

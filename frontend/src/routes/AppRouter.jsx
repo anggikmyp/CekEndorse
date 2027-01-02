@@ -13,6 +13,7 @@ import { AgentPlanDraftPage } from "@/pages/creator/AgentPlanDraftPage";
 import { ApprovalDetailPage } from "@/pages/creator/ApprovalDetailPage";
 import { ApprovalQueuePage } from "@/pages/creator/ApprovalQueuePage";
 import { CreatorDashboardPage } from "@/pages/creator/CreatorDashboardPage";
+import { CreatorProfilePage } from "@/pages/creator/CreatorProfilePage";
 import { DealDetailPage } from "@/pages/creator/DealDetailPage";
 import { DealsListPage } from "@/pages/creator/DealsListPage";
 import { OfferDetailPage } from "@/pages/creator/OfferDetailPage";
@@ -148,6 +149,14 @@ export function AppRouter() {
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
                 <PrivacyPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/creator/profile"
+            element={
+              <ProtectedRoute allowedRoles={["creator"]}>
+                <CreatorProfilePage />
               </ProtectedRoute>
             }
           />

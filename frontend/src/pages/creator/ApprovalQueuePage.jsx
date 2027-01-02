@@ -11,14 +11,34 @@ import { ApiClientError } from "@/lib/apiClient";
 
 const FILTER_TABS = [
   { id: "all", label: "Semua" },
-  { id: "pending", label: "Pending" },
-  { id: "approved", label: "Approved" },
-  { id: "executing", label: "Executing" },
-  { id: "succeeded", label: "Succeeded" },
-  { id: "rejected", label: "Rejected" },
-  { id: "failed", label: "Failed" },
-  { id: "expired", label: "Expired" },
+  { id: "pending", label: "Menunggu" },
+  { id: "approved", label: "Disetujui" },
+  { id: "executing", label: "Diproses" },
+  { id: "succeeded", label: "Berhasil" },
+  { id: "rejected", label: "Ditolak" },
+  { id: "failed", label: "Gagal" },
+  { id: "expired", label: "Kedaluwarsa" },
 ];
+
+const FRIENDLY_STATUS_LABELS = {
+  pending: "Menunggu",
+  approved: "Disetujui",
+  executing: "Diproses",
+  succeeded: "Berhasil",
+  rejected: "Ditolak",
+  failed: "Gagal",
+  expired: "Kedaluwarsa",
+};
+
+function formatFriendlyApprovalText(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/\s*\(?APR-\d{4}-\d+\)?/gi, "")
+    .replace(/Terkonfirmasi terkirim oleh backend/gi, "Balasan berhasil terkirim")
+    .replace(/oleh backend/gi, "oleh sistem")
+    .replace(/payload/gi, "isi balasan")
+    .replace(/timeout server/gi, "gangguan koneksi");
+}
 
 export function ApprovalQueuePage() {
   const [searchParams] = useSearchParams();
@@ -45,7 +65,7 @@ export function ApprovalQueuePage() {
         setLoadError(
           error instanceof ApiClientError
             ? error.message
-            : "Gagal memuat daftar Approval Gate.",
+            : "Gagal memuat daftar persetujuan.",
         );
       })
       .finally(() => {
@@ -68,57 +88,59 @@ export function ApprovalQueuePage() {
   return (
     <CreatorWorkspaceLayout>
       <div className="flex-1 flex flex-col">
-        {/* Header aligned with Dashboard & Offer List */}
-        <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-4 py-3 sm:px-5 lg:px-6 shadow-bento shrink-0">
+        {/* Consistent CekEndorse Bento Header */}
+        <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-4.5 shadow-bento shrink-0">
           {/* Mobile Header */}
           <div className="flex items-center justify-between gap-2 lg:hidden">
-            <h1 className="text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-              Approval Queue
+            <h1 className="text-[19px] sm:text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+              Daftar Persetujuan
             </h1>
             <Link
               to="/creator/approvals/draft"
               className="inline-flex items-center gap-1 rounded-full bg-brand-primary px-3.5 py-2 text-[12px] font-semibold text-white shadow-btn hover:bg-blue-700 transition-colors"
             >
               <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Draf</span>
+              <span>Buat Draf</span>
             </Link>
           </div>
 
           {/* Desktop Header */}
           <div className="hidden lg:flex items-center justify-between gap-5">
             <div className="min-w-0">
-              <h1 className="text-[24px] xl:text-[26px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
-                Approval Queue (7 Status Wajib)
+              <h1 className="text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+                Daftar Persetujuan
               </h1>
-              <p className="mt-0.5 text-[13.5px] text-fg-muted">
-                Gerbang kendali manual atas seluruh aksi eksternal. Status selalu
-                mengikuti hasil aktual backend (non-optimistik).
+              <p className="mt-1 text-[13px] xl:text-[13.5px] text-fg-muted leading-snug">
+                Semua balasan dan tindakan penting hanya akan dijalankan setelah
+                Anda menyetujuinya di sini.
               </p>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
-              <Link to="/creator/approvals/draft">
-                <Button
-                  variant="strokePrimary"
-                  leftIcon={FilePenLine}
-                  className="min-h-11 py-2 px-5 text-[13.5px]"
-                >
-                  Rencana &amp; Draf Balasan
-                </Button>
+              <Link
+                to="/creator/approvals/draft"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-brand-primary bg-white px-4 text-[13px] font-semibold text-brand-primary shadow-btn transition-colors duration-200 hover:bg-brand-primary/8"
+              >
+                <FilePenLine className="h-4 w-4" aria-hidden="true" />
+                <span>Buat Draf Balasan</span>
               </Link>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-4 py-2.5 text-[13px] font-semibold text-white shadow-btn">
+              <span className="inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-primary px-4 text-[13px] font-semibold text-white shadow-btn">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>Manual Approval Gate Aktif</span>
+                <span>Persetujuan Manual Aktif</span>
               </span>
 
               <Link
                 to="/creator/approvals"
-                title="Notifikasi Approval"
-                aria-label="Notifikasi Approval"
+                title="Daftar Persetujuan"
+                aria-label="Daftar Persetujuan"
                 className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
               >
-                <Bell className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
+                <Bell
+                  className="h-[19px] w-[19px]"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
                 {pendingCount > 0 && (
                   <span
                     aria-hidden="true"
@@ -135,7 +157,7 @@ export function ApprovalQueuePage() {
           <div className="rounded-3xl bg-bg-surface p-6 shadow-bento flex flex-wrap items-center justify-between gap-4">
             <InlineAlert
               tone="error"
-              title="Gagal memuat Approval Queue"
+              title="Daftar persetujuan belum dapat dimuat"
               message={loadError}
             />
             <Button
@@ -154,23 +176,23 @@ export function ApprovalQueuePage() {
             </Button>
           </div>
         ) : isLoading ? (
-          <div className="rounded-3xl bg-bg-surface p-6 shadow-bento space-y-3 animate-pulse">
+          <div className="flex-1 rounded-[28px] bg-bg-surface p-6 shadow-bento space-y-3 animate-pulse">
             {Array.from({ length: 5 }).map((_, idx) => (
-              <div key={idx} className="h-16 rounded-2xl bg-brand-primary/6" />
+              <div key={idx} className="h-14 rounded-2xl bg-brand-primary/6" />
             ))}
           </div>
         ) : (
           <>
-            {/* Mobile Stacked Cards matching reference PNG */}
+            {/* Mobile Stacked Cards */}
             <div className="lg:hidden space-y-3.5 pb-8">
               {filteredItems.length === 0 ? (
                 <div className="rounded-3xl bg-bg-surface p-6 text-center shadow-bento space-y-2">
                   <p className="text-[15px] font-bold text-fg-primary">
-                    Belum ada antrean approval
+                    Belum ada yang menunggu persetujuan
                   </p>
                   <p className="text-[12.5px] text-fg-muted">
-                    Susun draf balasan terlebih dahulu sebelum mengajukan ke
-                    Approval Gate.
+                    Buat draf balasan terlebih dahulu untuk meninjau dan
+                    menyetujuinya di sini.
                   </p>
                 </div>
               ) : (
@@ -178,6 +200,8 @@ export function ApprovalQueuePage() {
                   const meta =
                     APPROVAL_STATUS_META[item.status] ||
                     APPROVAL_STATUS_META.pending;
+                  const statusLabel =
+                    FRIENDLY_STATUS_LABELS[item.status] || meta.mobileLabel;
                   const isFailed = item.status === "failed";
                   const isPending = item.status === "pending";
 
@@ -186,7 +210,7 @@ export function ApprovalQueuePage() {
                       key={item.id}
                       className={`rounded-3xl p-4 shadow-bento space-y-3 ${
                         isFailed
-                          ? "bg-red-50/95 ring-1 ring-inset ring-red-200"
+                          ? "bg-red-100/70 ring-1 ring-inset ring-red-300/80"
                           : "bg-bg-surface"
                       }`}
                     >
@@ -199,15 +223,15 @@ export function ApprovalQueuePage() {
                             className={`mt-0.5 text-[12.5px] leading-snug ${
                               isFailed
                                 ? "text-status-destructive font-medium"
-                                : "text-fg-muted"
+                                : "text-fg-secondary"
                             }`}
                           >
-                            {item.mobileSummary}
+                            {formatFriendlyApprovalText(item.mobileSummary)}
                           </p>
                         </div>
                         <StatusBadge
                           tone={meta.tone}
-                          label={meta.mobileLabel}
+                          label={statusLabel}
                           className="shrink-0"
                         />
                       </div>
@@ -216,13 +240,11 @@ export function ApprovalQueuePage() {
                         to={`/creator/approvals/${encodeURIComponent(item.id)}`}
                         className={`flex w-full items-center justify-center rounded-full py-2.5 text-[13px] font-semibold shadow-btn transition-colors ${
                           isPending
-                            ? "bg-brand-primary text-white hover:bg-blue-700"
-                            : "bg-brand-primary/8 text-brand-primary hover:bg-brand-primary/14"
+                            ? "bg-brand-primary text-white hover:bg-brand-primary/90"
+                            : "bg-white text-brand-primary hover:bg-blue-50/70"
                         }`}
                       >
-                        {isPending
-                          ? "Tinjau Payload & Setujui"
-                          : "Lihat Detail Payload"}
+                        {isPending ? "Tinjau & Setujui" : "Lihat Detail"}
                       </Link>
                     </article>
                   );
@@ -230,16 +252,16 @@ export function ApprovalQueuePage() {
               )}
             </div>
 
-            {/* Desktop White Bento Card with 7-Status Rows */}
+            {/* Desktop Clean Aligned Bento Table Card */}
             <section
-              aria-label="Daftar Antrean Approval Gate"
-              className="hidden lg:flex flex-1 flex-col rounded-[28px] bg-bg-surface p-6 shadow-bento gap-4"
+              aria-label="Daftar Persetujuan"
+              className="hidden lg:flex flex-1 flex-col rounded-[28px] bg-bg-surface p-6 xl:p-7 shadow-bento"
             >
               {/* Status Filter Pills */}
               <div
                 role="tablist"
-                aria-label="Filter status approval"
-                className="flex flex-wrap items-center gap-2"
+                aria-label="Saring berdasarkan status persetujuan"
+                className="flex flex-wrap items-center gap-1.5 border-b border-border-default/60 pb-4"
               >
                 {FILTER_TABS.map((tab) => {
                   const isActive = activeFilter === tab.id;
@@ -254,10 +276,10 @@ export function ApprovalQueuePage() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveFilter(tab.id)}
-                      className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold shadow-btn transition-all cursor-pointer tabular-nums ${
+                      className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold shadow-btn transition-colors duration-200 tabular-nums ${
                         isActive
                           ? "bg-brand-primary text-white"
-                          : "bg-bg-surface text-fg-secondary hover:bg-bg-subtle hover:text-fg-primary"
+                          : "bg-white text-fg-secondary hover:text-brand-primary"
                       }`}
                     >
                       {tab.label} ({count})
@@ -266,64 +288,87 @@ export function ApprovalQueuePage() {
                 })}
               </div>
 
+              {/* Aligned 3-Column Header */}
+              <div className="grid grid-cols-[minmax(0,1fr)_168px_152px] items-center gap-4 border-b border-border-default/60 px-3 py-3 text-[11.5px] font-semibold uppercase tracking-wider text-fg-muted">
+                <span>Tindakan &amp; Ringkasan</span>
+                <span className="text-center">Status</span>
+                <span className="text-center">Aksi</span>
+              </div>
+
               {filteredItems.length === 0 ? (
-                <div className="flex-1 flex flex-col items-center justify-center rounded-2xl bg-brand-primary/4 px-6 py-12 text-center space-y-2">
+                <div className="flex-1 flex flex-col items-center justify-center px-6 py-14 text-center">
                   <p className="text-[15px] font-bold text-fg-primary">
-                    Tidak ada approval pada status ini
+                    Tidak ada daftar pada status ini
                   </p>
-                  <p className="text-[13px] text-fg-muted">
-                    Pilih filter lain atau buat draf balasan baru untuk diajukan
-                    ke Approval Gate.
+                  <p className="mt-1 text-[13px] text-fg-muted">
+                    Pilih filter lain atau buat draf balasan baru untuk ditinjau
+                    di sini.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-2.5">
+                <div className="divide-y divide-border-default/60">
                   {filteredItems.map((item) => {
                     const meta =
                       APPROVAL_STATUS_META[item.status] ||
                       APPROVAL_STATUS_META.pending;
+                    const statusLabel =
+                      FRIENDLY_STATUS_LABELS[item.status] || meta.label;
                     const isFailed = item.status === "failed";
                     const isPending = item.status === "pending";
 
                     return (
                       <div
                         key={item.id}
-                        className={`flex items-center justify-between gap-4 rounded-2xl px-5 py-3.5 transition-colors ${
+                        className={`grid grid-cols-[minmax(0,1fr)_168px_152px] items-center gap-4 px-3 py-4 transition-colors ${
                           isFailed
-                            ? "bg-red-50/90 ring-1 ring-inset ring-red-200 hover:bg-red-50"
-                            : "bg-brand-primary/6 hover:bg-brand-primary/10"
+                            ? "my-1.5 rounded-2xl bg-red-100/70 ring-1 ring-inset ring-red-300/80"
+                            : "hover:bg-brand-primary/4"
                         }`}
                       >
                         <Link
                           to={`/creator/approvals/${encodeURIComponent(item.id)}`}
-                          className="group min-w-0 flex-1"
+                          className="group min-w-0"
                         >
-                          <p className="truncate text-[14.5px] font-bold text-fg-primary group-hover:text-brand-primary transition-colors">
+                          <p
+                            className={`truncate text-[14px] font-bold transition-colors ${
+                              isFailed
+                                ? "text-status-destructive"
+                                : "text-fg-primary group-hover:text-brand-primary"
+                            }`}
+                          >
                             {item.actionTitle}
                           </p>
                           <p
                             className={`mt-0.5 truncate text-[12.5px] tabular-nums ${
                               isFailed
-                                ? "text-status-destructive font-medium"
-                                : "text-fg-muted"
+                                ? "text-status-destructive/90 font-medium"
+                                : "text-fg-secondary"
                             }`}
                           >
-                            {item.impactSummary}
+                            {formatFriendlyApprovalText(item.impactSummary)}
                           </p>
                         </Link>
 
-                        <div className="flex items-center gap-3 shrink-0">
-                          <StatusBadge tone={meta.tone} label={meta.label} />
+                        {/* Uniform Centered Status Badge */}
+                        <div className="flex justify-center">
+                          <StatusBadge
+                            tone={meta.tone}
+                            label={statusLabel}
+                            className="w-full justify-center"
+                          />
+                        </div>
 
+                        {/* Uniform Centered Action Button */}
+                        <div className="flex justify-center">
                           <Link
                             to={`/creator/approvals/${encodeURIComponent(item.id)}`}
-                            className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-[12.5px] font-semibold shadow-btn transition-colors ${
+                            className={`inline-flex w-full items-center justify-center rounded-full px-4 py-2 text-[12.5px] font-semibold shadow-btn transition-colors duration-200 ${
                               isPending
-                                ? "bg-brand-primary text-white hover:bg-blue-700"
-                                : "bg-bg-surface text-fg-primary hover:bg-blue-50/70 hover:text-brand-primary"
+                                ? "bg-brand-primary text-white hover:bg-brand-primary/90"
+                                : "bg-white text-fg-primary hover:text-brand-primary"
                             }`}
                           >
-                            {isPending ? "Tinjau Payload" : "Detail"}
+                            {isPending ? "Tinjau & Setujui" : "Lihat Detail"}
                           </Link>
                         </div>
                       </div>

@@ -87,10 +87,16 @@ export function CreatorDesktopRail() {
           </button>
 
           <NavLink
-            to="/creator/privacy"
+            to="/creator/profile"
             title={profile?.displayName || "Profil Creator"}
             aria-label="Profil Creator"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-bg-bento-tint text-[13px] font-bold text-brand-primary hover:bg-blue-200/70 transition-colors"
+            className={({ isActive }) =>
+              `flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-bold transition-colors ${
+                isActive
+                  ? "bg-brand-primary text-white shadow-btn"
+                  : "bg-bg-bento-tint text-brand-primary hover:bg-blue-200/70"
+              }`
+            }
           >
             {initials}
           </NavLink>

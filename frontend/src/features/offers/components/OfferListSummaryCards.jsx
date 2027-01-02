@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { AnimatedNumber } from "@/components/ui/AnimatedRupiah";
 
 function toDateKey(rawDate) {
   if (!rawDate) return null;
@@ -62,8 +63,10 @@ function buildSparklineGeometry(series) {
 }
 
 function SmoothSparkline({ id, geometry, stroke, fill }) {
+  const clipId = `${id}-clip`;
   return (
     <svg
+      key={geometry.curvePath}
       viewBox="0 0 180 68"
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -75,17 +78,28 @@ function SmoothSparkline({ id, geometry, stroke, fill }) {
           <stop offset="85%" stopColor={fill} stopOpacity="0.05" />
           <stop offset="100%" stopColor={fill} stopOpacity="0" />
         </linearGradient>
+        <clipPath id={clipId}>
+          <rect
+            x="0"
+            y="-4"
+            width="184"
+            height="76"
+            className="graph-reveal-rect"
+          />
+        </clipPath>
       </defs>
-      <path d={geometry.areaPath} fill={`url(#${id})`} />
-      <path
-        d={geometry.curvePath}
-        fill="none"
-        stroke={stroke}
-        strokeWidth="2.5"
-        vectorEffect="non-scaling-stroke"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <g clipPath={`url(#${clipId})`}>
+        <path d={geometry.areaPath} fill={`url(#${id})`} />
+        <path
+          d={geometry.curvePath}
+          fill="none"
+          stroke={stroke}
+          strokeWidth="2.5"
+          vectorEffect="non-scaling-stroke"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
       <circle
         cx={geometry.endPoint.x}
         cy={geometry.endPoint.y}
@@ -93,6 +107,7 @@ function SmoothSparkline({ id, geometry, stroke, fill }) {
         fill={stroke}
         stroke="rgba(255,255,255,0.5)"
         strokeWidth="2"
+        className="sparkline-draw-dot"
       />
     </svg>
   );
@@ -222,7 +237,7 @@ export function OfferListSummaryCards({
               {card.label}
             </p>
             <p className="mt-1.5 [@media(min-width:1280px)_and_(min-height:860px)]:mt-2.5 text-[26px] [@media(min-width:1280px)_and_(min-height:860px)]:text-[34px] font-bold tracking-[-0.025em] text-white tabular-nums leading-none">
-              {card.value}
+              <AnimatedNumber value={card.value} />
             </p>
           </div>
 

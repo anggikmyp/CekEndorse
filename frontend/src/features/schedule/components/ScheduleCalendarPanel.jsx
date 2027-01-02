@@ -27,12 +27,7 @@ function getDateCircleClasses(item, isSelected) {
 }
 
 /**
- * Left Column (7 cols Desktop) & Top Strip (Mobile) — Blue Gradient Calendar Card:
- * Matches reference PNG:
- * - Header: "Kalender Tayang · Desember 2026" + "WIB (UTC+7)" pill
- * - Frosted weekday bar (SEN..MIN) + circular date indicators
- * - Slot Terjadwal Desember (WIB) translucent rows (amber highlight on conflict)
- * - Legend footer
+ * Left Column (7 cols Desktop) & Top Strip (Mobile) — Blue Gradient Calendar Card.
  */
 export function ScheduleCalendarPanel({
   schedule,
@@ -40,17 +35,21 @@ export function ScheduleCalendarPanel({
   onSelectDay,
 }) {
   const {
-    monthLabel = "Kalender Tayang · Desember 2026",
+    monthLabel = "Desember 2026",
     mobileMonthLabel = "Desember 2026 · 1 Bentrok",
-    timezoneLabel = "WIB (UTC+7)",
     gridDays = [],
     slotRows = [],
     mobileStrip = [],
   } = schedule || {};
 
+  const cleanMonthTitle = String(monthLabel).replace(
+    /^Kalender Tayang\s*·\s*/i,
+    "",
+  );
+
   return (
     <section
-      aria-label="Kalender Tayang WIB"
+      aria-label="Kalender Tayang"
       className="rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] p-5 lg:p-6 text-white shadow-bento flex flex-col justify-between h-full gap-5"
     >
       {/* Mobile Compact 5-Day Strip */}
@@ -65,7 +64,7 @@ export function ScheduleCalendarPanel({
               key={item.day}
               type="button"
               onClick={() => onSelectDay?.(item.day)}
-              className={`flex h-11 w-11 items-center justify-center rounded-full text-[14px] tabular-nums transition-all cursor-pointer ${getDateCircleClasses(
+              className={`flex h-11 w-11 items-center justify-center rounded-full text-[14px] tabular-nums transition-all ${getDateCircleClasses(
                 item,
                 selectedDay === item.day,
               )}`}
@@ -76,25 +75,25 @@ export function ScheduleCalendarPanel({
         </div>
       </div>
 
-      {/* Desktop Full Blue Calendar + Slot List */}
+      {/* Desktop Full Blue Calendar + Clean Hairlined Agenda List */}
       <div className="hidden lg:flex lg:flex-col lg:justify-between lg:h-full gap-6">
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Calendar Header */}
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[18px] xl:text-[20px] font-bold tracking-[-0.015em] text-white">
-              {monthLabel}
+            <h2 className="text-[18px] xl:text-[19px] font-bold tracking-[-0.015em] text-white">
+              {cleanMonthTitle}
             </h2>
-            <span className="rounded-full bg-white/18 px-3 py-1 text-[11.5px] font-semibold text-white tabular-nums">
-              {timezoneLabel}
+            <span className="rounded-full bg-white/15 px-3 py-1 text-[11.5px] font-semibold text-white">
+              WIB
             </span>
           </div>
 
-          {/* Weekday Pill Strip */}
-          <div className="grid grid-cols-7 rounded-full bg-white/12 ring-1 ring-inset ring-white/20 px-2 py-2 text-center">
+          {/* Weekday Strip */}
+          <div className="grid grid-cols-7 border-y border-white/15 py-2 text-center">
             {WEEKDAYS.map((wd) => (
               <span
                 key={wd}
-                className="text-[11px] font-semibold tracking-wider text-white/85"
+                className="text-[11px] font-semibold tracking-wider text-white/80"
               >
                 {wd}
               </span>
@@ -102,7 +101,7 @@ export function ScheduleCalendarPanel({
           </div>
 
           {/* Circular Date Grid */}
-          <div className="grid grid-cols-7 gap-y-4 text-center">
+          <div className="grid grid-cols-7 gap-y-3 text-center">
             {gridDays.map((item, idx) => (
               <div
                 key={`${item.day}-${idx}`}
@@ -111,7 +110,7 @@ export function ScheduleCalendarPanel({
                 <button
                   type="button"
                   onClick={() => onSelectDay?.(item.day)}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full text-[13.5px] tabular-nums transition-all cursor-pointer ${getDateCircleClasses(
+                  className={`flex h-9 w-9 xl:h-10 xl:w-10 items-center justify-center rounded-full text-[13.5px] tabular-nums transition-all ${getDateCircleClasses(
                     item,
                     selectedDay === item.day && item.type !== "today",
                   )}`}
@@ -123,59 +122,57 @@ export function ScheduleCalendarPanel({
           </div>
         </div>
 
-        {/* Bottom Scheduled Slots + Legend */}
-        <div className="space-y-4">
-          <div className="space-y-2.5">
-            <p className="text-[13px] font-bold text-white/95">
-              Slot Terjadwal Desember (WIB)
+        {/* Bottom Agenda List + Legend */}
+        <div className="space-y-3.5 border-t border-white/15 pt-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[13px] font-bold text-white">
+              Agenda Bulan Ini
             </p>
+            <div className="flex flex-wrap items-center gap-3.5 text-[11.5px] font-medium text-white/85">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-white" />
+                <span>Hari ini</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-amber-300" />
+                <span>Bentrok</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-300" />
+                <span>Tanggal kosong</span>
+              </span>
+            </div>
+          </div>
 
-            {slotRows.length === 0 ? (
-              <div className="rounded-2xl bg-white/12 px-4 py-3 text-[12.5px] text-white/80">
-                Belum ada slot jadwal tayang bulan ini.
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {slotRows.map((row) => (
-                  <button
-                    key={row.id}
-                    type="button"
-                    onClick={() => onSelectDay?.(row.day)}
-                    className={`w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left text-[13px] transition-colors cursor-pointer ${
-                      row.isConflict
-                        ? "bg-amber-400/22 text-amber-100 ring-1 ring-inset ring-amber-300/75 hover:bg-amber-400/30"
-                        : "bg-white/12 text-white ring-1 ring-inset ring-white/20 hover:bg-white/20"
+          {slotRows.length === 0 ? (
+            <p className="text-[12.5px] text-white/80">
+              Belum ada jadwal tayang yang tercatat bulan ini.
+            </p>
+          ) : (
+            <div className="divide-y divide-white/15">
+              {slotRows.map((row) => (
+                <button
+                  key={row.id}
+                  type="button"
+                  onClick={() => onSelectDay?.(row.day)}
+                  className={`w-full flex items-center justify-between gap-3 py-2.5 text-left text-[13px] transition-colors ${
+                    row.isConflict
+                      ? "my-1 rounded-2xl bg-amber-400/22 px-3.5 text-amber-100 ring-1 ring-inset ring-amber-300/75 hover:bg-amber-400/30"
+                      : "px-1 text-white hover:text-white/80"
+                  }`}
+                >
+                  <span className="truncate font-semibold">{row.label}</span>
+                  <span
+                    className={`shrink-0 text-[12px] font-bold tabular-nums ${
+                      row.isConflict ? "text-amber-200" : "text-white/85"
                     }`}
                   >
-                    <span className="truncate font-semibold">{row.label}</span>
-                    <span
-                      className={`shrink-0 text-[12px] font-bold tabular-nums ${
-                        row.isConflict ? "text-amber-200" : "text-white/90"
-                      }`}
-                    >
-                      {row.rightLabel}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Legend */}
-          <div className="flex flex-wrap items-center gap-4 pt-1 text-[12px] font-medium text-white/90">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-white" />
-              <span>Hari ini (22 Des)</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-              <span>Bentrok (26 Des)</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-              <span>Alternatif Kosong</span>
-            </span>
-          </div>
+                    {row.rightLabel}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

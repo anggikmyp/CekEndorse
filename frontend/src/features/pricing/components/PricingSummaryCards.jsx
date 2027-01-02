@@ -1,13 +1,15 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { AnimatedRupiah } from "@/components/ui/AnimatedRupiah";
 import { Button } from "@/components/ui/Button";
 import { formatRupiah } from "@/features/dashboard/utils/dashboardMetrics";
-import { CONTENT_TYPE_OPTIONS, EXCLUSIVITY_OPTIONS } from "../services/pricingMock";
+import {
+  CONTENT_TYPE_OPTIONS,
+  EXCLUSIVITY_OPTIONS,
+} from "../services/pricingMock";
 
 function getContentLabel(type) {
-  return (
-    CONTENT_TYPE_OPTIONS.find((c) => c.value === type)?.label || "Konten"
-  );
+  return CONTENT_TYPE_OPTIONS.find((c) => c.value === type)?.label || "Konten";
 }
 
 function getExclusivityLabel(fee) {
@@ -18,8 +20,8 @@ function getExclusivityLabel(fee) {
 
 /**
  * Right Column (5 cols Desktop) & Top/Middle Stack (Mobile):
- * 1. Blue-gradient Total Rekomendasi Harga card with offered budget comparison bar
- * 2. Blue-gradient (Desktop) / White (Mobile) Rincian Komponen Harga card + CTA to Approval/Draft Reply
+ * 1. Blue-gradient Perkiraan Harga yang Disarankan hero card with comparison bar
+ * 2. Clean White Rincian Perhitungan card with hairlined rows + CTA to Draft Reply
  */
 export function PricingSummaryCards({ result, form }) {
   const recommendedTotal = result?.recommendedTotal ?? 0;
@@ -29,15 +31,18 @@ export function PricingSummaryCards({ result, form }) {
 
   const progressPct =
     recommendedTotal > 0
-      ? Math.min(100, Math.max(8, Math.round((offeredBudget / recommendedTotal) * 100)))
+      ? Math.min(
+          100,
+          Math.max(8, Math.round((offeredBudget / recommendedTotal) * 100)),
+        )
       : 100;
 
   const comparisonLabel =
     offeredBudget > 0 && delta > 0
-      ? `Tawaran ${deltaPct}% di bawah rekomendasi`
+      ? `${Math.abs(deltaPct)}% di bawah saran`
       : offeredBudget > 0 && delta < 0
-        ? `Tawaran +${Math.abs(deltaPct)}% di atas rekomendasi`
-        : "Sesuai rekomendasi";
+        ? `+${Math.abs(deltaPct)}% di atas saran`
+        : "Sesuai saran";
 
   const contentLabel = getContentLabel(form.contentType);
   const exclusivityShort = getExclusivityLabel(form.exclusivityFee);
@@ -51,7 +56,7 @@ export function PricingSummaryCards({ result, form }) {
     },
     {
       key: "usage",
-      label: `Hak Pakai Iklan Berbayar (${result?.usageRightsLabel || "Organik"})`,
+      label: `Hak Pakai (${result?.usageRightsLabel || "Organik"})`,
       value:
         (result?.usageRightsFee ?? 0) > 0
           ? formatRupiah(result.usageRightsFee)
@@ -60,7 +65,7 @@ export function PricingSummaryCards({ result, form }) {
     },
     {
       key: "exclusivity",
-      label: `Eksklusivitas Kategori (${exclusivityShort})`,
+      label: `Larangan Kompetitor (${exclusivityShort})`,
       value:
         (result?.exclusivityFee ?? 0) > 0
           ? formatRupiah(result.exclusivityFee)
@@ -69,7 +74,7 @@ export function PricingSummaryCards({ result, form }) {
     },
     {
       key: "revisions",
-      label: `Batas Revisi (Maks. ${result?.includedRevisions ?? form.includedRevisions}x Minor)`,
+      label: `Batas Revisi (Maks. ${result?.includedRevisions ?? form.includedRevisions}x)`,
       value:
         (result?.extraRevisionFee ?? 0) > 0
           ? `+${formatRupiah(result.extraRevisionFee)}`
@@ -83,36 +88,37 @@ export function PricingSummaryCards({ result, form }) {
   )}&recommendedPrice=${recommendedTotal}`;
 
   return (
-    <div className="flex flex-col gap-4 lg:h-full">
-      {/* Top Hero Card: Total Rekomendasi Harga */}
+    <div className="flex flex-col gap-5 lg:h-full">
+      {/* Top Blue Hero Card: Perkiraan Harga yang Disarankan */}
       <section
-        aria-label="Total Rekomendasi Harga"
-        className="rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] p-5 xl:p-6 text-white shadow-bento space-y-3"
+        aria-label="Perkiraan Harga yang Disarankan"
+        className="rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] p-6 text-white shadow-bento space-y-3.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[12.5px] font-medium text-white/85">
-            Total Rekomendasi Harga
+          <p className="text-[13px] font-medium text-white/85">
+            Harga yang Disarankan
           </p>
-          <span className="rounded-full bg-white/18 px-3 py-0.5 text-[11px] font-semibold text-amber-200 tabular-nums">
+          <span className="rounded-full bg-white/18 px-3 py-0.5 text-[11.5px] font-semibold text-white tabular-nums">
             {comparisonLabel}
           </span>
         </div>
 
-        <p className="text-[32px] xl:text-[38px] font-bold tracking-[-0.03em] text-white tabular-nums leading-none">
-          {formatRupiah(recommendedTotal)}
+        <p className="text-[34px] xl:text-[38px] font-bold tracking-[-0.03em] text-white tabular-nums leading-none">
+          <AnimatedRupiah value={recommendedTotal} />
         </p>
 
         {offeredBudget > 0 && (
-          <div className="space-y-2 pt-1">
-            <p className="text-[12px] text-white/85 tabular-nums">
-              Tawaran masuk: {formatRupiah(offeredBudget)} · Selisih negosiasi:{" "}
+          <div className="space-y-2 border-t border-white/15 pt-3.5">
+            <div className="flex items-center justify-between text-[12px] text-white/85 tabular-nums">
+              <span>Tawaran masuk: {formatRupiah(offeredBudget)}</span>
               <span className="font-bold text-white">
+                Selisih:{" "}
                 {delta >= 0
                   ? `+${formatRupiah(delta)}`
                   : `-${formatRupiah(Math.abs(delta))}`}
               </span>
-            </p>
-            <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-white/25 overflow-hidden">
               <div
                 style={{ width: `${progressPct}%` }}
                 className="h-full rounded-full bg-white transition-all duration-300"
@@ -122,26 +128,27 @@ export function PricingSummaryCards({ result, form }) {
         )}
       </section>
 
-      {/* Bottom Card: Rincian Komponen Harga */}
+      {/* Bottom Clean White Card: Rincian Perhitungan (Zero nested boxes) */}
       <section
-        aria-label="Rincian Komponen Harga"
-        className="flex-1 rounded-3xl bg-bg-surface lg:bg-linear-to-b lg:from-[#2563EB] lg:to-[#5492FF] p-5 xl:p-6 lg:text-white shadow-bento flex flex-col justify-between gap-5"
+        aria-label="Rincian Perhitungan"
+        className="flex-1 rounded-3xl bg-white p-6 shadow-bento flex flex-col justify-between gap-5"
       >
-        <div className="space-y-3.5">
-          <h2 className="text-[17px] lg:text-[20px] font-bold tracking-[-0.015em] text-fg-primary lg:text-white">
-            Rincian Komponen Harga
+        <div>
+          <h2 className="text-[16.5px] font-bold tracking-[-0.015em] text-fg-primary">
+            Rincian Perhitungan
           </h2>
+          <p className="mt-0.5 text-[12.5px] text-fg-muted">
+            Komponen yang membentuk perkiraan harga di atas.
+          </p>
 
-          <div className="space-y-2.5">
+          <dl className="mt-4 divide-y divide-border-default/60 border-t border-border-default/60">
             {breakdownRows.map((row) => (
               <div
                 key={row.key}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-brand-primary/6 lg:bg-bg-surface px-4 py-3 text-[13px] shadow-sm"
+                className="flex items-center justify-between gap-4 py-3.5 text-[13.5px] last:pb-0"
               >
-                <span className="font-medium text-fg-secondary lg:text-brand-primary truncate">
-                  {row.label}
-                </span>
-                <span
+                <dt className="text-fg-secondary truncate">{row.label}</dt>
+                <dd
                   className={`shrink-0 font-bold tabular-nums ${
                     row.tone === "success"
                       ? "text-status-success"
@@ -149,20 +156,15 @@ export function PricingSummaryCards({ result, form }) {
                   }`}
                 >
                   {row.value}
-                </span>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
 
         <Link to={approvalPath} className="block pt-1">
-          <Button
-            variant="primary"
-            fullWidth
-            rightIcon={ArrowRight}
-            className="lg:bg-bg-surface lg:text-brand-primary lg:hover:bg-blue-50"
-          >
-            Bawa Angka ke Draf Balasan
+          <Button variant="primary" fullWidth rightIcon={ArrowRight}>
+            Gunakan di Draf Balasan
           </Button>
         </Link>
       </section>

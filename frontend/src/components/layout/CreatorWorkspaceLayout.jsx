@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { CreatorDesktopRail } from "./CreatorDesktopRail";
 import { CreatorMobileBottomNav } from "./CreatorMobileBottomNav";
 
@@ -5,11 +6,14 @@ import { CreatorMobileBottomNav } from "./CreatorMobileBottomNav";
  * Isolated Creator Workspace Shell:
  * - Desktop: Left Floating Icon Rail (8 icons + Logout + Avatar)
  * - Mobile: Floating Bottom Pill Navbar (5 primary icons)
+ * - Keyed page-fade-enter wrapper inside <main> smoothly animates cards on every route switch
  */
 export function CreatorWorkspaceLayout({
   children,
   lockViewportHeight = false,
 }) {
+  const { pathname } = useLocation();
+
   return (
     <div
       className={`min-h-screen w-full text-fg-primary ${
@@ -28,7 +32,12 @@ export function CreatorWorkspaceLayout({
             lockViewportHeight ? "workspace-lock-main" : ""
           }`}
         >
-          {children}
+          <div
+            key={pathname}
+            className="page-fade-enter flex-1 flex flex-col min-h-0"
+          >
+            {children}
+          </div>
         </main>
       </div>
 

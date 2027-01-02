@@ -195,7 +195,6 @@ export function buildScheduleViewModel(events) {
 }
 
 export async function mockFetchSchedule({ simulateState } = {}) {
-  await delay(250);
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",

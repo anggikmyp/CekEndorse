@@ -19,107 +19,65 @@ function describeArc(cx, cy, r, startAngleDeg, endAngleDeg) {
 }
 
 /**
- * Segmented Semi-Donut Gauge inspired by the reference:
- * - Two thick arc segments with clean gap (Risk % vs Safe %)
- * - Floating white circular percentage pills centered on each arc segment
- * - Large centered count + label inside the arch
+ * Refined Semi-Donut Risk Gauge:
+ * - Smooth rounded-cap progress arc over subtle translucent track (no cluttered floating bubbles)
+ * - Clean centered count + label aligned inside the arch
  */
 function RiskSegmentedGauge({ highCount = 0, mediumCount = 0 }) {
   const totalFlags = Math.min(highCount + mediumCount, TOTAL_RISK_CATEGORIES);
   const riskPct = Math.round((totalFlags / TOTAL_RISK_CATEGORIES) * 100);
-  const safePct = 100 - riskPct;
 
-  const cx = 115;
-  const cy = 106;
-  const r = 76;
-  const strokeW = 19;
+  const cx = 100;
+  const cy = 92;
+  const r = 72;
+  const strokeW = 14;
 
   // Angles: 180 deg = far left, 0 deg = far right
-  const splitAngle = 180 - (riskPct / 100) * 180;
-  const gapDeg = riskPct > 0 && safePct > 0 ? 5 : 0;
-
-  const riskStart = 180;
-  const riskEnd = Math.max(splitAngle + gapDeg / 2, 0);
-  const safeStart = Math.min(splitAngle - gapDeg / 2, 180);
-  const safeEnd = 0;
-
-  const riskMidAngle = (riskStart + riskEnd) / 2;
-  const safeMidAngle = (safeStart + safeEnd) / 2;
-
-  const riskBadgePos = polarToCartesian(cx, cy, r, riskMidAngle);
-  const safeBadgePos = polarToCartesian(cx, cy, r, safeMidAngle);
+  const riskEnd = Math.max(180 - (riskPct / 100) * 180, 0);
 
   const riskArcColor =
     highCount > 0 ? "#FCA5A5" : mediumCount > 0 ? "#FCD34D" : "#6EE7B7";
 
   return (
-    <div className="relative h-[108px] w-[190px] xl:h-[120px] xl:w-[210px] shrink-0 select-none">
+    <div className="relative h-[104px] w-[172px] xl:h-[112px] xl:w-[186px] shrink-0 select-none">
       <svg
-        viewBox="0 0 230 124"
+        viewBox="0 0 200 108"
         aria-hidden="true"
         className="h-full w-full overflow-visible"
       >
-        {/* Left Segment: Risk */}
+        {/* Full Subtle Track Arc */}
+        <path
+          d={describeArc(cx, cy, r, 180, 0)}
+          fill="none"
+          stroke="rgba(255,255,255,0.2)"
+          strokeWidth={strokeW}
+          strokeLinecap="round"
+        />
+
+        {/* Active Risk Progress Arc */}
         {riskPct > 0 && (
           <path
-            d={describeArc(cx, cy, r, riskStart, riskEnd)}
+            d={describeArc(cx, cy, r, 180, riskEnd)}
             fill="none"
             stroke={riskArcColor}
             strokeWidth={strokeW}
-            strokeLinecap="butt"
-          />
-        )}
-
-        {/* Right Segment: Safe */}
-        {safePct > 0 && (
-          <path
-            d={describeArc(cx, cy, r, safeStart, safeEnd)}
-            fill="none"
-            stroke="rgba(255,255,255,0.28)"
-            strokeWidth={strokeW}
-            strokeLinecap="butt"
+            strokeLinecap="round"
+            pathLength="1"
+            className="gauge-arc-draw"
           />
         )}
       </svg>
 
-      {/* Floating White Circular Percentage Badge — Risk Segment */}
-      {riskPct > 0 && (
-        <span
-          aria-hidden="true"
-          style={{
-            left: `${(riskBadgePos.x / 230) * 100}%`,
-            top: `${(riskBadgePos.y / 124) * 100}%`,
-          }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-bg-surface text-[11px] font-bold text-fg-primary shadow-btn tabular-nums"
-        >
-          {riskPct}%
-        </span>
-      )}
-
-      {/* Floating White Circular Percentage Badge — Safe Segment */}
-      {safePct > 0 && (
-        <span
-          aria-hidden="true"
-          style={{
-            left: `${(safeBadgePos.x / 230) * 100}%`,
-            top: `${(safeBadgePos.y / 124) * 100}%`,
-          }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-bg-surface text-[11px] font-bold text-fg-primary shadow-btn tabular-nums"
-        >
-          {safePct}%
-        </span>
-      )}
-
       {/* Center Value & Label */}
-      <div className="absolute inset-x-0 bottom-2 flex flex-col items-center text-center">
-        <p className="text-[28px] xl:text-[32px] font-bold leading-none text-white tabular-nums">
+      <div className="absolute inset-x-0 bottom-1.5 flex flex-col items-center text-center">
+        <p className="text-[28px] xl:text-[31px] font-bold leading-none text-white tabular-nums">
           {totalFlags}
-          <span className="text-[14px] font-semibold text-white/75">
+          <span className="text-[14px] font-semibold text-white/70">
             /{TOTAL_RISK_CATEGORIES}
           </span>
         </p>
         <p className="mt-1 text-[11px] font-medium text-white/80">
-          Indikasi Risiko
+          Perlu Dicek
         </p>
       </div>
     </div>
@@ -128,15 +86,15 @@ function RiskSegmentedGauge({ highCount = 0, mediumCount = 0 }) {
 
 function buildRiskSentence(highCount, mediumCount) {
   if (highCount > 0 && mediumCount > 0) {
-    return `Terdapat indikasi ${highCount} risiko tinggi dan ${mediumCount} risiko sedang yang perlu ditinjau sebelum membalas tawaran.`;
+    return `Ada ${highCount} hal penting dan ${mediumCount} hal tambahan yang sebaiknya Anda periksa sebelum membalas.`;
   }
   if (highCount > 0) {
-    return `Terdapat indikasi ${highCount} risiko tinggi yang perlu ditinjau sebelum membalas tawaran.`;
+    return `Ada ${highCount} hal penting yang sebaiknya Anda periksa sebelum membalas tawaran ini.`;
   }
   if (mediumCount > 0) {
-    return `Terdapat indikasi ${mediumCount} risiko sedang yang perlu diklarifikasi sebelum membalas tawaran.`;
+    return `Ada ${mediumCount} hal yang sebaiknya Anda pastikan dulu ke brand sebelum membalas.`;
   }
-  return "Tidak terdapat indikasi risiko mencolok pada pesan tawaran ini.";
+  return "Tidak ada tanda bahaya menonjol pada pesan tawaran ini.";
 }
 
 /**
@@ -166,7 +124,7 @@ export function AnalysisOverviewStrip({ extracted, riskSummary }) {
     },
     {
       key: "deliverable",
-      label: "Deliverable",
+      label: "Konten",
       value:
         [extracted?.contentQuantity, extracted?.contentType]
           .filter(Boolean)
@@ -185,27 +143,52 @@ export function AnalysisOverviewStrip({ extracted, riskSummary }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5 items-stretch">
-      {/* Left Card (6 cols): Indikasi Risiko + Segmented Semi-Donut Gauge */}
+      {/* Left Card (6 cols): Indikasi Risiko + Clean Semi-Donut Gauge */}
       <section
         aria-label="Indikasi Risiko"
-        className="lg:col-span-6 min-h-[132px] xl:min-h-[148px] rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] px-6 py-4 xl:py-4.5 text-white shadow-bento flex items-center justify-between gap-5"
+        className="lg:col-span-6 min-h-[140px] xl:min-h-[152px] rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] px-6 py-5 text-white shadow-bento flex items-center justify-between gap-6"
       >
-        <div className="min-w-0 space-y-2">
-          <h2 className="text-[19px] xl:text-[21px] font-bold tracking-[-0.02em] leading-snug text-white">
-            {riskHeadline}
-          </h2>
-          <p className="text-[12.5px] xl:text-[13px] text-white/85 leading-relaxed">
-            {buildRiskSentence(highCount, mediumCount)}
-          </p>
+        <div className="min-w-0 flex flex-col justify-between gap-3">
+          <div className="space-y-1.5">
+            <h2 className="text-[18px] xl:text-[20px] font-bold tracking-[-0.02em] leading-snug text-white">
+              {riskHeadline}
+            </h2>
+            <p className="text-[12.5px] xl:text-[13px] text-white/85 leading-relaxed">
+              {buildRiskSentence(highCount, mediumCount)}
+            </p>
+          </div>
+
+          {/* Clean Minimal Inline Legend */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] font-medium text-white/90 tabular-nums">
+            {highCount > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-red-300" />
+                <span>{highCount} Penting</span>
+              </span>
+            )}
+            {mediumCount > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-amber-300" />
+                <span>{mediumCount} Perlu Klarifikasi</span>
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-white/40" />
+              <span>
+                {Math.max(0, TOTAL_RISK_CATEGORIES - highCount - mediumCount)}{" "}
+                Aman
+              </span>
+            </span>
+          </div>
         </div>
 
         <RiskSegmentedGauge highCount={highCount} mediumCount={mediumCount} />
       </section>
 
-      {/* Right Card (6 cols): Anggaran, Deliverable, Jadwal Tayang (Agenda Bulan Ini style) */}
+      {/* Right Card (6 cols): Anggaran, Konten, Jadwal Tayang */}
       <section
-        aria-label="Ringkasan Anggaran, Deliverable, dan Jadwal Tayang"
-        className="lg:col-span-6 min-h-[132px] xl:min-h-[148px] rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] px-5 py-4 xl:px-6 xl:py-4.5 text-white shadow-bento flex flex-col justify-between gap-2.5"
+        aria-label="Ringkasan Anggaran, Konten, dan Jadwal Tayang"
+        className="lg:col-span-6 min-h-[140px] xl:min-h-[152px] rounded-3xl bg-linear-to-b from-[#2563EB] to-[#5492FF] px-6 py-5 text-white shadow-bento flex flex-col justify-between gap-3"
       >
         <p className="text-[12px] font-bold uppercase tracking-wider text-white/85">
           Ringkasan Tawaran

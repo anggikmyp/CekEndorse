@@ -114,7 +114,6 @@ function loadRateCards() {
 }
 
 export async function mockFetchRateCards({ simulateState } = {}) {
-  await delay(250);
   if (simulateState === "error") {
     throw new ApiClientError({
       code: "SERVICE_UNAVAILABLE",
@@ -148,8 +147,6 @@ export async function mockSaveRateCard(payload) {
 }
 
 export async function mockCalculatePrice(payload) {
-  await delay(250);
-
   const savedCards = loadRateCards();
   const savedMap = Object.fromEntries(savedCards.map((c) => [c.contentType, c]));
   const useSavedRateCard = payload.useSavedRateCard !== false;

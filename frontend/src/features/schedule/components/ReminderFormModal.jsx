@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Calendar } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { SelectCard } from "@/components/ui/SelectCard";
+
+const INPUT_BASE =
+  "h-10 w-full rounded-xl bg-brand-primary/6 px-3.5 text-[13.5px] font-medium text-fg-primary placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/25 transition";
 
 /**
- * Create / Edit Deal Reminder Modal matching reference PNG:
- * - Layered scrim (#0B122075) + rounded-[28px] white Bento card
- * - Judul Pengingat, Tanggal & Jam (WIB), Deal Terkait, and Status (when editing)
+ * Clean, aligned Create / Edit Reminder Modal.
  */
 export function ReminderFormModal({
   isOpen,
@@ -17,7 +19,7 @@ export function ReminderFormModal({
   const [date, setDate] = useState(initialReminder?.date || "2026-12-24");
   const [time, setTime] = useState(initialReminder?.time || "10:00");
   const [dealCode, setDealCode] = useState(
-    initialReminder?.dealCode || "DL-2026-042 (GlowNusa)",
+    initialReminder?.dealCode || "GlowNusa Skincare",
   );
   const [status, setStatus] = useState(initialReminder?.status || "scheduled");
 
@@ -40,7 +42,7 @@ export function ReminderFormModal({
       title: title.trim(),
       date,
       time,
-      dealCode: dealCode.trim() || "Internal",
+      dealCode: dealCode.trim() || "Pribadi",
       status,
     });
   }
@@ -55,31 +57,39 @@ export function ReminderFormModal({
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="w-full max-w-[500px] rounded-[28px] bg-bg-surface p-6 sm:p-7 shadow-bento space-y-5">
+      <div className="w-full max-w-[480px] rounded-3xl bg-white p-6 sm:p-7 shadow-bento space-y-5">
         {/* Header */}
-        <div className="flex items-start gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-primary/8 text-brand-primary">
-            <Calendar className="h-5 w-5" aria-hidden="true" />
-          </span>
+        <div className="flex items-start justify-between gap-3 border-b border-border-default/60 pb-4">
           <div className="min-w-0">
             <h2
               id="reminder-modal-title"
-              className="text-[18.5px] font-bold tracking-[-0.015em] text-fg-primary leading-snug"
+              className="text-[18px] font-bold tracking-[-0.015em] text-fg-primary leading-snug"
             >
-              Buat / Ubah Pengingat Deal
+              {initialReminder ? "Ubah Pengingat" : "Buat Pengingat Baru"}
             </h2>
             <p className="mt-0.5 text-[12.5px] text-fg-muted">
-              Semua jadwal dicatat dalam zona waktu WIB (Asia/Jakarta, UTC+7).
+              Dicatat dalam Waktu Indonesia Barat (WIB).
             </p>
           </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="Tutup jendela pengingat"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-fg-secondary shadow-btn hover:text-fg-primary"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <label className="block rounded-2xl bg-brand-primary/6 px-4 py-3 focus-within:bg-bg-surface focus-within:ring-2 focus-within:ring-brand-primary/25">
-            <span className="block text-[11.5px] font-medium text-fg-muted mb-1">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="reminder-title"
+              className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+            >
               Judul Pengingat
-            </span>
+            </label>
             <input
               id="reminder-title"
               name="title"
@@ -87,82 +97,96 @@ export function ReminderFormModal({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Follow-up Respons Brand · GlowNusa Skincare"
-              className="w-full bg-transparent text-[14px] font-bold text-fg-primary placeholder:text-fg-muted/70 placeholder:font-normal focus:outline-none"
+              placeholder="Mis. Follow-up Respons GlowNusa Skincare"
+              className={INPUT_BASE}
             />
-          </label>
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-brand-primary/6 px-4 py-3 space-y-1">
-              <span className="block text-[11.5px] font-medium text-fg-muted">
-                Tanggal &amp; Jam (WIB)
-              </span>
-              <div className="flex items-center gap-2">
-                <input
-                  id="reminder-date"
-                  name="date"
-                  type="date"
-                  required
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  aria-label="Tanggal Pengingat"
-                  className="min-w-0 flex-1 bg-transparent text-[13px] font-bold text-fg-primary tabular-nums focus:outline-none"
-                />
-                <input
-                  id="reminder-time"
-                  name="time"
-                  type="time"
-                  required
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
-                  aria-label="Jam Pengingat WIB"
-                  className="w-16 bg-transparent text-[13px] font-bold text-fg-primary tabular-nums focus:outline-none"
-                />
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label
+                htmlFor="reminder-date"
+                className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+              >
+                Tanggal
+              </label>
+              <input
+                id="reminder-date"
+                name="date"
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className={`${INPUT_BASE} tabular-nums`}
+              />
             </div>
 
-            <label className="block rounded-2xl bg-brand-primary/6 px-4 py-3 focus-within:bg-bg-surface focus-within:ring-2 focus-within:ring-brand-primary/25">
-              <span className="block text-[11.5px] font-medium text-fg-muted mb-1">
-                Deal Terkait
-              </span>
+            <div>
+              <label
+                htmlFor="reminder-time"
+                className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+              >
+                Jam (WIB)
+              </label>
               <input
-                id="reminder-deal-code"
-                name="dealCode"
-                type="text"
-                value={dealCode}
-                onChange={(e) => setDealCode(e.target.value)}
-                placeholder="DL-2026-042 (GlowNusa)"
-                className="w-full bg-transparent text-[13.5px] font-bold text-fg-primary placeholder:text-fg-muted/70 placeholder:font-normal focus:outline-none"
+                id="reminder-time"
+                name="time"
+                type="time"
+                required
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                className={`${INPUT_BASE} tabular-nums`}
               />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="reminder-deal-code"
+              className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+            >
+              Brand atau Kerja Sama Terkait
             </label>
+            <input
+              id="reminder-deal-code"
+              name="dealCode"
+              type="text"
+              value={dealCode}
+              onChange={(e) => setDealCode(e.target.value)}
+              placeholder="Mis. GlowNusa Skincare"
+              className={INPUT_BASE}
+            />
           </div>
 
           {initialReminder && (
-            <label className="block rounded-2xl bg-brand-primary/6 px-4 py-3">
-              <span className="block text-[11.5px] font-medium text-fg-muted mb-1">
-                Status Pengingat
-              </span>
-              <select
+            <div>
+              <label
+                htmlFor="reminder-status"
+                className="mb-1.5 block text-[12.5px] font-medium text-fg-secondary"
+              >
+                Status
+              </label>
+              <SelectCard
                 id="reminder-status"
                 name="status"
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="w-full bg-transparent text-[13.5px] font-bold text-fg-primary focus:outline-none cursor-pointer"
-              >
-                <option value="scheduled">Terjadwal</option>
-                <option value="waiting_publish">Menunggu Tayang</option>
-                <option value="done">Selesai</option>
-              </select>
-            </label>
+                onChange={setStatus}
+                options={[
+                  { value: "scheduled", label: "Terjadwal" },
+                  { value: "waiting_publish", label: "Menunggu Tayang" },
+                  { value: "done", label: "Selesai" },
+                ]}
+              />
+            </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex items-center justify-end gap-3 border-t border-border-default/60 pt-4">
             <Button
               type="button"
               variant="white"
               size="sm"
               onClick={onCancel}
-              className="border-0 min-h-11 px-5"
+              className="border-0 min-h-10 px-5"
             >
               Batal
             </Button>
@@ -170,7 +194,7 @@ export function ReminderFormModal({
               type="submit"
               variant="primary"
               size="sm"
-              className="min-h-11 px-6"
+              className="min-h-10 px-5"
             >
               Simpan Pengingat
             </Button>

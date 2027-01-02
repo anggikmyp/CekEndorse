@@ -87,7 +87,7 @@ function ExtractionInputTile({
           type="text"
           value={value ?? ""}
           disabled={disabled}
-          placeholder="Kosongkan untuk Tidak ditemukan"
+          placeholder="Isi jika sudah diketahui..."
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           onChange={(e) => {
@@ -138,29 +138,27 @@ export function ExtractionEditorCard({
     },
     {
       name: "budgetDisplay",
-      label: "Anggaran Ditawarkan",
+      label: "Anggaran dari Brand",
       tone: "default",
     },
     {
       name: "deadline",
-      label: "Tanggal Tayang (WIB)",
+      label: "Jadwal Tayang",
       tone: extracted?.hasScheduleConflict ? "warning" : "default",
     },
     {
       name: "usageRights",
-      label: "Hak Pakai (Usage Rights)",
+      label: "Hak Pakai Konten",
       tone: extracted?.hasUsageRisk ? "danger" : "default",
     },
     {
       name: "revisions",
-      label: extracted?.revisions ? "Batas Revisi" : "Batas Revisi (Null)",
+      label: "Batas Revisi",
       tone: "default",
     },
     {
       name: "paymentTerms",
-      label: extracted?.paymentTerms
-        ? "Termin Pembayaran"
-        : "Termin Pembayaran (Null)",
+      label: "Cara Pembayaran",
       tone: "default",
     },
   ];
@@ -174,15 +172,15 @@ export function ExtractionEditorCard({
       <div className="lg:hidden space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[16px] font-bold text-fg-primary">
-            Ekstraksi (Koreksi Manual)
+            Rincian Tawaran
           </h2>
           <button
             type="button"
             onClick={() => setMobileEditorOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-full bg-bg-bento-tint px-3 py-1 text-[12px] font-semibold text-brand-primary shadow-btn cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full bg-bg-bento-tint px-3 py-1 text-[12px] font-semibold text-brand-primary shadow-btn"
           >
             <Pencil className="h-3 w-3" aria-hidden="true" />
-            <span>{mobileEditorOpen ? "Tutup Edit" : "Koreksi"}</span>
+            <span>{mobileEditorOpen ? "Tutup" : "Ubah"}</span>
           </button>
         </div>
 
@@ -251,15 +249,15 @@ export function ExtractionEditorCard({
       </div>
 
       {/* Desktop Full 8-Field Editor + Safe Raw Text */}
-      <div className="hidden lg:flex lg:flex-col space-y-6">
+      <div className="hidden lg:flex lg:flex-col gap-6">
         <div className="space-y-4">
-          <div>
-            <h2 className="text-[18px] font-bold tracking-[-0.015em] text-fg-primary">
-              Detail Tawaran Kerja Sama
+          <div className="border-b border-border-default/60 pb-3.5">
+            <h2 className="text-[17px] font-bold tracking-[-0.015em] text-fg-primary">
+              Rincian Tawaran Kerja Sama
             </h2>
             <p className="mt-0.5 text-[12.5px] text-fg-muted">
-              Ringkasan informasi kerja sama untuk membantu Anda meninjau
-              tawaran sebelum mengambil keputusan.
+              Klik bagian mana pun jika ingin melengkapi atau memperbaiki
+              informasi secara manual.
             </p>
           </div>
 
@@ -278,15 +276,15 @@ export function ExtractionEditorCard({
           </div>
         </div>
 
-        {/* Safe Raw Offer Text Section (Heading outside box matching Editor heading) */}
-        <div className="space-y-3">
+        {/* Safe Raw Offer Text Section */}
+        <div className="border-t border-border-default/60 pt-5 space-y-3">
           <div>
-            <h2 className="text-[18px] font-bold tracking-[-0.015em] text-fg-primary">
-              Detail Pesan Brand
+            <h2 className="text-[16.5px] font-bold tracking-[-0.015em] text-fg-primary">
+              Pesan Asli dari Brand
             </h2>
             <p className="mt-0.5 text-[12.5px] text-fg-muted">
-              Tinjau kembali isi pesan untuk memastikan semua detail tawaran
-              sudah sesuai sebelum memberikan balasan.
+              Tautan di dalam pesan ditampilkan sebagai teks biasa dan tidak
+              dibuka otomatis.
             </p>
           </div>
 

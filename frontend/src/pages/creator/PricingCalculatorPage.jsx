@@ -186,9 +186,9 @@ export function PricingCalculatorPage() {
       ]);
       setAlert({
         tone: "success",
-        title: "Rate Card Privat Tersimpan",
+        title: "Daftar Harga Berhasil Disimpan",
         message:
-          "Tarif dasar dan harga minimum Anda tersimpan aman dan hanya dapat dilihat oleh akun Anda.",
+          "Tarif dasar dan harga terendah Anda sudah tersimpan secara pribadi dan tidak terlihat oleh brand.",
       });
       await runCalculation(form, useSavedRateCard);
     } catch (error) {
@@ -242,6 +242,11 @@ export function PricingCalculatorPage() {
               tone={alert.tone}
               title={alert.title}
               message={alert.message}
+              className={
+                alert.tone === "success"
+                  ? "bg-none! bg-emerald-100/85 ring-1 ring-inset ring-emerald-300/80"
+                  : ""
+              }
             />
           </div>
         )}
@@ -253,13 +258,13 @@ export function PricingCalculatorPage() {
           <button
             type="button"
             onClick={() => setMobileParamsOpen((prev) => !prev)}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-bg-surface py-3 text-[13px] font-semibold text-brand-primary shadow-btn cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-bg-surface py-3 text-[13px] font-semibold text-brand-primary shadow-btn"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span>
               {mobileParamsOpen
-                ? "Sembunyikan Parameter & Rate Card"
-                : "Ubah Parameter & Rate Card"}
+                ? "Sembunyikan Rincian & Daftar Harga"
+                : "Ubah Rincian & Daftar Harga"}
             </span>
           </button>
 
@@ -271,7 +276,7 @@ export function PricingCalculatorPage() {
               useSavedRateCard={useSavedRateCard}
               assumptionsText={
                 result?.assumptionsText ||
-                "Rekomendasi harga dihitung berdasarkan komponen konten, lisensi iklan, eksklusivitas, dan revisi."
+                "Perkiraan harga dihitung berdasarkan jumlah konten, hak pakai, larangan promosi kompetitor, dan batas revisi."
               }
               isCalculating={isCalculating}
               isSavingRateCard={isSavingRateCard}
@@ -281,27 +286,29 @@ export function PricingCalculatorPage() {
           )}
         </div>
 
-        {/* Desktop Split Bento Layout (7 cols Parameters + 5 cols Summary & Breakdown) */}
-        <div className="hidden lg:grid lg:grid-cols-12 gap-5 flex-1 items-stretch">
-          <div className="lg:col-span-7 flex flex-col">
-            <PricingParametersCard
-              form={form}
-              onChange={handleFieldChange}
-              onSelectPresetOffer={handleSelectPresetOffer}
-              useSavedRateCard={useSavedRateCard}
-              assumptionsText={
-                result?.assumptionsText ||
-                "Rekomendasi harga dihitung berdasarkan komponen konten, lisensi iklan, eksklusivitas, dan revisi."
-              }
-              isCalculating={isCalculating}
-              isSavingRateCard={isSavingRateCard}
-              onSaveRateCard={handleSaveRateCard}
-              onRecalculate={() => runCalculation(form, useSavedRateCard)}
-            />
-          </div>
+        {/* Desktop Main White Bento Wrapper (7 cols Parameters + 5 cols Summary & Breakdown) */}
+        <div className="hidden lg:flex flex-1 flex-col rounded-[28px] bg-bg-surface p-5 xl:p-6 shadow-bento">
+          <div className="grid grid-cols-12 gap-5 flex-1 items-stretch">
+            <div className="col-span-7 flex flex-col">
+              <PricingParametersCard
+                form={form}
+                onChange={handleFieldChange}
+                onSelectPresetOffer={handleSelectPresetOffer}
+                useSavedRateCard={useSavedRateCard}
+                assumptionsText={
+                  result?.assumptionsText ||
+                  "Perkiraan harga dihitung berdasarkan jumlah konten, hak pakai, larangan promosi kompetitor, dan batas revisi."
+                }
+                isCalculating={isCalculating}
+                isSavingRateCard={isSavingRateCard}
+                onSaveRateCard={handleSaveRateCard}
+                onRecalculate={() => runCalculation(form, useSavedRateCard)}
+              />
+            </div>
 
-          <div className="lg:col-span-5 flex flex-col">
-            <PricingSummaryCards result={result} form={form} />
+            <div className="col-span-5 flex flex-col">
+              <PricingSummaryCards result={result} form={form} />
+            </div>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { CalendarDays } from "lucide-react";
+import { AnimatedRupiah } from "@/components/ui/AnimatedRupiah";
 import { formatRupiah, formatRupiahCompact } from "../utils/dashboardMetrics";
 
 /**
@@ -161,7 +162,7 @@ export function MonthlySummaryHeroCard({ summary }) {
             </span>
           </div>
           <p className="mt-1 text-[22px] lg:text-[26px] font-bold tracking-[-0.025em] text-white tabular-nums leading-tight">
-            {formatRupiah(potentialDealValue)}
+            <AnimatedRupiah value={potentialDealValue} />
           </p>
         </div>
 
@@ -222,6 +223,7 @@ export function MonthlySummaryHeroCard({ summary }) {
 
               {/* Smooth White Curve + Translucent White Area Fill */}
               <svg
+                key={chartModel.linePath}
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
                 role="img"
@@ -240,26 +242,37 @@ export function MonthlySummaryHeroCard({ summary }) {
                     <stop offset="85%" stopColor="#FFFFFF" stopOpacity="0.05" />
                     <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
                   </linearGradient>
+                  <clipPath id="dashboard-deal-curve-clip">
+                    <rect
+                      x="0"
+                      y="-4"
+                      width="104"
+                      height="108"
+                      className="graph-reveal-rect"
+                    />
+                  </clipPath>
                 </defs>
 
-                {chartModel.areaPath && (
-                  <path
-                    d={chartModel.areaPath}
-                    fill="url(#deal-curve-white-fill)"
-                  />
-                )}
+                <g clipPath="url(#dashboard-deal-curve-clip)">
+                  {chartModel.areaPath && (
+                    <path
+                      d={chartModel.areaPath}
+                      fill="url(#deal-curve-white-fill)"
+                    />
+                  )}
 
-                {chartModel.linePath && (
-                  <path
-                    d={chartModel.linePath}
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="2.5"
-                    vectorEffect="non-scaling-stroke"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                )}
+                  {chartModel.linePath && (
+                    <path
+                      d={chartModel.linePath}
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth="2.5"
+                      vectorEffect="non-scaling-stroke"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  )}
+                </g>
               </svg>
 
               {/* Vertical Hover Guide Line */}

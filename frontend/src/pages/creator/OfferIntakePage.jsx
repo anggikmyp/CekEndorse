@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { previewOfferAnalysis } from "@/features/analysis/services/analysisApi";
 import { OfferInspectionInfoCard } from "@/features/offers/components/OfferInspectionInfoCard";
 import { OfferIntakeHeader } from "@/features/offers/components/OfferIntakeHeader";
 import { OfferTextareaCard } from "@/features/offers/components/OfferTextareaCard";
@@ -38,6 +39,17 @@ export function OfferIntakePage() {
     setSubmittingMode(mode);
 
     try {
+      if (mode === "analyzeOnly") {
+        const previewDetail = await previewOfferAnalysis({
+          rawText,
+          sourcePlatform,
+        });
+        navigate("/creator/offers/preview", {
+          state: { previewDetail, isPreviewOnly: true },
+        });
+        return;
+      }
+
       const created = await createCreatorOffer({ rawText, sourcePlatform });
 
       if (mode === "analyze" && created?.id) {
@@ -104,7 +116,7 @@ export function OfferIntakePage() {
                 error={fieldError}
                 formAlert={formAlert}
                 submittingMode={submittingMode}
-                onSaveOnly={() => submitOffer("saveOnly")}
+                onAnalyzeOnly={() => submitOffer("analyzeOnly")}
                 onSaveAndAnalyze={() => submitOffer("analyze")}
               />
             </div>

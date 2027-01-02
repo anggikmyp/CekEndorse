@@ -240,6 +240,11 @@ export function OfferListPage() {
                 tone={actionAlert.tone}
                 title={actionAlert.title}
                 message={actionAlert.message}
+                className={
+                  actionAlert.tone === "success"
+                    ? "bg-none! bg-emerald-100/85 ring-1 ring-inset ring-emerald-300/80"
+                    : ""
+                }
               />
             </div>
           )}
@@ -276,14 +281,14 @@ export function OfferListPage() {
             ) : (
               <div className="flex-1 flex flex-col justify-between gap-4">
                 <div>
-                  {/* Desktop Soft Column Header Strip (matching Dashboard Queue style) */}
-                  <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_188px_198px] items-center gap-4 rounded-xl bg-brand-primary/6 px-4 py-2 text-[11.5px] font-semibold text-fg-muted mb-1 shrink-0">
-                    <span>Brand &amp; Tawaran</span>
+                  {/* Desktop Hairlined Column Header (Aligned with Deals & Approvals) */}
+                  <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_184px_204px] items-center gap-4 border-b border-border-default/60 px-3 py-3 text-[11.5px] font-semibold uppercase tracking-wider text-fg-muted shrink-0">
+                    <span>Brand &amp; Ringkasan</span>
                     <span className="text-center">Status</span>
-                    <span className="text-right pr-2">Aksi</span>
+                    <span className="text-center">Aksi</span>
                   </div>
 
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-border-default/60">
                     {paginatedOffers.map((item) => (
                       <OfferListItemRow
                         key={item.id}
@@ -296,8 +301,8 @@ export function OfferListPage() {
                   </div>
                 </div>
 
-                {/* Pagination Bar (max 5 items per page, centered) */}
-                <div className="flex items-center justify-center pt-3 border-t border-slate-100">
+                {/* Pagination Bar (centered) */}
+                <div className="flex items-center justify-center pt-4 border-t border-border-default/60">
                   <nav
                     aria-label="Navigasi halaman daftar tawaran"
                     className="flex items-center justify-center gap-2"
@@ -354,7 +359,7 @@ export function OfferListPage() {
       <ConfirmDeleteModal
         isOpen={Boolean(deleteTarget)}
         title={`Hapus tawaran ${deleteTarget?.brandName || ""}?`}
-        description="Data tawaran, ekstraksi, dan draf yang belum dikirim akan dihapus dari akun Anda. Tindakan ini tidak dapat dibatalkan."
+        description="Data tawaran, ringkasan, dan draf balasan yang belum dikirim akan dihapus dari akun Anda. Tindakan ini tidak dapat dibatalkan."
         confirmLabel="Ya, Hapus Permanen"
         isDeleting={isDeleting}
         onCancel={() => setDeleteTarget(null)}

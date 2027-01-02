@@ -20,13 +20,13 @@ export function DashboardHeader({
   const initials = getInitials(displayName);
 
   return (
-    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-4 py-3 sm:px-5 lg:px-6 shadow-bento shrink-0">
+    <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-4.5 shadow-bento shrink-0">
       {/* Mobile Header */}
       <div className="flex items-center justify-between gap-3 lg:hidden">
         <div className="flex items-center gap-3 min-w-0">
           <BrandLogo className="h-10 w-10" />
           <div className="min-w-0">
-            <h1 className="truncate text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+            <h1 className="truncate text-[19px] sm:text-[20px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
               Halo, {firstName}!
             </h1>
             <p className="truncate text-[12.5px] text-fg-secondary tabular-nums">
@@ -55,10 +55,10 @@ export function DashboardHeader({
       {/* Desktop Header */}
       <div className="hidden lg:flex items-center justify-between gap-6">
         <div className="min-w-0">
-          <h1 className="text-[26px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
+          <h1 className="text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-fg-primary leading-tight">
             Halo, {firstName}!
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-fg-muted">
+          <p className="mt-1 text-[13px] xl:text-[13.5px] text-fg-muted leading-snug">
             Lihat tawaran endorse, perhatikan hal yang perlu diwaspadai, dan cek
             persetujuan hari ini.
           </p>
