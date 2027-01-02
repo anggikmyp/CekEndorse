@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Bell, Lock, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Lock, RefreshCw } from "lucide-react";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -123,18 +124,7 @@ export function AgentLogsPage() {
                 <span>Hanya Terlihat oleh Anda</span>
               </span>
 
-              <Link
-                to="/creator/approvals"
-                title="Daftar Persetujuan"
-                aria-label="Daftar Persetujuan"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
-              >
-                <Bell
-                  className="h-[19px] w-[19px]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              </Link>
+              <NotificationBell />
             </div>
           </div>
         </header>

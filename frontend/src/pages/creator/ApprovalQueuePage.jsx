@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Bell, FilePenLine, RefreshCw, ShieldCheck } from "lucide-react";
+import { FilePenLine, RefreshCw, ShieldCheck } from "lucide-react";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -83,8 +84,6 @@ export function ApprovalQueuePage() {
     return approvals.filter((item) => item.status === activeFilter);
   }, [approvals, activeFilter]);
 
-  const pendingCount = approvals.filter((i) => i.status === "pending").length;
-
   return (
     <CreatorWorkspaceLayout>
       <div className="flex-1 flex flex-col">
@@ -130,24 +129,7 @@ export function ApprovalQueuePage() {
                 <span>Persetujuan Manual Aktif</span>
               </span>
 
-              <Link
-                to="/creator/approvals"
-                title="Daftar Persetujuan"
-                aria-label="Daftar Persetujuan"
-                className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
-              >
-                <Bell
-                  className="h-[19px] w-[19px]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-                {pendingCount > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand-primary ring-2 ring-bg-surface"
-                  />
-                )}
-              </Link>
+              <NotificationBell />
             </div>
           </div>
         </header>

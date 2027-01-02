@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Bell, Clock, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowLeft, Clock, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -181,18 +182,7 @@ export function RemindersPage() {
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Buat Pengingat</span>
               </button>
-              <Link
-                to="/creator/approvals"
-                title="Daftar Persetujuan"
-                aria-label="Daftar Persetujuan"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
-              >
-                <Bell
-                  className="h-[19px] w-[19px]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              </Link>
+              <NotificationBell />
             </div>
           </div>
         </header>

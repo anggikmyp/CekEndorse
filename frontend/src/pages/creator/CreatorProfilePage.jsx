@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
-  Bell,
   Calculator,
   Check,
   Clock,
@@ -19,6 +18,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { CreatorWorkspaceLayout } from "@/components/layout/CreatorWorkspaceLayout";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { useAuth } from "@/features/auth/context/AuthContext";
@@ -36,7 +36,6 @@ import {
 } from "@/features/profile/services/creatorProfileApi";
 
 export function CreatorProfilePage() {
-  const navigate = useNavigate();
   const { profile: authProfile, refreshProfile } = useAuth();
 
   const [profileData, setProfileData] = useState(() =>
@@ -169,14 +168,7 @@ export function CreatorProfilePage() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => navigate("/creator/approvals")}
-              aria-label="Lihat daftar persetujuan"
-              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition hover:bg-blue-50/70 sm:flex"
-            >
-              <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
-            </button>
+            <NotificationBell className="hidden sm:block" buttonClassName="h-10 w-10" />
 
             <Button
               type="button"

@@ -110,6 +110,8 @@ input[type="number"].no-spinner {
 }
 
 .page-fade-enter header {
+  position: relative;
+  z-index: 30;
   animation-delay: 0ms;
 }
 

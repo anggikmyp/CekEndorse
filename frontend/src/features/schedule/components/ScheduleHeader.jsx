@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
-import { Bell, CalendarClock, Plus } from "lucide-react";
+import { CalendarClock, Plus } from "lucide-react";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 
 /**
  * Consistent Header for Jadwal Tayang — aligned 1:1 with all Creator pages.
  */
-export function ScheduleHeader({ onOpenAddSlot, conflictCount = 0 }) {
+export function ScheduleHeader({ onOpenAddSlot }) {
   return (
     <header className="mb-4 rounded-3xl lg:rounded-[28px] bg-bg-surface px-5 py-3.5 sm:px-6 sm:py-4 lg:px-7 lg:py-4.5 shadow-bento shrink-0">
       {/* Mobile Header */}
@@ -68,24 +69,7 @@ export function ScheduleHeader({ onOpenAddSlot, conflictCount = 0 }) {
             <span>Tambah Jadwal</span>
           </button>
 
-          <Link
-            to="/creator/approvals"
-            title="Daftar Persetujuan"
-            aria-label="Daftar Persetujuan"
-            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg-surface text-brand-primary shadow-btn transition-colors hover:bg-blue-50/70"
-          >
-            <Bell
-              className="h-[19px] w-[19px]"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-            {conflictCount > 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-brand-primary ring-2 ring-bg-surface"
-              />
-            )}
-          </Link>
+          <NotificationBell />
         </div>
       </div>
     </header>
