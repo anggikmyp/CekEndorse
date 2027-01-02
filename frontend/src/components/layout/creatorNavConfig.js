@@ -40,15 +40,15 @@ export const CREATOR_PRIMARY_NAV = [
     to: "/creator/approvals",
     icon: ShieldCheck,
   },
-];
-
-export const CREATOR_SECONDARY_NAV = [
   {
     id: "deals",
     label: "Deal Saya",
     to: "/creator/deals",
     icon: Handshake,
   },
+];
+
+export const CREATOR_SECONDARY_NAV = [
   {
     id: "agent-logs",
     label: "Agent Logs",

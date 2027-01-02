@@ -8,11 +8,20 @@ import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
+import { AgentLogsPage } from "@/pages/creator/AgentLogsPage";
+import { AgentPlanDraftPage } from "@/pages/creator/AgentPlanDraftPage";
+import { ApprovalDetailPage } from "@/pages/creator/ApprovalDetailPage";
+import { ApprovalQueuePage } from "@/pages/creator/ApprovalQueuePage";
 import { CreatorDashboardPage } from "@/pages/creator/CreatorDashboardPage";
-import { CreatorModulePlaceholderPage } from "@/pages/creator/CreatorModulePlaceholderPage";
+import { DealDetailPage } from "@/pages/creator/DealDetailPage";
+import { DealsListPage } from "@/pages/creator/DealsListPage";
 import { OfferDetailPage } from "@/pages/creator/OfferDetailPage";
 import { OfferIntakePage } from "@/pages/creator/OfferIntakePage";
 import { OfferListPage } from "@/pages/creator/OfferListPage";
+import { PricingCalculatorPage } from "@/pages/creator/PricingCalculatorPage";
+import { PrivacyPage } from "@/pages/creator/PrivacyPage";
+import { RemindersPage } from "@/pages/creator/RemindersPage";
+import { SchedulePage } from "@/pages/creator/SchedulePage";
 import { WorkspacePlaceholderPage } from "@/pages/WorkspacePlaceholderPage";
 
 export function AppRouter() {
@@ -66,11 +75,7 @@ export function AppRouter() {
             path="/creator/pricing"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F4.1"
-                  title="Rate Card & Kalkulator Harga"
-                  description="Pengaturan rate card privat dan kalkulator rekomendasi harga berbasis backend akan dibangun pada Phase F4.1."
-                />
+                <PricingCalculatorPage />
               </ProtectedRoute>
             }
           />
@@ -78,11 +83,15 @@ export function AppRouter() {
             path="/creator/schedule"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F4.2"
-                  title="Jadwal & Pengingat (WIB)"
-                  description="Kalender jadwal tayang WIB, deteksi bentrok tanggal, dan pengingat akan dibangun pada Phase F4.2."
-                />
+                <SchedulePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/creator/schedule/reminders"
+            element={
+              <ProtectedRoute allowedRoles={["creator"]}>
+                <RemindersPage />
               </ProtectedRoute>
             }
           />
@@ -90,11 +99,23 @@ export function AppRouter() {
             path="/creator/approvals"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F5"
-                  title="Approval Queue (Manual Gate)"
-                  description="Antrean persetujuan human-in-the-loop untuk meninjau, mengedit, menyetujui, atau menolak aksi agen akan dibangun pada Phase F5."
-                />
+                <ApprovalQueuePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/creator/approvals/draft"
+            element={
+              <ProtectedRoute allowedRoles={["creator"]}>
+                <AgentPlanDraftPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/creator/approvals/:id"
+            element={
+              <ProtectedRoute allowedRoles={["creator"]}>
+                <ApprovalDetailPage />
               </ProtectedRoute>
             }
           />
@@ -102,11 +123,15 @@ export function AppRouter() {
             path="/creator/deals"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F7.1"
-                  title="Deal Saya"
-                  description="Pelacakan 6 status deal dan timeline perubahan status akan dibangun pada Phase F7.1."
-                />
+                <DealsListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/creator/deals/:id"
+            element={
+              <ProtectedRoute allowedRoles={["creator"]}>
+                <DealDetailPage />
               </ProtectedRoute>
             }
           />
@@ -114,11 +139,7 @@ export function AppRouter() {
             path="/creator/agent-logs"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F7.2"
-                  title="Agent Logs (Safe Creator View)"
-                  description="Riwayat aktivitas agen yang aman tanpa secret/token akan dibangun pada Phase F7.2."
-                />
+                <AgentLogsPage />
               </ProtectedRoute>
             }
           />
@@ -126,11 +147,7 @@ export function AppRouter() {
             path="/creator/privacy"
             element={
               <ProtectedRoute allowedRoles={["creator"]}>
-                <CreatorModulePlaceholderPage
-                  phase="Phase F7.4"
-                  title="Data Anda & Privasi"
-                  description="Transparansi penyimpanan data, penghapusan tawaran, dan penghapusan akun akan dibangun pada Phase F7.4."
-                />
+                <PrivacyPage />
               </ProtectedRoute>
             }
           />
